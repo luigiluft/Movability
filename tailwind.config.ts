@@ -52,6 +52,12 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
+				bike: {
+					red: 'hsl(var(--bike-red))',
+					blue: 'hsl(var(--bike-blue))',
+					green: 'hsl(var(--bike-green))',
+					orange: 'hsl(var(--bike-orange))'
+				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
