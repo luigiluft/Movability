@@ -36,10 +36,11 @@ const Index = () => {
 
   const loadProducts = async () => {
     try {
+      // Load all products without limit for full Shopify integration
       const { data, error } = await supabase
         .from('products')
         .select('*')
-        .limit(12);
+        .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error loading products:', error);
@@ -75,6 +76,16 @@ const Index = () => {
         const sortedProducts = [...productsWithPrice, ...productsWithoutPrice];
         
         console.log(`✅ Products loaded: ${convertedProducts.length} total (${productsWithPrice.length} with prices)`);
+        
+        // Debug: Log products without prices to understand the issue
+        if (productsWithoutPrice.length > 0) {
+          console.log(`⚠️ Products without prices:`, productsWithoutPrice.slice(0, 3).map(p => ({ 
+            title: p.title, 
+            shopifyId: p.shopifyId,
+            rawPrice: data.find(d => d.id === p.id)?.price
+          })));
+        }
+        
         setProducts(sortedProducts);
       } else {
         // Use static data if no products found

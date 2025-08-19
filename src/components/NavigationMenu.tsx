@@ -3,6 +3,7 @@ import {
   Shirt, Waves, Apple, Tag, BadgePercent, Grid3X3 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -114,14 +115,19 @@ const AdvancedNavigation = () => {
                 <IconComponent className="w-4 h-4" />
                 {item.title}
               </NavigationMenuTrigger>
-              <NavigationMenuContent className="p-6 w-[400px] bg-white border border-border shadow-lg rounded-lg z-50">
+              <NavigationMenuContent className="p-6 w-[400px] bg-background/95 backdrop-blur-sm border border-border shadow-xl rounded-lg z-[9999] relative">
                 <div className="grid grid-cols-2 gap-2">
                   {item.categories.map((category) => (
                     <NavigationMenuLink 
                       key={category}
-                      className="block text-sm text-foreground hover:text-primary transition-colors py-2 px-3 rounded hover:bg-muted/50"
+                      asChild
                     >
-                      {category}
+                      <Link 
+                        to={`/category/${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                        className="block text-sm text-foreground hover:text-primary transition-colors py-2 px-3 rounded hover:bg-accent/50 hover:shadow-sm"
+                      >
+                        {category}
+                      </Link>
                     </NavigationMenuLink>
                   ))}
                 </div>
@@ -136,13 +142,13 @@ const AdvancedNavigation = () => {
             <Grid3X3 className="w-4 h-4" />
             Mais Categorias
           </NavigationMenuTrigger>
-          <NavigationMenuContent className="p-6 w-[500px] bg-white border border-border shadow-lg rounded-lg z-50">
+          <NavigationMenuContent className="p-6 w-[500px] bg-background/95 backdrop-blur-sm border border-border shadow-xl rounded-lg z-[9999] relative">
             <div className="grid grid-cols-2 gap-6">
               {additionalCategories.map((category) => {
                 const IconComponent = category.icon;
                 return (
                   <div key={category.title} className="space-y-3">
-                    <div className="flex items-center gap-2 font-semibold text-sm text-foreground border-b pb-2">
+                    <div className="flex items-center gap-2 font-semibold text-sm text-foreground border-b border-border pb-2">
                       <IconComponent className="w-4 h-4" />
                       {category.title}
                     </div>
@@ -150,9 +156,14 @@ const AdvancedNavigation = () => {
                       {category.categories.map((cat) => (
                         <NavigationMenuLink 
                           key={cat}
-                          className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-muted/50"
+                          asChild
                         >
-                          {cat}
+                          <Link 
+                            to={`/category/${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                            className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50 hover:shadow-sm"
+                          >
+                            {cat}
+                          </Link>
                         </NavigationMenuLink>
                       ))}
                     </div>
@@ -165,14 +176,16 @@ const AdvancedNavigation = () => {
         
         {/* Ofertas Button */}
         <NavigationMenuItem>
-          <Button 
-            variant="default" 
-            size="sm" 
-            className="h-10 bg-accent text-accent-foreground hover:bg-accent/90 font-bold shadow-sm hover:shadow-md transition-all duration-300 group px-4"
-          >
-            <Flame className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-            Ofertas
-          </Button>
+          <Link to="/category/outlet">
+            <Button 
+              variant="default" 
+              size="sm" 
+              className="h-10 bg-destructive text-destructive-foreground hover:bg-destructive/90 font-bold shadow-sm hover:shadow-md transition-all duration-300 group px-4"
+            >
+              <Flame className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
+              Ofertas
+            </Button>
+          </Link>
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
