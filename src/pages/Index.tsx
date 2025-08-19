@@ -10,6 +10,7 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
+import { SyncTrigger } from "@/components/SyncTrigger";
 import { useShopify } from "@/contexts/ShopifyContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -321,6 +322,13 @@ const Index = () => {
                 ))
               )}
             </div>
+          </div>
+        </section>
+
+        {/* Sync Trigger - Temporary for testing */}
+        <section className="py-8 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <SyncTrigger />
           </div>
         </section>
 
