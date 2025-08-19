@@ -11,7 +11,7 @@ import bikeCard3 from "@/assets/bike-card-3.jpg";
 import bmcLogo from "/lovable-uploads/2f9e0a60-4e65-46e3-9740-a5b56a1ad661.png";
 import bianchiLogo from "/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png";
 import wilierLogo from "/lovable-uploads/689b6f7b-b63c-4100-a0fe-6675e01e4f7f.png";
-import pinarelloLogo from "@/assets/brands/pinarello-logo.jpg";
+import pinarelloLogo from "/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea.png";
 import scottLogo from "/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png";
 import giantLogo from "/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png";
 import teamBikesPhoto from "@/assets/team-bikes-photo.jpg";
