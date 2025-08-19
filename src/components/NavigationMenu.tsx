@@ -115,21 +115,27 @@ const AdvancedNavigation = () => {
                 <IconComponent className="w-4 h-4" />
                 {item.title}
               </NavigationMenuTrigger>
-              <NavigationMenuContent className="p-6 w-[400px] bg-background/95 backdrop-blur-sm border border-border shadow-xl rounded-lg z-[9999] relative">
-                <div className="grid grid-cols-2 gap-2">
-                  {item.categories.map((category) => (
-                    <NavigationMenuLink 
-                      key={category}
-                      asChild
-                    >
-                      <Link 
-                        to={`/category/${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                        className="block text-sm text-foreground hover:text-primary transition-colors py-2 px-3 rounded hover:bg-accent/50 hover:shadow-sm"
-                      >
-                        {category}
-                      </Link>
-                    </NavigationMenuLink>
-                  ))}
+              <NavigationMenuContent className="min-w-[420px] p-0 bg-background border border-border/50 shadow-2xl rounded-xl overflow-hidden z-[9999]">
+                <div className="p-6 bg-gradient-to-br from-background to-accent/5">
+                  <div className="flex items-center gap-3 mb-4 pb-3 border-b border-border/50">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <IconComponent className="w-5 h-5 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-foreground text-base">{item.title}</h3>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {item.categories.map((category, index) => (
+                      <NavigationMenuLink key={category} asChild>
+                        <Link 
+                          to={`/category/${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                          className="group flex items-center gap-3 p-3 text-sm text-muted-foreground hover:text-foreground transition-all duration-200 rounded-lg hover:bg-accent/50 hover:shadow-sm border border-transparent hover:border-border/30"
+                        >
+                          <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary group-hover:scale-125 transition-all duration-200" />
+                          <span className="font-medium">{category}</span>
+                        </Link>
+                      </NavigationMenuLink>
+                    ))}
+                  </div>
                 </div>
               </NavigationMenuContent>
             </NavigationMenuItem>
