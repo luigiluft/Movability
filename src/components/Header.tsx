@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Search, ShoppingCart, User } from "lucide-react";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
+import AdvancedNavigation from "./NavigationMenu";
 
 const Header = () => {
   return (
@@ -69,24 +70,10 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8 py-3 sm:py-4 border-t border-border/30">
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Speed</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">MTB</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Gravel</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">E-Bikes</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Triathlon</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Componentes</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Acessórios</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-all duration-200 hover:scale-105">Marcas</a>
-          <Button 
-            variant="default" 
-            size="sm" 
-            className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:to-accent/70 font-semibold shadow-md hover:shadow-lg transition-all duration-300"
-          >
-            🔥 Ofertas Quentes
-          </Button>
-        </nav>
+        {/* Advanced Navigation */}
+        <div className="border-t border-border/30 py-3">
+          <AdvancedNavigation />
+        </div>
 
         {/* Mobile Search Bar */}
         <div className="lg:hidden px-2 pb-3 border-t border-border/30">

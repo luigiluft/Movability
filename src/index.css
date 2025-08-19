@@ -21,29 +21,29 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 9%;
 
-    /* Vibrant Brand System - Logo Inspired */
-    --primary: 88 50% 53%;
-    --primary-foreground: 0 0% 100%;
-    --primary-muted: 88 40% 43%;
-    --primary-glow: 88 60% 63%;
+    /* Refined Brand System - Subtle Green */
+    --primary: 142 35% 42%;
+    --primary-foreground: 0 0% 98%;
+    --primary-muted: 142 25% 55%;
+    --primary-glow: 142 45% 52%;
 
     /* Secondary System */
     --secondary: 220 14% 96%;
     --secondary-foreground: 220 13% 9%;
 
-    /* Vibrant Brand Colors - Logo Inspired */
-    --brand-green: 88 50% 53%;
-    --brand-yellow: 45 95% 68%;
+    /* Refined Brand Colors - Subtle Theme */
+    --brand-green: 142 35% 42%;
+    --brand-yellow: 45 85% 60%;
     --brand-dark: 0 0% 10%;
-    --brand-green-light: 88 60% 60%;
-    --brand-yellow-light: 45 85% 75%;
+    --brand-green-light: 142 45% 52%;
+    --brand-yellow-light: 45 75% 65%;
     --brand-grey: 220 5% 35%;
     --brand-light: 220 14% 96%;
     
-    /* Vibrant Gradient System */
-    --gradient-primary: linear-gradient(135deg, hsl(88 50% 53%) 0%, hsl(88 60% 60%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(45 95% 68%) 0%, hsl(45 85% 75%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsla(88 50% 53% / 0.1) 0%, hsla(45 95% 68% / 0.05) 100%);
+    /* Subtle Gradient System */
+    --gradient-primary: linear-gradient(135deg, hsl(142 35% 42%) 0%, hsl(142 45% 52%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(45 85% 60%) 0%, hsl(45 75% 65%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsla(142 35% 42% / 0.08) 0%, hsla(45 85% 60% / 0.03) 100%);
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(220 14% 98%) 100%);
     --gradient-glass: linear-gradient(135deg, hsla(0 0% 100% / 0.1) 0%, hsla(0 0% 100% / 0.05) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(220 14% 99%) 0%, hsl(220 14% 97%) 100%);
@@ -84,7 +84,7 @@
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 45 95% 68%;
+    --accent: 45 85% 60%;
     --accent-foreground: 0 0% 10%;
 
     --destructive: 0 84.2% 60.2%;
