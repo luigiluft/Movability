@@ -1,7 +1,7 @@
 import { 
   Flame, Star, TrendingUp, Zap, Award, Mountain, Route, Bike, Wrench, ShoppingBag, 
   Crown, ArrowRight, Percent, Settings, Lightbulb, Circle, Square, Dumbbell, 
-  Shirt, Waves, Apple, Tag, BadgePercent 
+  Shirt, Waves, Apple, Tag, BadgePercent, MoreHorizontal, Grid3X3 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +14,42 @@ import {
 } from "@/components/ui/navigation-menu";
 
 const AdvancedNavigation = () => {
-  const menuItems = [
+  // Main visible menu items (8 items)
+  const mainMenuItems = [
+    {
+      title: "Bicicletas",
+      icon: Bike,
+      categories: [
+        "Speed/Road", "Mountain Bike", "Gravel/Adventure", "Urban/City", "E-Bikes Elétricas", 
+        "BMX", "Infantis", "Dobráveis", "Fixed Gear", "Cyclocross"
+      ],
+      brands: ["Pinarello", "Bianchi", "Scott", "Giant", "Trek", "Specialized"],
+      priceRanges: ["Até R$ 3k", "R$ 3k - R$ 10k", "R$ 10k - R$ 30k", "R$ 30k+"],
+      highlights: ["Carbon Frame", "Disco Hidráulico", "Tubeless Ready"],
+      featured: { 
+        title: "Pinarello Prince Ultegra", 
+        price: "R$ 22.999", 
+        badge: "Premium",
+        description: "Geometria de corrida com tecnologia F12"
+      }
+    },
+    {
+      title: "Componentes",
+      icon: Settings,
+      categories: [
+        "Groupsets Completos", "Freios", "Câmbios", "Cassetes e Catracas", "Correntes", 
+        "Pedivelas e Coroas", "Pedais", "Guidões e Mesas", "Selins", "Canotes"
+      ],
+      brands: ["Shimano", "SRAM", "Campagnolo", "FSA", "Race Face", "Thomson"],
+      priceRanges: ["Até R$ 500", "R$ 500 - R$ 2k", "R$ 2k - R$ 8k", "R$ 8k+"],
+      highlights: ["Eletrônico Di2", "Wireless AXS", "Hidráulico"],
+      featured: { 
+        title: "Shimano Ultegra Di2", 
+        price: "R$ 8.999", 
+        badge: "Eletrônico",
+        description: "Precisão eletrônica de alto desempenho"
+      }
+    },
     {
       title: "Acessórios",
       icon: ShoppingBag,
@@ -34,20 +69,20 @@ const AdvancedNavigation = () => {
       }
     },
     {
-      title: "Componentes",
-      icon: Settings,
+      title: "Vestuário",
+      icon: Shirt,
       categories: [
-        "Groupsets Completos", "Freios", "Câmbios", "Cassetes e Catracas", "Correntes", 
-        "Pedivelas e Coroas", "Pedais", "Guidões e Mesas", "Selins", "Canotes"
+        "Camisas de Ciclismo", "Bermudas e Calças", "Capacetes", "Óculos", "Luvas", 
+        "Sapatilhas", "Jaquetas", "Meias", "Roupa Íntima", "Acessórios"
       ],
-      brands: ["Shimano", "SRAM", "Campagnolo", "FSA", "Race Face", "Thomson"],
-      priceRanges: ["Até R$ 500", "R$ 500 - R$ 2k", "R$ 2k - R$ 8k", "R$ 8k+"],
-      highlights: ["Eletrônico Di2", "Wireless AXS", "Hidráulico"],
+      brands: ["Castelli", "Assos", "Rapha", "Pearl Izumi", "Giro", "Oakley"],
+      priceRanges: ["Até R$ 200", "R$ 200 - R$ 800", "R$ 800 - R$ 2k", "R$ 2k+"],
+      highlights: ["Tecnologia Dry-Fit", "Proteção UV", "Aerodinâmico"],
       featured: { 
-        title: "Shimano Ultegra Di2", 
-        price: "R$ 8.999", 
-        badge: "Eletrônico",
-        description: "Precisão eletrônica de alto desempenho"
+        title: "Capacete Giro Aether", 
+        price: "R$ 1.899", 
+        badge: "MIPS",
+        description: "Máxima proteção com ventilação superior"
       }
     },
     {
@@ -69,23 +104,6 @@ const AdvancedNavigation = () => {
       }
     },
     {
-      title: "Bicicletas",
-      icon: Bike,
-      categories: [
-        "Speed/Road", "Mountain Bike", "Gravel/Adventure", "Urban/City", "E-Bikes Elétricas", 
-        "BMX", "Infantis", "Dobráveis", "Fixed Gear", "Cyclocross"
-      ],
-      brands: ["Pinarello", "Bianchi", "Scott", "Giant", "Trek", "Specialized"],
-      priceRanges: ["Até R$ 3k", "R$ 3k - R$ 10k", "R$ 10k - R$ 30k", "R$ 30k+"],
-      highlights: ["Carbon Frame", "Disco Hidráulico", "Tubeless Ready"],
-      featured: { 
-        title: "Pinarello Prince Ultegra", 
-        price: "R$ 22.999", 
-        badge: "Premium",
-        description: "Geometria de corrida com tecnologia F12"
-      }
-    },
-    {
       title: "Rodas",
       icon: Circle,
       categories: [
@@ -102,6 +120,27 @@ const AdvancedNavigation = () => {
         description: "Performance aerodinâmica comprovada"
       }
     },
+    {
+      title: "Outlet",
+      icon: BadgePercent,
+      categories: [
+        "Bicicletas em Promoção", "Componentes Outlet", "Vestuário Outlet", "Acessórios Outlet", "Fim de Linha", 
+        "Mostruário", "Black Friday", "Liquidação", "Seminovos", "Demonstração"
+      ],
+      brands: ["Todas as Marcas", "Pinarello", "Bianchi", "Scott", "Shimano", "Castelli"],
+      priceRanges: ["Até 30% Off", "30-50% Off", "50-70% Off", "70%+ Off"],
+      highlights: ["Super Promoção", "Última Peça", "Imperdível"],
+      featured: { 
+        title: "Scott Addict RC Pro", 
+        price: "R$ 18.999", 
+        badge: "40% OFF",
+        description: "De R$ 31.999 por apenas R$ 18.999"
+      }
+    }
+  ];
+
+  // Additional categories for "Mais Categorias" dropdown
+  const additionalCategories = [
     {
       title: "Quadros",
       icon: Square,
@@ -134,23 +173,6 @@ const AdvancedNavigation = () => {
         price: "R$ 6.999", 
         badge: "Smart Trainer",
         description: "Treino indoor de nível profissional"
-      }
-    },
-    {
-      title: "Vestuário",
-      icon: Shirt,
-      categories: [
-        "Camisas de Ciclismo", "Bermudas e Calças", "Capacetes", "Óculos", "Luvas", 
-        "Sapatilhas", "Jaquetas", "Meias", "Roupa Íntima", "Acessórios"
-      ],
-      brands: ["Castelli", "Assos", "Rapha", "Pearl Izumi", "Giro", "Oakley"],
-      priceRanges: ["Até R$ 200", "R$ 200 - R$ 800", "R$ 800 - R$ 2k", "R$ 2k+"],
-      highlights: ["Tecnologia Dry-Fit", "Proteção UV", "Aerodinâmico"],
-      featured: { 
-        title: "Capacete Giro Aether", 
-        price: "R$ 1.899", 
-        badge: "MIPS",
-        description: "Máxima proteção com ventilação superior"
       }
     },
     {
@@ -203,38 +225,22 @@ const AdvancedNavigation = () => {
         badge: "Nova Coleção",
         description: "Descubra toda linha italiana premium"
       }
-    },
-    {
-      title: "Outlet",
-      icon: BadgePercent,
-      categories: [
-        "Bicicletas em Promoção", "Componentes Outlet", "Vestuário Outlet", "Acessórios Outlet", "Fim de Linha", 
-        "Mostruário", "Black Friday", "Liquidação", "Seminovos", "Demonstração"
-      ],
-      brands: ["Todas as Marcas", "Pinarello", "Bianchi", "Scott", "Shimano", "Castelli"],
-      priceRanges: ["Até 30% Off", "30-50% Off", "50-70% Off", "70%+ Off"],
-      highlights: ["Super Promoção", "Última Peça", "Imperdível"],
-      featured: { 
-        title: "Scott Addict RC Pro", 
-        price: "R$ 18.999", 
-        badge: "40% OFF",
-        description: "De R$ 31.999 por apenas R$ 18.999"
-      }
     }
   ];
 
   return (
     <NavigationMenu className="hidden lg:block">
       <NavigationMenuList className="space-x-1">
-        {menuItems.map((item) => {
+        {/* Main Menu Items */}
+        {mainMenuItems.map((item) => {
           const IconComponent = item.icon;
           return (
             <NavigationMenuItem key={item.title}>
-              <NavigationMenuTrigger className="h-8 px-2 text-xs font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-1">
-                <IconComponent className="w-3 h-3" />
+              <NavigationMenuTrigger className="h-10 px-3 text-sm font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-2">
+                <IconComponent className="w-4 h-4" />
                 {item.title}
               </NavigationMenuTrigger>
-              <NavigationMenuContent className="p-0 w-[900px] bg-background/95 backdrop-blur-sm border shadow-xl rounded-lg overflow-hidden">
+              <NavigationMenuContent className="p-0 w-[900px] bg-background/95 backdrop-blur-sm border shadow-xl rounded-lg overflow-hidden z-50">
                 {/* Enhanced Featured Section */}
                 <div className="bg-gradient-to-r from-primary/5 via-primary/3 to-secondary/5 p-6 border-b border-border/50">
                   <div className="flex items-center justify-between">
@@ -368,20 +374,18 @@ const AdvancedNavigation = () => {
                   <div className="border-t border-border/50 pt-4 mt-6 bg-gradient-to-r from-muted/20 to-transparent rounded-lg p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-6">
-                        <NavigationMenuLink className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors rounded-lg hover:bg-accent/30 group">
-                          <TrendingUp className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                          Mais Vendidos
-                        </NavigationMenuLink>
-                        <div className="w-px h-6 bg-border/50"></div>
-                        <NavigationMenuLink className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors rounded-lg hover:bg-accent/30 group">
-                          <Award className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                          Profissionais
-                        </NavigationMenuLink>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Lightbulb className="w-4 h-4 text-accent" />
+                          <span>Não achou o que procura? <strong className="text-accent">Pergunte ao especialista</strong></span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Zap className="w-4 h-4 text-primary" />
+                          <span><strong>Frete grátis</strong> acima de R$ 299</span>
+                        </div>
                       </div>
-                      <NavigationMenuLink className="flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-accent hover:text-accent/80 transition-colors rounded-lg bg-accent/10 hover:bg-accent/20">
-                        Ver Toda Categoria
-                        <ArrowRight className="w-4 h-4" />
-                      </NavigationMenuLink>
+                      <Button variant="outline" size="sm" className="shadow-sm hover:shadow-md transition-all">
+                        Ver Catálogo Completo
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -389,22 +393,57 @@ const AdvancedNavigation = () => {
             </NavigationMenuItem>
           );
         })}
-        
-        {/* Enhanced Static Items */}
+        {/* Mais Categorias Dropdown */}
         <NavigationMenuItem>
-          <NavigationMenuLink className="inline-flex items-center justify-center rounded-md text-xs font-medium h-8 px-2 hover:bg-accent/50 transition-colors gap-1">
-            <ShoppingBag className="w-3 h-3" />
-            Acessórios
-          </NavigationMenuLink>
+          <NavigationMenuTrigger className="h-10 px-3 text-sm font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-2">
+            <Grid3X3 className="w-4 h-4" />
+            Mais Categorias
+          </NavigationMenuTrigger>
+          <NavigationMenuContent className="p-0 w-[800px] bg-background/95 backdrop-blur-sm border shadow-xl rounded-lg overflow-hidden z-50">
+            <div className="p-6">
+              <h3 className="text-lg font-bold text-foreground mb-6 flex items-center gap-2">
+                <Grid3X3 className="w-5 h-5 text-primary" />
+                Categorias Adicionais
+              </h3>
+              <div className="grid grid-cols-5 gap-4">
+                {additionalCategories.map((category) => {
+                  const IconComponent = category.icon;
+                  return (
+                    <div key={category.title} className="space-y-3">
+                      <div className="flex items-center gap-2 pb-2 border-b border-border/30">
+                        <IconComponent className="w-4 h-4 text-primary" />
+                        <h4 className="font-semibold text-sm text-foreground">{category.title}</h4>
+                      </div>
+                      <div className="space-y-2">
+                        {category.categories.slice(0, 6).map((cat) => (
+                          <NavigationMenuLink 
+                            key={cat}
+                            className="block text-xs text-muted-foreground hover:text-primary transition-colors py-1 px-2 rounded hover:bg-accent/10"
+                          >
+                            {cat}
+                          </NavigationMenuLink>
+                        ))}
+                        <NavigationMenuLink className="block text-xs text-primary hover:text-primary/80 font-medium py-1 px-2 flex items-center gap-1">
+                          <ArrowRight className="w-3 h-3" />
+                          Ver todos
+                        </NavigationMenuLink>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </NavigationMenuContent>
         </NavigationMenuItem>
         
+        {/* Ofertas Button */}
         <NavigationMenuItem>
           <Button 
             variant="default" 
             size="sm" 
-            className="h-8 bg-gradient-to-r from-accent via-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:via-accent/95 hover:to-accent/70 font-bold shadow-md hover:shadow-lg transition-all duration-300 group px-2 text-xs"
+            className="h-10 bg-gradient-to-r from-accent via-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:via-accent/95 hover:to-accent/70 font-bold shadow-md hover:shadow-lg transition-all duration-300 group px-4"
           >
-            <Flame className="w-3 h-3 mr-1 group-hover:scale-110 transition-transform" />
+            <Flame className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
             Ofertas
           </Button>
         </NavigationMenuItem>
