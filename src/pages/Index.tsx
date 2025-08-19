@@ -10,7 +10,7 @@ import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
 import bmcLogo from "/lovable-uploads/2f9e0a60-4e65-46e3-9740-a5b56a1ad661.png";
 import bianchiLogo from "/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png";
-import wilierLogo from "@/assets/brands/wilier-logo.jpg";
+import wilierLogo from "/lovable-uploads/689b6f7b-b63c-4100-a0fe-6675e01e4f7f.png";
 import pinarelloLogo from "@/assets/brands/pinarello-logo.jpg";
 import scottLogo from "@/assets/brands/scott-logo.jpg";
 import giantLogo from "@/assets/brands/giant-logo.jpg";
