@@ -46,24 +46,36 @@ const Index = () => {
         // Fallback to static data if no products in database
         setProducts([...featuredBikes, ...hotDeals]);
       } else if (data && data.length > 0) {
+        console.log(`✅ Found ${data.length} products in database`);
+        
         // Convert Supabase products to component format
         const convertedProducts = data.map((product, index) => ({
           id: product.id,
           image: product.images?.[0]?.src || '/placeholder.svg',
           title: product.title,
           description: product.description,
-          price: `R$ ${product.price.toFixed(2)}`,
-          originalPrice: product.compare_at_price ? `R$ ${product.compare_at_price.toFixed(2)}` : undefined,
-          discount: product.compare_at_price ? Math.round((1 - product.price / product.compare_at_price) * 100) : undefined,
-          category: product.product_type || 'Bicicleta',
+          price: product.price ? `R$ ${Number(product.price).toFixed(2)}` : 'Consulte o preço',
+          originalPrice: product.compare_at_price ? `R$ ${Number(product.compare_at_price).toFixed(2)}` : undefined,
+          discount: product.compare_at_price && product.price 
+            ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) 
+            : undefined,
+          category: product.product_type || 'Produto',
           rating: 4.8,
           reviews: Math.floor(Math.random() * 100) + 20,
           inStock: product.available,
           stockCount: Math.floor(Math.random() * 50) + 5,
           isNew: index < 3,
           isHotDeal: index >= 3,
+          shopifyId: product.shopify_id,
         }));
-        setProducts(convertedProducts);
+        
+        // Prioritize products with valid prices
+        const productsWithPrice = convertedProducts.filter(p => p.price !== 'Consulte o preço');
+        const productsWithoutPrice = convertedProducts.filter(p => p.price === 'Consulte o preço');
+        const sortedProducts = [...productsWithPrice, ...productsWithoutPrice];
+        
+        console.log(`✅ Products loaded: ${convertedProducts.length} total (${productsWithPrice.length} with prices)`);
+        setProducts(sortedProducts);
       } else {
         // Use static data if no products found
         setProducts([...featuredBikes, ...hotDeals]);
