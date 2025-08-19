@@ -25,7 +25,7 @@ const Hero = () => {
               <Button size="lg" className="bg-white text-primary hover:bg-white/90">
                 Comprar Agora
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-primary">
+              <Button size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white hover:text-primary">
                 Ver Coleção
               </Button>
             </div>
