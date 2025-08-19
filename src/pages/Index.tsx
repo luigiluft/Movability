@@ -92,7 +92,8 @@ const Index = () => {
             : undefined;
 
           return {
-            id: product.id,
+            id: product.default_variant_id || product.id, // Use variant ID for cart operations
+            productId: product.id, // Keep original product ID for reference
             shopifyId: product.shopify_id,
             image: firstImage,
             category: product.product_type || "Bicicletas",

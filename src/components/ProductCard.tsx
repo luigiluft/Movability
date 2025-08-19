@@ -61,8 +61,11 @@ const ProductCard = ({
     
     setIsLoading(true);
     try {
-      // If we have a Shopify product ID, use it
-      if (id) {
+      console.log('🛒 Adding to cart with ID:', id, 'for product:', title);
+      
+      // If we have a Shopify product variant ID, use it
+      if (id && id.includes('gid://shopify')) {
+        console.log('✅ Using Shopify variant ID:', id);
         await addToCart(id, 1);
         toast({
           title: "Produto adicionado!",
@@ -70,19 +73,21 @@ const ProductCard = ({
           duration: 3000,
         });
       } else {
-        // Fallback for static products
-        await new Promise(resolve => setTimeout(resolve, 800));
+        console.log('⚠️ No valid Shopify variant ID found, this is likely a fallback product');
         toast({
-          title: "Produto adicionado!",
-          description: `${title} foi adicionado ao seu carrinho.`,
+          title: "Produto não disponível",
+          description: "Este produto ainda não está disponível para compra online.",
           duration: 3000,
+          variant: "destructive"
         });
       }
     } catch (error) {
+      console.error('❌ Error adding to cart:', error);
       toast({
-        title: "Erro ao adicionar produto",
-        description: "Tente novamente mais tarde",
-        variant: "destructive",
+        title: "Erro ao adicionar",
+        description: "Não foi possível adicionar o produto ao carrinho. Tente novamente.",
+        duration: 3000,
+        variant: "destructive"
       });
     } finally {
       setIsLoading(false);

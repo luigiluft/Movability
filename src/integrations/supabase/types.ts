@@ -78,6 +78,7 @@ export type Database = {
           available: boolean | null
           compare_at_price: number | null
           created_at: string
+          default_variant_id: string | null
           description: string | null
           id: string
           images: Json | null
@@ -94,6 +95,7 @@ export type Database = {
           available?: boolean | null
           compare_at_price?: number | null
           created_at?: string
+          default_variant_id?: string | null
           description?: string | null
           id: string
           images?: Json | null
@@ -110,6 +112,7 @@ export type Database = {
           available?: boolean | null
           compare_at_price?: number | null
           created_at?: string
+          default_variant_id?: string | null
           description?: string | null
           id?: string
           images?: Json | null
