@@ -20,7 +20,7 @@ const BrandCard = ({ name, logo }: BrandCardProps) => {
         <img 
           src={logo} 
           alt={`${name} logo`} 
-          className="max-w-full max-h-full object-contain filter group-hover:brightness-110 group-hover:scale-110 transition-all duration-500 ease-out"
+          className="w-full h-full object-cover filter group-hover:brightness-110 group-hover:scale-110 transition-all duration-500 ease-out"
           loading="lazy"
         />
       </div>
