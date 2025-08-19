@@ -8,35 +8,44 @@ import { Button } from "@/components/ui/button";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
+import bmcLogo from "@/assets/brands/bmc-logo.jpg";
+import bianchiLogo from "@/assets/brands/bianchi-logo.jpg";
+import wilierLogo from "@/assets/brands/wilier-logo.jpg";
+import pinarelloLogo from "@/assets/brands/pinarello-logo.jpg";
+import scottLogo from "@/assets/brands/scott-logo.jpg";
+import giantLogo from "@/assets/brands/giant-logo.jpg";
+import teamBikesPhoto from "@/assets/team-bikes-photo.jpg";
+import hotDealsPhoto from "@/assets/hot-deals-photo.jpg";
+import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
   const featuredBikes = [
     {
       image: bikeCard1,
-      title: "Trek Domane AL 2 Gen 4 2024",
-      description: "Shimano Claris 8sp • Bontrager Paradigm SL",
-      price: "€1,299.00",
-      originalPrice: "€1,599.00",
-      discount: "19%",
-      category: "Road",
+      title: "Bianchi Oltre XR4",
+      description: "Aerodinâmica de elite com quadro de carbono italiano premium",
+      price: "R$ 28.999",
+      originalPrice: "R$ 32.999",
+      discount: "12%",
+      category: "Speed",
       isNew: true
     },
     {
       image: bikeCard2,
-      title: "Specialized Tarmac SL7 Expert",
-      description: "Shimano Ultegra Di2 12sp • Carbon Frame",
-      price: "€4,999.00",
-      category: "Road",
+      title: "Scott Addict RC Ultimate",
+      description: "Bike de escalada ultra-leve com tecnologia suíça avançada",
+      price: "R$ 25.999",
+      originalPrice: "R$ 29.999",
+      discount: "13%",
+      category: "Speed",
       isHotDeal: true
     },
     {
       image: bikeCard3,
-      title: "Canyon Grail CF SL 8 2024",
-      description: "SRAM Rival AXS • Premium Gravel Performance",
-      price: "€3,299.00",
-      originalPrice: "€3,799.00",
-      discount: "13%",
-      category: "Gravel",
+      title: "Pinarello Dogma F12",
+      description: "A lenda do Tour de France com geometria perfeita",
+      price: "R$ 35.999",
+      category: "Speed",
       isNew: true
     }
   ];
@@ -44,43 +53,43 @@ const Index = () => {
   const hotDeals = [
     {
       image: bikeCard1,
-      title: "Scott Foil RC 10 2024",
-      description: "Shimano Ultegra Di2 12sp • Aero Performance",
-      price: "€5,299.00",
-      originalPrice: "€6,199.00",
-      discount: "15%",
-      category: "Road",
+      title: "BMC Teammachine SLR01",
+      description: "Bike WorldTour com desconto especial limitado",
+      price: "R$ 22.999",
+      originalPrice: "R$ 27.999",
+      discount: "18%",
+      category: "Speed",
       isHotDeal: true
     },
     {
       image: bikeCard2,
-      title: "Cannondale Topstone Carbon 4 2024",
-      description: "Shimano GRX 400 2x10sp • Adventure Ready",
-      price: "€2,199.00",
-      originalPrice: "€2,599.00",
-      discount: "15%",
-      category: "Gravel",
+      title: "Wilier Cento10 Pro",
+      description: "Aerodinâmica italiana com preço promocional",
+      price: "R$ 19.999",
+      originalPrice: "R$ 24.999",
+      discount: "20%",
+      category: "Speed",
       isHotDeal: true
     },
     {
       image: bikeCard3,
-      title: "Trek Madone SL 6 Gen 7 2024",
-      description: "Shimano 105 Di2 12sp • Aerodynamic Excellence",
-      price: "€4,299.00",
-      originalPrice: "€4,899.00",
-      discount: "12%",
-      category: "Road",
+      title: "Giant TCR Advanced SL",
+      description: "Performance comprovada com oferta especial",
+      price: "R$ 16.999",
+      originalPrice: "R$ 21.999",
+      discount: "23%",
+      category: "Speed",
       isHotDeal: true
     }
   ];
 
   const topBrands = [
-    { name: "Trek", logo: "", color: "#1e40af" },
-    { name: "Specialized", logo: "", color: "#dc2626" },
-    { name: "Cannondale", logo: "", color: "#16a34a" },
-    { name: "Scott", logo: "", color: "#eab308" },
-    { name: "Giant", logo: "", color: "#7c3aed" },
-    { name: "Pinarello", logo: "", color: "#db2777" }
+    { name: "BMC", logo: bmcLogo },
+    { name: "Bianchi", logo: bianchiLogo },
+    { name: "Wilier", logo: wilierLogo },
+    { name: "Pinarello", logo: pinarelloLogo },
+    { name: "Scott", logo: scottLogo },
+    { name: "Giant", logo: giantLogo }
   ];
 
   return (
@@ -92,9 +101,9 @@ const Index = () => {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold">Most Requested</h2>
+            <h2 className="text-3xl font-bold">Mais Solicitados</h2>
             <Button variant="ghost" className="text-bike-red">
-              Shop Most Requested Bikes →
+              Ver Bikes Mais Solicitadas →
             </Button>
           </div>
           
@@ -109,7 +118,7 @@ const Index = () => {
       {/* Top Brands Section */}
       <section className="py-16 bg-secondary/30">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">Top Brands</h2>
+          <h2 className="text-3xl font-bold mb-8">Top Marcas</h2>
           
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {topBrands.map((brand, index) => (
@@ -123,9 +132,9 @@ const Index = () => {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold">Hot Deals</h2>
+            <h2 className="text-3xl font-bold">Ofertas Quentes</h2>
             <Button variant="ghost" className="text-bike-red">
-              Shop Hot Bike Deals →
+              Ver Ofertas Quentes →
             </Button>
           </div>
           
@@ -142,31 +151,40 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="relative h-64 rounded-lg overflow-hidden group cursor-pointer">
-              <div className="absolute inset-0 bg-gradient-to-r from-bike-blue to-bike-green"></div>
+              <div className="absolute inset-0">
+                <img src={teamBikesPhoto} alt="Bikes de Equipe" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-black/40"></div>
+              </div>
               <div className="relative z-10 h-full flex items-center justify-center text-white">
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold mb-2">Team Bikes</h3>
-                  <p className="opacity-90">Authentic WorldTour race bikes from pro teams.</p>
+                  <h3 className="text-2xl font-bold mb-2">Bikes de Equipe</h3>
+                  <p className="opacity-90">Bikes autênticas do WorldTour das equipes profissionais.</p>
                 </div>
               </div>
             </div>
             
             <div className="relative h-64 rounded-lg overflow-hidden group cursor-pointer">
-              <div className="absolute inset-0 bg-gradient-to-r from-bike-red to-bike-orange"></div>
+              <div className="absolute inset-0">
+                <img src={hotDealsPhoto} alt="Ofertas Quentes" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-black/40"></div>
+              </div>
               <div className="relative z-10 h-full flex items-center justify-center text-white">
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold mb-2">Hot Deals</h3>
-                  <p className="opacity-90">Exclusive discounts on premium bikes</p>
+                  <h3 className="text-2xl font-bold mb-2">Ofertas Quentes</h3>
+                  <p className="opacity-90">Descontos exclusivos em bikes premium</p>
                 </div>
               </div>
             </div>
             
             <div className="relative h-64 rounded-lg overflow-hidden group cursor-pointer">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary to-bike-blue"></div>
+              <div className="absolute inset-0">
+                <img src={servicesPhoto} alt="Serviços" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-black/40"></div>
+              </div>
               <div className="relative z-10 h-full flex items-center justify-center text-white">
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold mb-2">Services</h3>
-                  <p className="opacity-90">Professional bike fitting and maintenance</p>
+                  <h3 className="text-2xl font-bold mb-2">Serviços</h3>
+                  <p className="opacity-90">Bike fit profissional e manutenção especializada</p>
                 </div>
               </div>
             </div>
@@ -178,9 +196,9 @@ const Index = () => {
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
-            <p className="text-sm uppercase tracking-wide text-muted-foreground mb-6">ON THE PRESS</p>
+            <p className="text-sm uppercase tracking-wide text-muted-foreground mb-6">NA IMPRENSA</p>
             <blockquote className="text-2xl md:text-3xl font-medium leading-relaxed mb-8">
-              "To give buyers confidence, Barcellos also inspects, tests, and authenticates each bike that comes through. In the site's 'Certification Program' a World Tour mechanic scours each bike."
+              "Para dar confiança aos compradores, a Barcellos também inspeciona, testa e autentica cada bike que passa por aqui. No 'Programa de Certificação' do site, um mecânico do WorldTour examina cada bicicleta."
             </blockquote>
             <cite className="text-muted-foreground">— Bikerumor.com</cite>
           </div>

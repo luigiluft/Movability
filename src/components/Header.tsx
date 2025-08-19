@@ -10,7 +10,7 @@ const Header = () => {
       <div className="border-b bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 py-2">
           <p className="text-sm text-center">
-            Free shipping on orders over $500. Summer sales up to 30% off!
+            Frete grátis em pedidos acima de R$ 2.500. Promoções de verão com até 30% de desconto!
           </p>
         </div>
       </div>
@@ -28,7 +28,7 @@ const Header = () => {
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                placeholder="What are you looking for?"
+                placeholder="O que você está procurando?"
                 className="pl-10 w-full"
               />
             </div>
@@ -36,7 +36,7 @@ const Header = () => {
 
           {/* Right actions */}
           <div className="flex items-center space-x-4">
-            <span className="hidden sm:block text-sm">EN | US</span>
+            <span className="hidden sm:block text-sm">PT | BR</span>
             <Button variant="ghost" size="icon">
               <User className="h-5 w-5" />
             </Button>
@@ -46,22 +46,22 @@ const Header = () => {
                 0
               </span>
             </Button>
-            <Button variant="outline">Login</Button>
+            <Button variant="outline">Entrar</Button>
           </div>
         </div>
 
         {/* Navigation */}
         <nav className="hidden md:flex items-center space-x-8 py-4 border-t">
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Road</a>
+          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Speed</a>
           <a href="#" className="text-sm font-medium hover:text-primary transition-colors">MTB</a>
           <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Gravel</a>
           <a href="#" className="text-sm font-medium hover:text-primary transition-colors">E-Bikes</a>
           <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Triathlon</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Components</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Accessories</a>
-          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Brands</a>
+          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Componentes</a>
+          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Acessórios</a>
+          <a href="#" className="text-sm font-medium hover:text-primary transition-colors">Marcas</a>
           <Button variant="default" size="sm" className="bg-bike-red hover:bg-bike-red/90">
-            Hot Deals
+            Ofertas Quentes
           </Button>
         </nav>
       </div>

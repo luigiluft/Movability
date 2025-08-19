@@ -16,17 +16,17 @@ const Hero = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-xl text-white">
             <h1 className="text-5xl font-bold mb-6 leading-tight">
-              Premium Cycling Experience
+              Experiência Premium de Ciclismo
             </h1>
             <p className="text-xl mb-8 opacity-90">
-              Discover professional-grade bikes and gear. Join the elite cycling community with authentic World Tour race bikes from pro teams.
+              Descubra bikes e equipamentos de nível profissional. Junte-se à comunidade de ciclismo de elite com bikes autênticas do World Tour das equipes profissionais.
             </p>
             <div className="flex space-x-4">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90">
-                Shop Now
+                Comprar Agora
               </Button>
               <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-primary">
-                View Collection
+                Ver Coleção
               </Button>
             </div>
           </div>
@@ -51,7 +51,7 @@ const Hero = () => {
 
       {/* Special discount badge */}
       <div className="absolute top-4 right-4 z-30 bg-bike-red text-white px-4 py-2 rounded-full text-sm font-medium">
-        SPECIAL DISCOUNT
+        DESCONTO ESPECIAL
       </div>
     </section>
   );
