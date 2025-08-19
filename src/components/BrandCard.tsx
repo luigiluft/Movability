@@ -16,7 +16,7 @@ const BrandCard = ({ name, logo }: BrandCardProps) => {
       </div>
       
       {/* Logo Container with Better Padding */}
-      <div className="relative z-20 h-full flex items-center justify-center p-8 group-hover:p-6 transition-all duration-300">
+      <div className="relative z-20 h-full flex items-center justify-center p-4 group-hover:p-0 transition-all duration-300">
         <div className="w-full h-full rounded-lg overflow-hidden bg-gradient-to-br from-muted/30 to-muted/10 group-hover:from-primary/5 group-hover:to-primary/5 transition-all duration-300">
           <img 
             src={logo} 
