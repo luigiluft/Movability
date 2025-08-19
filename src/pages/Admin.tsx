@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
+import { DebugConsole } from '@/components/DebugConsole';
+import { ShopifyStatus } from '@/components/ShopifyStatus';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -193,13 +195,16 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="shopify" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="shopify">Configuração Shopify</TabsTrigger>
             <TabsTrigger value="products">Produtos</TabsTrigger>
             <TabsTrigger value="appearance">Aparência</TabsTrigger>
+            <TabsTrigger value="debug">Debug</TabsTrigger>
           </TabsList>
 
           <TabsContent value="shopify" className="space-y-6">
+            <ShopifyStatus config={shopifyConfig} />
+            
             <Card>
               <CardHeader>
                 <CardTitle>Configuração do Shopify</CardTitle>
@@ -316,6 +321,10 @@ const Admin = () => {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="debug" className="space-y-6">
+            <DebugConsole />
           </TabsContent>
         </Tabs>
       </div>
