@@ -63,13 +63,14 @@
     --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     --transition-elastic: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     
-    /* Responsive Spacing System */
-    --space-xs: clamp(0.25rem, 0.5vw, 0.375rem);
-    --space-sm: clamp(0.5rem, 1vw, 0.75rem);
-    --space-md: clamp(1rem, 2vw, 1.5rem);
-    --space-lg: clamp(1.5rem, 3vw, 2.5rem);
-    --space-xl: clamp(2rem, 4vw, 3.5rem);
-    --space-2xl: clamp(3rem, 6vw, 5rem);
+  /* Updated spacing scale for better mobile touch targets */
+  --space-xs: clamp(0.25rem, 0.5vw, 0.375rem);
+  --space-sm: clamp(0.5rem, 1vw, 0.75rem);
+  --space-md: clamp(1rem, 2vw, 1.5rem);
+  --space-lg: clamp(1.5rem, 3vw, 2.5rem);
+  --space-xl: clamp(2rem, 4vw, 3.5rem);
+  --space-2xl: clamp(3rem, 6vw, 5rem);
+  --space-touch: 44px; /* Minimum touch target size */
 
     /* Fluid Typography Scale */
     --text-xs: clamp(0.75rem, 2vw, 0.875rem);
@@ -206,5 +207,25 @@
   /* Text Utilities */
   .text-gradient {
     @apply bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent;
+  }
+
+  /* Focus Utilities for Accessibility */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+  }
+
+  /* Safe area utilities for mobile devices */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* Touch target utilities */
+  .touch-target {
+    min-height: var(--space-touch);
+    min-width: var(--space-touch);
   }
 }

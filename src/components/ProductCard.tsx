@@ -1,8 +1,10 @@
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Eye, ShoppingCart } from "lucide-react";
-import { useState } from "react";
+import { Heart, Eye, ShoppingCart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import QuickView from "./QuickView";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProductCardProps {
   image: string;
@@ -14,6 +16,10 @@ interface ProductCardProps {
   isNew?: boolean;
   isHotDeal?: boolean;
   category: string;
+  rating?: number;
+  reviews?: number;
+  inStock?: boolean;
+  stockCount?: number;
 }
 
 const ProductCard = ({ 
@@ -25,89 +31,204 @@ const ProductCard = ({
   discount, 
   isNew, 
   isHotDeal,
-  category 
+  category,
+  rating = 4.5,
+  reviews = 0,
+  inStock = true,
+  stockCount
 }: ProductCardProps) => {
   const [isLiked, setIsLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const handleLike = () => {
     setIsLiked(!isLiked);
+    toast({
+      title: isLiked ? "Removido dos favoritos" : "Adicionado aos favoritos",
+      description: title,
+      duration: 2000,
+    });
   };
 
   const handleAddToCart = async () => {
+    if (!inStock) return;
+    
     setIsLoading(true);
-    // Simulate loading
+    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 800));
     setIsLoading(false);
+    
+    toast({
+      title: "Produto adicionado!",
+      description: `${title} foi adicionado ao seu carrinho.`,
+      duration: 3000,
+    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      // Handle card click for keyboard navigation
+    }
+  };
+
+  const productData = {
+    id: title.toLowerCase().replace(/\s+/g, '-'),
+    image,
+    title,
+    description,
+    price,
+    originalPrice,
+    discount,
+    isNew,
+    isHotDeal,
+    category,
+    rating,
+    reviews,
+    inStock,
+    stockCount,
+    features: [
+      "Quadro de carbono premium",
+      "Componentes de alta performance", 
+      "Geometria otimizada para conforto",
+      "Garantia internacional"
+    ]
   };
 
   return (
-    <div className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg overflow-hidden flex flex-col h-full">
+    <article 
+      ref={cardRef}
+      className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col h-full focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      role="article"
+      aria-labelledby={`product-title-${productData.id}`}
+    >
       {/* Product Image */}
       <div className="relative aspect-square overflow-hidden bg-muted">
+        {!imageLoaded && (
+          <div className="absolute inset-0 bg-muted animate-pulse" />
+        )}
         <img
           src={image}
-          alt={title}
-          className="w-full h-full object-contain object-center bg-white transition-transform duration-500 group-hover:scale-105"
+          alt={`${title} - Imagem do produto`}
+          className={cn(
+            "w-full h-full object-contain object-center bg-white transition-all duration-500 group-hover:scale-105",
+            imageLoaded ? "opacity-100" : "opacity-0"
+          )}
           loading="lazy"
+          onLoad={() => setImageLoaded(true)}
         />
+        
+        {/* Stock Overlay */}
+        {!inStock && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <Badge variant="destructive" className="text-sm font-semibold">
+              Fora de Estoque
+            </Badge>
+          </div>
+        )}
         
         {/* Vibrant Badges */}
         <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 sm:gap-2">
           {isNew && (
-            <span className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 rounded-full border border-primary/20 shadow-sm">
+            <Badge className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 border border-primary/20 shadow-sm">
               ✨ Novo
-            </span>
+            </Badge>
           )}
           {isHotDeal && (
-            <span className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-xs font-bold px-2 py-1 rounded-full border border-accent/20 shadow-sm">
+            <Badge className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-xs font-bold px-2 py-1 border border-accent/20 shadow-sm">
               🔥 Hot Deal
-            </span>
+            </Badge>
           )}
           {discount && (
-            <span className="bg-gradient-to-r from-destructive to-destructive/80 text-destructive-foreground text-xs font-bold px-2 py-1 rounded-full border border-destructive/20 shadow-sm">
+            <Badge variant="destructive" className="text-xs font-bold px-2 py-1 shadow-sm">
               -{discount}%
-            </span>
+            </Badge>
           )}
         </div>
 
         {/* Action Buttons */}
         <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleLike}
-            className={`p-1.5 sm:p-2 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 ${
+            className={cn(
+              "w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110",
               isLiked 
-                ? "text-destructive border-destructive/50 bg-destructive/10" 
+                ? "text-red-500 border-red-500/50 bg-red-50" 
                 : "text-muted-foreground hover:text-foreground"
-            }`}
-            aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+            )}
+            aria-label={isLiked ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           >
-            <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isLiked ? "fill-current" : ""}`} />
-          </button>
+            <Heart className={cn("h-3 w-3 sm:h-4 sm:w-4", isLiked && "fill-current")} />
+          </Button>
           
-          <button
-            className="p-1.5 sm:p-2 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
-            aria-label="Quick view"
-          >
-            <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
-          </button>
+          <QuickView
+            product={productData}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
+                aria-label="Visualização rápida"
+              >
+                <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+              </Button>
+            }
+          />
         </div>
       </div>
 
       {/* Product Info - Flex grow to push button to bottom */}
       <div className="p-3 sm:p-4 flex flex-col flex-grow">
         <div className="space-y-2 sm:space-y-3 flex-grow">
-          {/* Category */}
-          {category && (
-            <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
-              {category}
-            </span>
-          )}
+          {/* Category & Stock Status */}
+          <div className="flex items-center justify-between">
+            {category && (
+              <Badge className="bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+                {category}
+              </Badge>
+            )}
+            {inStock && stockCount && (
+              <span className="text-xs text-muted-foreground">
+                {stockCount} em estoque
+              </span>
+            )}
+          </div>
           
           {/* Title */}
-          <h3 className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base">
+          <h3 
+            id={`product-title-${productData.id}`}
+            className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base"
+          >
             {title}
           </h3>
+          
+          {/* Rating */}
+          {rating > 0 && (
+            <div className="flex items-center gap-1">
+              <div className="flex items-center">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={cn(
+                      "w-3 h-3",
+                      i < Math.floor(rating)
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-muted-foreground/30"
+                    )}
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">
+                ({reviews})
+              </span>
+            </div>
+          )}
           
           {/* Description */}
           {description && (
@@ -127,6 +248,11 @@ const ProductCard = ({
               <span className="text-base sm:text-lg font-bold text-foreground">
                 R$ {price.toLocaleString('pt-BR')}
               </span>
+              {originalPrice && (
+                <span className="text-xs text-green-600 font-medium">
+                  Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -135,22 +261,31 @@ const ProductCard = ({
         <div className="mt-4">
           <Button
             onClick={handleAddToCart}
-            disabled={isLoading}
-            className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105"
+            disabled={isLoading || !inStock}
+            className={cn(
+              "w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 min-h-[44px]",
+              !inStock && "opacity-50 cursor-not-allowed"
+            )}
             size="sm"
+            aria-label={`Adicionar ${title} ao carrinho`}
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 <span className="text-xs sm:text-sm">Adicionando...</span>
               </div>
+            ) : !inStock ? (
+              <span className="text-xs sm:text-sm">Indisponível</span>
             ) : (
-              <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
+              <div className="flex items-center gap-1">
+                <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
+              </div>
             )}
           </Button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

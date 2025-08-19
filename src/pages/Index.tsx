@@ -4,7 +4,12 @@ import ProductCard from "@/components/ProductCard";
 import BrandCard from "@/components/BrandCard";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
+import MobileBottomNav from "@/components/MobileBottomNav";
+import ScrollToTop from "@/components/ScrollToTop";
+import SkeletonCard from "@/components/SkeletonCard";
 import { Button } from "@/components/ui/button";
+import { Helmet } from "react-helmet-async";
+import { useState, useEffect } from "react";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -19,6 +24,13 @@ import hotDealsPhoto from "@/assets/hot-deals-photo.jpg";
 import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate initial loading
+    const timer = setTimeout(() => setLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
   const featuredBikes = [
     {
       image: bikeCard1,
@@ -28,7 +40,11 @@ const Index = () => {
       originalPrice: 32999,
       discount: 12,
       category: "Speed",
-      isNew: true
+      isNew: true,
+      rating: 4.8,
+      reviews: 127,
+      inStock: true,
+      stockCount: 3
     },
     {
       image: bikeCard2,
@@ -38,7 +54,11 @@ const Index = () => {
       originalPrice: 29999,
       discount: 13,
       category: "Speed",
-      isHotDeal: true
+      isHotDeal: true,
+      rating: 4.9,
+      reviews: 89,
+      inStock: true,
+      stockCount: 1
     },
     {
       image: bikeCard3,
@@ -46,7 +66,11 @@ const Index = () => {
       description: "A lenda do Tour de France com geometria perfeita",
       price: 35999,
       category: "Speed",
-      isNew: true
+      isNew: true,
+      rating: 5.0,
+      reviews: 203,
+      inStock: true,
+      stockCount: 2
     }
   ];
 
@@ -59,7 +83,11 @@ const Index = () => {
       originalPrice: 27999,
       discount: 18,
       category: "Speed",
-      isHotDeal: true
+      isHotDeal: true,
+      rating: 4.7,
+      reviews: 156,
+      inStock: true,
+      stockCount: 2
     },
     {
       image: bikeCard2,
@@ -69,7 +97,11 @@ const Index = () => {
       originalPrice: 24999,
       discount: 20,
       category: "Speed",
-      isHotDeal: true
+      isHotDeal: true,
+      rating: 4.6,
+      reviews: 98,
+      inStock: true,
+      stockCount: 1
     },
     {
       image: bikeCard3,
@@ -79,7 +111,10 @@ const Index = () => {
       originalPrice: 21999,
       discount: 23,
       category: "Speed",
-      isHotDeal: true
+      isHotDeal: true,
+      rating: 4.5,
+      reviews: 134,
+      inStock: false
     }
   ];
 
@@ -93,58 +128,93 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <Hero />
+    <>
+      <Helmet>
+        <title>Barcellos - Bikes Premium | Sua próxima bike, a um clique de distância</title>
+        <meta 
+          name="description" 
+          content="Descubra bikes premium das melhores marcas mundiais: Pinarello, Bianchi, BMC, Scott. Ofertas exclusivas, frete grátis acima de R$ 2.500. Qualidade WorldTour." 
+        />
+        <meta name="keywords" content="bikes premium, bicicletas speed, MTB, gravel, e-bikes, Pinarello, Bianchi, BMC, Scott, Giant, Wilier" />
+        <meta property="og:title" content="Barcellos - Bikes Premium | WorldTour Quality" />
+        <meta property="og:description" content="Bikes autênticas das equipes profissionais. Descubra a elite do ciclismo com qualidade WorldTour." />
+        <meta property="og:type" content="website" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="canonical" href="https://barcellos.com" />
+      </Helmet>
       
-      {/* Most Requested Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold">Mais Solicitados</h2>
-            <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
-              Ver Bikes Mais Solicitadas →
-            </Button>
+      <div className="min-h-screen bg-background pb-16 lg:pb-0">
+        <Header />
+        <Hero />
+        
+        {/* Most Requested Section */}
+        <section className="py-16" aria-labelledby="most-requested-heading">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <h2 id="most-requested-heading" className="text-3xl font-bold">Mais Solicitados</h2>
+              <Button 
+                variant="ghost" 
+                className="text-primary font-semibold hover:text-primary/80"
+                aria-label="Ver todas as bikes mais solicitadas"
+              >
+                Ver Bikes Mais Solicitadas →
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, index) => (
+                  <SkeletonCard key={index} />
+                ))
+              ) : (
+                featuredBikes.map((bike, index) => (
+                  <ProductCard key={index} {...bike} />
+                ))
+              )}
+            </div>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredBikes.map((bike, index) => (
-              <ProductCard key={index} {...bike} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Top Brands Section */}
-      <section className="py-16 bg-secondary/30">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">Top Marcas</h2>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {topBrands.map((brand, index) => (
-              <BrandCard key={index} {...brand} />
-            ))}
+        {/* Top Brands Section */}
+        <section className="py-16 bg-secondary/30" aria-labelledby="top-brands-heading">
+          <div className="container mx-auto px-4">
+            <h2 id="top-brands-heading" className="text-3xl font-bold mb-8">Top Marcas</h2>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {topBrands.map((brand, index) => (
+                <BrandCard key={index} {...brand} />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Hot Deals Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold">Ofertas Quentes</h2>
-            <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
-              Ver Ofertas Quentes →
-            </Button>
+        {/* Hot Deals Section */}
+        <section className="py-16" aria-labelledby="hot-deals-heading">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <h2 id="hot-deals-heading" className="text-3xl font-bold">Ofertas Quentes</h2>
+              <Button 
+                variant="ghost" 
+                className="text-primary font-semibold hover:text-primary/80"
+                aria-label="Ver todas as ofertas quentes"
+              >
+                Ver Ofertas Quentes →
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {loading ? (
+                Array.from({ length: 3 }).map((_, index) => (
+                  <SkeletonCard key={`hot-deal-${index}`} />
+                ))
+              ) : (
+                hotDeals.map((bike, index) => (
+                  <ProductCard key={index} {...bike} />
+                ))
+              )}
+            </div>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {hotDeals.map((bike, index) => (
-              <ProductCard key={index} {...bike} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
       {/* Feature Sections */}
       <section className="py-16 bg-muted/30">
@@ -205,9 +275,16 @@ const Index = () => {
         </div>
       </section>
 
-      <Newsletter />
-      <Footer />
-    </div>
+        <Newsletter />
+        <Footer />
+        
+        {/* Mobile Bottom Navigation */}
+        <MobileBottomNav activeTab="home" cartCount={0} />
+        
+        {/* Scroll to Top */}
+        <ScrollToTop />
+      </div>
+    </>
   );
 };
 
