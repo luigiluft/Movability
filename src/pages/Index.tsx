@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
-import bmcLogo from "@/assets/brands/bmc-logo.jpg";
+import bmcLogo from "/lovable-uploads/2f9e0a60-4e65-46e3-9740-a5b56a1ad661.png";
 import bianchiLogo from "/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png";
 import wilierLogo from "@/assets/brands/wilier-logo.jpg";
 import pinarelloLogo from "@/assets/brands/pinarello-logo.jpg";
