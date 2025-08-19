@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { ChevronDown, Flame, Star, TrendingUp } from "lucide-react";
+import { Flame, Star, TrendingUp, Zap, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -56,81 +55,92 @@ const AdvancedNavigation = () => {
           <NavigationMenuItem key={item.title}>
             <NavigationMenuTrigger className="h-10 px-4 text-sm font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50">
               {item.title}
-              <ChevronDown className="ml-1 h-3 w-3 transition-transform duration-200" />
             </NavigationMenuTrigger>
-            <NavigationMenuContent className="p-6 w-[600px]">
-              <div className="grid grid-cols-4 gap-6">
-                {/* Categories */}
-                <div>
-                  <h4 className="font-semibold text-sm mb-3 text-foreground">Categorias</h4>
-                  <ul className="space-y-2">
-                    {item.categories.map((category) => (
-                      <li key={category}>
-                        <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1">
-                          {category}
-                        </NavigationMenuLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Brands */}
-                <div>
-                  <h4 className="font-semibold text-sm mb-3 text-foreground">Marcas</h4>
-                  <ul className="space-y-2">
-                    {item.brands.map((brand) => (
-                      <li key={brand}>
-                        <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1">
-                          {brand}
-                        </NavigationMenuLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Price Ranges */}
-                <div>
-                  <h4 className="font-semibold text-sm mb-3 text-foreground">Faixa de Preço</h4>
-                  <ul className="space-y-2">
-                    {item.priceRanges.map((range) => (
-                      <li key={range}>
-                        <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1">
-                          {range}
-                        </NavigationMenuLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Featured Product */}
-                <div className="border-l border-border pl-4">
-                  <h4 className="font-semibold text-sm mb-3 text-foreground flex items-center gap-1">
-                    <Star className="w-3 h-3 text-primary" />
-                    Em Destaque
-                  </h4>
-                  <div className="bg-muted/30 rounded-lg p-3">
-                    <div className="aspect-video bg-muted rounded mb-2"></div>
-                    <h5 className="font-medium text-sm text-foreground">{item.featured.title}</h5>
-                    <p className="text-primary font-semibold text-sm">{item.featured.price}</p>
-                    <Button size="sm" className="mt-2 w-full h-8 text-xs">
-                      Ver Produto
-                    </Button>
+            <NavigationMenuContent className="p-0 w-[700px] bg-background border shadow-lg rounded-lg overflow-hidden">
+              {/* Featured Section - Top Banner */}
+              <div className="bg-gradient-subtle p-4 border-b">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Award className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{item.featured.title}</h3>
+                      <p className="text-primary font-bold">{item.featured.price}</p>
+                    </div>
                   </div>
+                  <Button size="sm" className="h-8 shadow-sm">
+                    Ver Produto
+                  </Button>
                 </div>
               </div>
               
-              {/* Quick Links */}
-              <div className="border-t border-border pt-4 mt-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-sm text-foreground">Links Rápidos</h4>
-                  <div className="flex gap-2">
-                    <NavigationMenuLink className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3" />
+              {/* Main Content Grid */}
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-8">
+                  {/* Categories */}
+                  <div>
+                    <h4 className="font-semibold text-base mb-4 text-foreground flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-primary" />
+                      Categorias
+                    </h4>
+                    <ul className="space-y-3">
+                      {item.categories.map((category) => (
+                        <li key={category}>
+                          <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary hover:translate-x-1 transition-all duration-200 py-1 px-2 rounded hover:bg-accent/30">
+                            {category}
+                          </NavigationMenuLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Brands */}
+                  <div>
+                    <h4 className="font-semibold text-base mb-4 text-foreground flex items-center gap-2">
+                      <Star className="w-4 h-4 text-primary" />
+                      Marcas Top
+                    </h4>
+                    <ul className="space-y-3">
+                      {item.brands.map((brand) => (
+                        <li key={brand}>
+                          <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary hover:translate-x-1 transition-all duration-200 py-1 px-2 rounded hover:bg-accent/30">
+                            {brand}
+                          </NavigationMenuLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Price Ranges */}
+                  <div>
+                    <h4 className="font-semibold text-base mb-4 text-foreground flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                      Faixa de Preço
+                    </h4>
+                    <ul className="space-y-3">
+                      {item.priceRanges.map((range) => (
+                        <li key={range}>
+                          <NavigationMenuLink className="block text-sm text-muted-foreground hover:text-primary hover:translate-x-1 transition-all duration-200 py-1 px-2 rounded hover:bg-accent/30">
+                            {range}
+                          </NavigationMenuLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                
+                {/* Quick Actions */}
+                <div className="border-t border-border pt-4 mt-6">
+                  <div className="flex items-center justify-center gap-4">
+                    <NavigationMenuLink className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors rounded-lg hover:bg-accent/30">
+                      <TrendingUp className="w-4 h-4" />
                       Mais Vendidos
                     </NavigationMenuLink>
-                    <NavigationMenuLink className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1">
-                      <Flame className="w-3 h-3" />
-                      Ofertas
+                    <div className="w-px h-4 bg-border"></div>
+                    <NavigationMenuLink className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors rounded-lg hover:bg-accent/30">
+                      <Flame className="w-4 h-4" />
+                      Ofertas Especiais
                     </NavigationMenuLink>
                   </div>
                 </div>
