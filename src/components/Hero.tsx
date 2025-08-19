@@ -5,51 +5,43 @@ import heroBike from "@/assets/hero-bike.jpg";
 const Hero = () => {
   return (
     <section className="relative h-[700px] overflow-hidden bg-gradient-subtle">
-      {/* Premium Background with Parallax Effect */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/95 via-primary/85 to-primary-muted/90 z-10"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-15"></div>
+      {/* Clean Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/80 to-primary-muted/85 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent z-15"></div>
       <img 
         src={heroBike}
         alt="Professional cycling equipment" 
-        className="absolute inset-0 w-full h-full object-cover scale-105 group-hover:scale-110 transition-transform duration-[3000ms] ease-out"
+        className="absolute inset-0 w-full h-full object-cover"
       />
-      
-      {/* Floating Elements */}
-      <div className="absolute top-20 right-20 z-20 animate-float opacity-20">
-        <div className="w-32 h-32 rounded-full bg-white/10 backdrop-blur-sm"></div>
-      </div>
-      <div className="absolute bottom-32 left-16 z-20 animate-float opacity-30" style={{animationDelay: '1s'}}>
-        <div className="w-24 h-24 rounded-full bg-bike-blue/20 backdrop-blur-sm"></div>
-      </div>
       
       {/* Premium Content Container */}
       <div className="relative z-30 h-full flex items-center">
         <div className="container mx-auto px-8">
           <div className="max-w-2xl text-white space-y-8">
-            {/* Premium Badge */}
+            {/* Quality Badge */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-2 text-sm font-medium">
-              <Star className="w-4 h-4 text-bike-gold fill-current" />
+              <Star className="w-4 h-4 text-brand-accent fill-current" />
               Equipamentos Profissionais World Tour
             </div>
             
-            {/* Premium Typography */}
+            {/* Clean Typography */}
             <div className="space-y-6">
-              <h1 className="text-6xl lg:text-7xl font-black leading-[0.9] bg-gradient-to-r from-white via-white to-white/80 bg-clip-text text-transparent">
+              <h1 className="text-6xl lg:text-7xl font-black leading-[0.9] text-white">
                 Experiência
-                <span className="block text-bike-gold">Premium</span>
+                <span className="block text-brand-accent">Premium</span>
                 <span className="block text-5xl lg:text-6xl font-bold">de Ciclismo</span>
               </h1>
               
-              <p className="text-xl lg:text-2xl leading-relaxed opacity-95 max-w-xl font-light">
+              <p className="text-xl lg:text-2xl leading-relaxed text-white/90 max-w-xl font-light">
                 Descubra bikes e equipamentos de nível profissional. Junte-se à elite do ciclismo com bikes autênticas das equipes do World Tour.
               </p>
             </div>
             
-            {/* Premium Action Buttons */}
+            {/* Clean Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button 
                 size="lg" 
-                className="h-14 px-8 text-lg font-semibold bg-white text-primary hover:bg-white/95 transition-all duration-300 rounded-full shadow-glow hover:shadow-glow-hover group"
+                className="h-14 px-8 text-lg font-semibold bg-white text-primary hover:bg-white/95 transition-all duration-300 group"
               >
                 <span>Comprar Agora</span>
                 <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -58,19 +50,19 @@ const Hero = () => {
               <Button 
                 size="lg" 
                 variant="outline" 
-                className="h-14 px-8 text-lg font-semibold border-2 border-white/30 text-white bg-white/10 backdrop-blur-md hover:bg-white hover:text-primary transition-all duration-300 rounded-full group"
+                className="h-14 px-8 text-lg font-semibold border-2 border-white/40 text-white bg-white/10 backdrop-blur-sm hover:bg-white hover:text-primary transition-all duration-300 group"
               >
-                <Play className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
+                <Play className="w-5 h-5 mr-2" />
                 Ver Coleção
               </Button>
             </div>
             
             {/* Trust Indicators */}
-            <div className="flex items-center gap-6 pt-8 opacity-80">
+            <div className="flex items-center gap-6 pt-8 text-white/80">
               <div className="flex items-center gap-2">
                 <div className="flex">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-bike-gold fill-current" />
+                    <Star key={i} className="w-4 h-4 text-brand-accent fill-current" />
                   ))}
                 </div>
                 <span className="text-sm">5.0 (2,847 avaliações)</span>
@@ -83,28 +75,25 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Premium Navigation Arrows */}
+      {/* Clean Navigation Arrows */}
       <Button 
         variant="ghost" 
         size="icon"
-        className="absolute left-8 top-1/2 transform -translate-y-1/2 z-40 h-12 w-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 text-white transition-all duration-300 hover:scale-110"
+        className="absolute left-8 top-1/2 transform -translate-y-1/2 z-40 h-12 w-12 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 text-white transition-all duration-300"
       >
         <ChevronLeft className="h-6 w-6" />
       </Button>
       <Button 
         variant="ghost" 
         size="icon"
-        className="absolute right-8 top-1/2 transform -translate-y-1/2 z-40 h-12 w-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 text-white transition-all duration-300 hover:scale-110"
+        className="absolute right-8 top-1/2 transform -translate-y-1/2 z-40 h-12 w-12 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 text-white transition-all duration-300"
       >
         <ChevronRight className="h-6 w-6" />
       </Button>
 
-      {/* Premium Discount Badge */}
-      <div className="absolute top-8 right-8 z-40 bg-gradient-to-r from-bike-red to-bike-orange text-white px-6 py-3 rounded-full text-sm font-bold shadow-glow animate-pulse-glow">
-        <div className="flex items-center gap-2">
-          <span>🔥</span>
-          <span>DESCONTO ESPECIAL</span>
-        </div>
+      {/* Sober Discount Badge */}
+      <div className="absolute top-8 right-8 z-40 bg-brand-green text-white px-6 py-3 rounded-lg text-sm font-semibold shadow-card border border-brand-green/20">
+        <span>DESCONTO ESPECIAL</span>
       </div>
       
       {/* Scroll Indicator */}

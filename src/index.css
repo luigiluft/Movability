@@ -21,31 +21,31 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 9%;
 
-    /* Primary Brand System */
-    --primary: 220 90% 12%;
+    /* Primary Brand System - Logo Aligned */
+    --primary: 220 8% 15%;
     --primary-foreground: 0 0% 100%;
-    --primary-muted: 220 90% 25%;
-    --primary-glow: 220 90% 50%;
+    --primary-muted: 220 8% 25%;
+    --primary-glow: 220 8% 35%;
 
     /* Secondary System */
     --secondary: 220 14% 96%;
     --secondary-foreground: 220 13% 9%;
 
-    /* Premium Bike Colors */
-    --bike-red: 0 85% 65%;
-    --bike-blue: 217 91% 60%;
-    --bike-green: 142 69% 58%;
-    --bike-orange: 25 95% 53%;
-    --bike-purple: 270 91% 65%;
-    --bike-gold: 45 100% 55%;
+    /* Sober Brand Colors - Logo Inspired */
+    --brand-dark: 220 8% 15%;
+    --brand-grey: 220 5% 35%;
+    --brand-green: 100 20% 45%;
+    --brand-light: 220 14% 96%;
+    --brand-accent: 45 20% 60%;
+    --brand-muted: 220 8% 65%;
     
-    /* Advanced Gradient System */
-    --gradient-hero: linear-gradient(135deg, hsl(220 90% 12%) 0%, hsl(217 91% 60%) 100%);
+    /* Sober Gradient System */
+    --gradient-hero: linear-gradient(135deg, hsl(220 8% 15%) 0%, hsl(220 8% 25%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(220 14% 98%) 100%);
-    --gradient-hot: linear-gradient(135deg, hsl(0 85% 65%) 0%, hsl(25 95% 53%) 100%);
-    --gradient-premium: linear-gradient(135deg, hsl(270 91% 65%) 0%, hsl(220 90% 50%) 100%);
+    --gradient-premium: linear-gradient(135deg, hsl(220 8% 20%) 0%, hsl(100 20% 45%) 100%);
     --gradient-glass: linear-gradient(135deg, hsla(0 0% 100% / 0.1) 0%, hsla(0 0% 100% / 0.05) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(220 14% 99%) 0%, hsl(220 14% 97%) 100%);
+    --gradient-badge: linear-gradient(135deg, hsl(220 8% 20%) 0%, hsl(220 8% 30%) 100%);
     
     /* Premium Shadow System */
     --shadow-sm: 0 1px 2px 0 hsl(220 13% 91% / 0.05);

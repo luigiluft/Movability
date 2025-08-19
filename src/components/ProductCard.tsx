@@ -38,60 +38,60 @@ const ProductCard = ({
   };
 
   return (
-    <div className="group relative bg-card rounded-xl overflow-hidden border border-border/50 hover:border-primary/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-product-hover">
-      {/* Premium Glassmorphism Badges */}
+    <div className="group relative bg-card rounded-xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover">
+      {/* Sober Badges */}
       <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
         {isNew && (
-          <Badge className="bg-gradient-to-r from-bike-blue/90 to-bike-purple/90 text-white border-0 backdrop-blur-sm shadow-glow animate-pulse-glow">
-            ✨ New
+          <Badge className="bg-brand-dark text-white border border-brand-grey/20 text-xs font-medium px-3 py-1">
+            New
           </Badge>
         )}
         {isHotDeal && (
-          <Badge className="bg-gradient-to-r from-bike-red/90 to-bike-orange/90 text-white border-0 backdrop-blur-sm shadow-glow animate-glow">
-            🔥 Hot Deal
+          <Badge className="bg-brand-grey text-white border border-brand-dark/20 text-xs font-medium px-3 py-1">
+            Hot Deal
           </Badge>
         )}
         {discount && (
-          <Badge className="bg-gradient-to-r from-bike-gold/90 to-bike-orange/90 text-white border-0 backdrop-blur-sm font-bold">
+          <Badge className="bg-brand-green text-white border border-brand-green/20 text-xs font-medium px-3 py-1">
             -{discount}
           </Badge>
         )}
       </div>
 
-      {/* Premium Quick Actions */}
-      <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-4 group-hover:translate-x-0">
-        <div className="flex flex-col gap-3">
+      {/* Elegant Quick Actions */}
+      <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300">
+        <div className="flex flex-col gap-2">
           <Button 
             size="icon" 
             variant="secondary" 
             className={cn(
-              "h-10 w-10 rounded-full bg-white/90 backdrop-blur-md border-0 shadow-card hover:shadow-glow transition-all duration-300 hover:scale-110",
-              isLiked && "bg-bike-red/90 text-white hover:bg-bike-red"
+              "h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-border/20 shadow-sm hover:shadow-card transition-all duration-200",
+              isLiked && "bg-brand-green text-white hover:bg-brand-green/90"
             )}
             onClick={() => setIsLiked(!isLiked)}
           >
-            <Heart className={cn("h-4 w-4 transition-transform duration-300", isLiked && "fill-current scale-110")} />
+            <Heart className={cn("h-4 w-4 transition-all duration-200", isLiked && "fill-current")} />
           </Button>
           <Button 
             size="icon" 
             variant="secondary" 
-            className="h-10 w-10 rounded-full bg-white/90 backdrop-blur-md border-0 shadow-card hover:shadow-glow transition-all duration-300 hover:scale-110"
+            className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-border/20 shadow-sm hover:shadow-card transition-all duration-200"
           >
             <Eye className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      {/* Premium Image Container */}
+      {/* Clean Image Container */}
       <div className="aspect-[4/3] overflow-hidden bg-gradient-subtle relative">
         <img 
           src={image} 
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-all duration-700 ease-out"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           loading="lazy"
         />
-        {/* Image Overlay on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        {/* Subtle Overlay on Hover */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       </div>
 
       {/* Premium Content */}
@@ -127,19 +127,19 @@ const ProductCard = ({
             )}
           </div>
           {discount && (
-            <div className="text-bike-red font-bold text-sm bg-bike-red/10 px-2 py-1 rounded-full">
+            <div className="text-brand-green font-semibold text-sm bg-brand-green/10 px-3 py-1 rounded-full border border-brand-green/20">
               Save {discount}
             </div>
           )}
         </div>
         
-        {/* Premium Interactive Button */}
+        {/* Clean Interactive Button */}
         <Button 
           className={cn(
-            "w-full mt-6 h-12 rounded-full font-semibold text-base",
-            "bg-gradient-to-r from-primary to-primary-muted hover:from-primary-muted hover:to-primary",
-            "opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0",
-            "transition-all duration-500 shadow-glow hover:shadow-glow-hover",
+            "w-full mt-6 h-11 font-semibold text-base",
+            "bg-primary hover:bg-primary/90",
+            "opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0",
+            "transition-all duration-300 shadow-sm hover:shadow-card",
             "disabled:opacity-50 disabled:cursor-not-allowed"
           )}
           onClick={handleAddToCart}

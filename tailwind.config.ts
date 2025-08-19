@@ -54,13 +54,13 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				bike: {
-					red: 'hsl(var(--bike-red))',
-					blue: 'hsl(var(--bike-blue))',
-					green: 'hsl(var(--bike-green))',
-					orange: 'hsl(var(--bike-orange))',
-					purple: 'hsl(var(--bike-purple))',
-					gold: 'hsl(var(--bike-gold))'
+				brand: {
+					dark: 'hsl(var(--brand-dark))',
+					grey: 'hsl(var(--brand-grey))',
+					green: 'hsl(var(--brand-green))',
+					light: 'hsl(var(--brand-light))',
+					accent: 'hsl(var(--brand-accent))',
+					muted: 'hsl(var(--brand-muted))'
 				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
@@ -111,22 +111,6 @@ export default {
 					'0%': { transform: 'translateY(-100%)', opacity: '0' },
 					'100%': { transform: 'translateY(0)', opacity: '1' }
 				},
-				'float': {
-					'0%, 100%': { transform: 'translateY(0px)' },
-					'50%': { transform: 'translateY(-10px)' }
-				},
-				'glow': {
-					'0%, 100%': { boxShadow: '0 0 20px hsl(var(--primary-glow) / 0.1)' },
-					'50%': { boxShadow: '0 0 40px hsl(var(--primary-glow) / 0.3)' }
-				},
-				'shimmer': {
-					'0%': { backgroundPosition: '-200% 0' },
-					'100%': { backgroundPosition: '200% 0' }
-				},
-				'pulse-glow': {
-					'0%, 100%': { opacity: '1', boxShadow: '0 0 20px hsl(var(--primary-glow) / 0.2)' },
-					'50%': { opacity: '0.8', boxShadow: '0 0 40px hsl(var(--primary-glow) / 0.4)' }
-				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
@@ -137,10 +121,6 @@ export default {
 				'scale-out': 'scale-out 0.2s ease-out',
 				'slide-up': 'slide-up 0.3s ease-out',
 				'slide-down': 'slide-down 0.3s ease-out',
-				'float': 'float 3s ease-in-out infinite',
-				'glow': 'glow 2s ease-in-out infinite alternate',
-				'shimmer': 'shimmer 2s linear infinite',
-				'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
 				'enter': 'fade-in 0.3s ease-out, scale-in 0.2s ease-out',
 				'exit': 'fade-out 0.3s ease-out, scale-out 0.2s ease-out'
 			},
