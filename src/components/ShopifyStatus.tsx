@@ -24,6 +24,7 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
     status: 'unknown',
     message: 'Status não verificado'
   });
+  const [syncing, setSyncing] = useState(false);
   const [testing, setTesting] = useState(false);
 
   const testConnection = async () => {
@@ -129,30 +130,58 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
       return;
     }
 
-    setTesting(true);
+    setSyncing(true);
     try {
-      const response = await supabase.functions.invoke('sync-shopify-products');
+      const { data, error } = await supabase.functions.invoke('sync-shopify-products');
       
-      if (response.error) throw response.error;
+      if (error) throw error;
 
-      toast({
-        title: 'Sincronização iniciada!',
-        description: 'Os produtos estão sendo sincronizados.',
-      });
-
-      // Refresh status after sync
-      setTimeout(() => {
-        testConnection();
-      }, 2000);
-
+      if (data?.success) {
+        const message = data.invalidProducts > 0 
+          ? `${data.validProducts} produtos sincronizados, ${data.invalidProducts} com problemas`
+          : `${data.validProducts} produtos sincronizados com sucesso`;
+        
+        toast({
+          title: 'Sincronização concluída!',
+          description: message,
+        });
+        
+        // Show detailed info about invalid products if any
+        if (data.invalidProducts > 0 && data.invalidProductDetails) {
+          console.warn('Produtos com problemas:', data.invalidProductDetails);
+          toast({
+            title: 'Atenção',
+            description: `${data.invalidProducts} produtos não puderam ser sincronizados. Verifique o console para detalhes.`,
+            variant: 'destructive',
+          });
+        }
+        
+        // Re-test connection after sync to update product count
+        setTimeout(() => {
+          testConnection();
+        }, 1000);
+      } else {
+        const errorMsg = data?.message || data?.error || 'Erro desconhecido na sincronização';
+        toast({
+          title: 'Erro na sincronização',
+          description: errorMsg,
+          variant: 'destructive',
+        });
+        
+        // Show details about invalid products
+        if (data?.invalidProductDetails) {
+          console.error('Detalhes dos produtos inválidos:', data.invalidProductDetails);
+        }
+      }
     } catch (error) {
+      console.error('Sync error:', error);
       toast({
         title: 'Erro na sincronização',
         description: error instanceof Error ? error.message : 'Erro desconhecido',
         variant: 'destructive',
       });
     } finally {
-      setTesting(false);
+      setSyncing(false);
     }
   };
 
@@ -219,9 +248,9 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
               variant="default"
               size="sm"
               onClick={syncProducts}
-              disabled={testing || status.status !== 'connected'}
+              disabled={testing || syncing || status.status !== 'connected'}
             >
-              {testing ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Sincronizar'}
+              {syncing ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Sincronizar'}
             </Button>
           </div>
         </div>

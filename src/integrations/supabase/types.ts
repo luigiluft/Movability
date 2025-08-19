@@ -81,7 +81,7 @@ export type Database = {
           description: string | null
           id: string
           images: Json | null
-          price: number
+          price: number | null
           product_type: string | null
           shopify_id: string
           tags: string[] | null
@@ -97,7 +97,7 @@ export type Database = {
           description?: string | null
           id: string
           images?: Json | null
-          price: number
+          price?: number | null
           product_type?: string | null
           shopify_id: string
           tags?: string[] | null
@@ -113,7 +113,7 @@ export type Database = {
           description?: string | null
           id?: string
           images?: Json | null
-          price?: number
+          price?: number | null
           product_type?: string | null
           shopify_id?: string
           tags?: string[] | null
