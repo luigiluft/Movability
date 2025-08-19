@@ -167,21 +167,31 @@ serve(async (req) => {
           }
         });
 
-        // Extract price from first variant (CRITICAL FIX)
+        // Extract price and variant info (CRITICAL FIX)
         let price = null;
         let compareAtPrice = null;
+        let defaultVariantId = null;
         
         if (product.variants?.edges?.length > 0) {
           const firstVariant = product.variants.edges[0].node;
           
+          // Store the full global ID for the default variant
+          defaultVariantId = firstVariant.id;
+          
           // Extract price correctly from GraphQL response
           if (firstVariant.price?.amount) {
             price = parseFloat(firstVariant.price.amount);
+            console.log(`💰 Price extracted for ${product.title}: R$ ${price}`);
+          } else {
+            console.warn(`⚠️ No price found for product ${product.title}`);
           }
           
           if (firstVariant.compareAtPrice?.amount) {
             compareAtPrice = parseFloat(firstVariant.compareAtPrice.amount);
+            console.log(`🏷️ Compare price for ${product.title}: R$ ${compareAtPrice}`);
           }
+        } else {
+          console.warn(`⚠️ No variants found for product ${product.title}`);
         }
 
         const processedProduct = {
@@ -204,14 +214,15 @@ serve(async (req) => {
           variants: product.variants?.edges?.map(({ node }: any) => ({
             id: node.id,
             title: node.title,
-            price: node.price?.amount || null,
-            compareAtPrice: node.compareAtPrice?.amount || null,
+            price: parseFloat(node.price?.amount || '0'),
+            compareAtPrice: node.compareAtPrice ? parseFloat(node.compareAtPrice.amount) : null,
             available: node.availableForSale,
             selectedOptions: node.selectedOptions || [],
           })) || [],
           collections: productCollections.map((c: any) => c.shopify_id),
           created_at: product.createdAt,
           updated_at: product.updatedAt || new Date().toISOString(),
+          default_variant_id: defaultVariantId, // Store default variant ID for cart operations
         };
 
         processedProducts.push(processedProduct);
