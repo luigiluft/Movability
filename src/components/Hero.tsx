@@ -5,9 +5,8 @@ import heroBike from "@/assets/hero-bike.jpg";
 const Hero = () => {
   return (
     <section className="relative h-[700px] overflow-hidden bg-gradient-subtle">
-      {/* Clean Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/80 to-primary-muted/85 z-10"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent z-15"></div>
+      {/* Light Black Overlay */}
+      <div className="absolute inset-0 bg-black/15 z-10"></div>
       <img 
         src={heroBike}
         alt="Professional cycling equipment" 
