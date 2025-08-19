@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Home, Search, ShoppingCart, User, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useShopify } from "@/contexts/ShopifyContext";
 
 interface MobileBottomNavProps {
   activeTab?: string;
-  cartCount?: number;
 }
 
-const MobileBottomNav = ({ activeTab = "home", cartCount = 0 }: MobileBottomNavProps) => {
+const MobileBottomNav = ({ activeTab = "home" }: MobileBottomNavProps) => {
+  const { cartCount } = useShopify();
   const navItems = [
     { id: "home", icon: Home, label: "Início", href: "/" },
     { id: "search", icon: Search, label: "Buscar", href: "/search" },

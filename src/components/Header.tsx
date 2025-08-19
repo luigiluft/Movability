@@ -1,11 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ShoppingCart, User } from "lucide-react";
+import { Search, ShoppingCart, User, Settings } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useShopify } from "@/contexts/ShopifyContext";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import AdvancedNavigation from "./NavigationMenu";
 
 const Header = () => {
+  const { cartCount, checkout } = useShopify();
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
       {/* Top bar */}
@@ -43,13 +46,24 @@ const Header = () => {
             
             {/* Desktop actions */}
             <div className="hidden md:flex items-center space-x-2">
+              <Link to="/admin">
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                  <Settings className="h-5 w-5" />
+                </Button>
+              </Link>
               <Button variant="ghost" size="icon">
                 <User className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="relative">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="relative"
+                onClick={checkout}
+                disabled={cartCount === 0}
+              >
                 <ShoppingCart className="h-5 w-5" />
                 <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-5 h-5 flex items-center justify-center font-medium">
-                  0
+                  {cartCount}
                 </span>
               </Button>
               <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground">
@@ -59,10 +73,16 @@ const Header = () => {
 
             {/* Mobile actions */}
             <div className="md:hidden flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="relative">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="relative"
+                onClick={checkout}
+                disabled={cartCount === 0}
+              >
                 <ShoppingCart className="h-5 w-5" />
                 <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-4 h-4 flex items-center justify-center font-medium">
-                  0
+                  {cartCount}
                 </span>
               </Button>
               <MobileMenu />

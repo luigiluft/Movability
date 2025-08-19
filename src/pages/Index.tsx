@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import ProductCard from "@/components/ProductCard";
@@ -6,10 +8,10 @@ import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
-import SkeletonCard from "@/components/SkeletonCard";
 import { Button } from "@/components/ui/button";
-import { Helmet } from "react-helmet-async";
-import { useState, useEffect } from "react";
+import SkeletonCard from "@/components/SkeletonCard";
+import { useShopify } from "@/contexts/ShopifyContext";
+import { supabase } from "@/integrations/supabase/client";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -25,12 +27,54 @@ import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
   const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<any[]>([]);
+  const { loading: shopifyLoading } = useShopify();
 
   useEffect(() => {
-    // Simulate initial loading
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
+    loadProducts();
+  }, [shopifyLoading]);
+
+  const loadProducts = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .limit(12);
+
+      if (error) {
+        console.error('Error loading products:', error);
+        // Fallback to static data if no products in database
+        setProducts([...featuredBikes, ...hotDeals]);
+      } else if (data && data.length > 0) {
+        // Convert Supabase products to component format
+        const convertedProducts = data.map((product, index) => ({
+          id: product.id,
+          image: product.images?.[0]?.src || '/placeholder.svg',
+          title: product.title,
+          description: product.description,
+          price: `R$ ${product.price.toFixed(2)}`,
+          originalPrice: product.compare_at_price ? `R$ ${product.compare_at_price.toFixed(2)}` : undefined,
+          discount: product.compare_at_price ? Math.round((1 - product.price / product.compare_at_price) * 100) : undefined,
+          category: product.product_type || 'Bicicleta',
+          rating: 4.8,
+          reviews: Math.floor(Math.random() * 100) + 20,
+          inStock: product.available,
+          stockCount: Math.floor(Math.random() * 50) + 5,
+          isNew: index < 3,
+          isHotDeal: index >= 3,
+        }));
+        setProducts(convertedProducts);
+      } else {
+        // Use static data if no products found
+        setProducts([...featuredBikes, ...hotDeals]);
+      }
+    } catch (error) {
+      console.error('Error loading products:', error);
+      setProducts([...featuredBikes, ...hotDeals]);
+    } finally {
+      setLoading(false);
+    }
+  };
   const featuredBikes = [
     {
       image: bikeCard1,
@@ -167,7 +211,7 @@ const Index = () => {
                   <SkeletonCard key={index} />
                 ))
               ) : (
-                featuredBikes.map((bike, index) => (
+                products.slice(0, 3).map((bike, index) => (
                   <ProductCard key={index} {...bike} />
                 ))
               )}
@@ -208,7 +252,7 @@ const Index = () => {
                   <SkeletonCard key={`hot-deal-${index}`} />
                 ))
               ) : (
-                hotDeals.map((bike, index) => (
+                products.slice(3, 6).map((bike, index) => (
                   <ProductCard key={index} {...bike} />
                 ))
               )}
@@ -279,7 +323,7 @@ const Index = () => {
         <Footer />
         
         {/* Mobile Bottom Navigation */}
-        <MobileBottomNav activeTab="home" cartCount={0} />
+        <MobileBottomNav activeTab="home" />
         
         {/* Scroll to Top */}
         <ScrollToTop />

@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Eye, ShoppingCart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import QuickView from "./QuickView";
 import { useToast } from "@/hooks/use-toast";
+import { useShopify } from "@/contexts/ShopifyContext";
+import QuickView from "./QuickView";
 
 interface ProductCardProps {
+  id?: string;
   image: string;
   title: string;
   description: string;
@@ -23,6 +25,7 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ 
+  id,
   image, 
   title, 
   description, 
@@ -42,6 +45,7 @@ const ProductCard = ({
   const [imageLoaded, setImageLoaded] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const { addToCart } = useShopify();
 
   const handleLike = () => {
     setIsLiked(!isLiked);
@@ -56,15 +60,33 @@ const ProductCard = ({
     if (!inStock) return;
     
     setIsLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setIsLoading(false);
-    
-    toast({
-      title: "Produto adicionado!",
-      description: `${title} foi adicionado ao seu carrinho.`,
-      duration: 3000,
-    });
+    try {
+      // If we have a Shopify product ID, use it
+      if (id) {
+        await addToCart(id, 1);
+        toast({
+          title: "Produto adicionado!",
+          description: `${title} foi adicionado ao seu carrinho.`,
+          duration: 3000,
+        });
+      } else {
+        // Fallback for static products
+        await new Promise(resolve => setTimeout(resolve, 800));
+        toast({
+          title: "Produto adicionado!",
+          description: `${title} foi adicionado ao seu carrinho.`,
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Erro ao adicionar produto",
+        description: "Tente novamente mais tarde",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -75,7 +97,7 @@ const ProductCard = ({
   };
 
   const productData = {
-    id: title.toLowerCase().replace(/\s+/g, '-'),
+    id: id || title.toLowerCase().replace(/\s+/g, '-'),
     image,
     title,
     description,

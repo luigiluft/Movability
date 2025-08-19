@@ -1,0 +1,326 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { Helmet } from 'react-helmet-async';
+
+const Admin = () => {
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
+  const [shopifyConfig, setShopifyConfig] = useState({
+    store_url: '',
+    storefront_access_token: '',
+    store_name: '',
+    currency: 'BRL',
+    domain: '',
+    logo_url: '',
+    primary_color: '#000000',
+    secondary_color: '#666666',
+  });
+
+  useEffect(() => {
+    checkAuth();
+    loadShopifyConfig();
+  }, []);
+
+  const checkAuth = async () => {
+    // Simple auth check - in production, implement proper admin authentication
+    const adminToken = localStorage.getItem('admin-token');
+    if (adminToken === 'admin-authenticated') {
+      setAuthenticated(true);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Simple hardcoded auth - replace with proper authentication
+      if (loginData.email === 'admin@exemplo.com' && loginData.password === 'admin123') {
+        localStorage.setItem('admin-token', 'admin-authenticated');
+        setAuthenticated(true);
+        toast({
+          title: 'Login realizado com sucesso!',
+          description: 'Bem-vindo à área administrativa.',
+        });
+      } else {
+        throw new Error('Credenciais inválidas');
+      }
+    } catch (error) {
+      toast({
+        title: 'Erro no login',
+        description: 'Email ou senha incorretos.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadShopifyConfig = async () => {
+    try {
+      const { data } = await supabase
+        .from('shopify_config')
+        .select('*')
+        .single();
+
+      if (data) {
+        setShopifyConfig(data);
+      }
+    } catch (error) {
+      console.error('Error loading config:', error);
+    }
+  };
+
+  const saveShopifyConfig = async () => {
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from('shopify_config')
+        .upsert([shopifyConfig]);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Configuração salva!',
+        description: 'As configurações do Shopify foram atualizadas.',
+      });
+
+      // Reload the page to apply new Shopify configuration
+      window.location.reload();
+    } catch (error) {
+      toast({
+        title: 'Erro ao salvar',
+        description: 'Não foi possível salvar as configurações.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const syncProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await supabase.functions.invoke('sync-shopify-products');
+      
+      if (response.error) throw response.error;
+
+      toast({
+        title: 'Sincronização iniciada!',
+        description: 'Os produtos estão sendo sincronizados com o Shopify.',
+      });
+    } catch (error) {
+      toast({
+        title: 'Erro na sincronização',
+        description: 'Não foi possível sincronizar os produtos.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Helmet>
+          <title>Admin Login - Loja de Bicicletas</title>
+        </Helmet>
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Login Administrativo</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={loginData.email}
+                  onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
+                  placeholder="admin@exemplo.com"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Senha</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={loginData.password}
+                  onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
+                  placeholder="admin123"
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? 'Entrando...' : 'Entrar'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background p-4">
+      <Helmet>
+        <title>Painel Administrativo - Loja de Bicicletas</title>
+      </Helmet>
+      
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold">Painel Administrativo</h1>
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              localStorage.removeItem('admin-token');
+              setAuthenticated(false);
+            }}
+          >
+            Sair
+          </Button>
+        </div>
+
+        <Tabs defaultValue="shopify" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="shopify">Configuração Shopify</TabsTrigger>
+            <TabsTrigger value="products">Produtos</TabsTrigger>
+            <TabsTrigger value="appearance">Aparência</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="shopify" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Configuração do Shopify</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="store_url">URL da Loja (sem https://)</Label>
+                    <Input
+                      id="store_url"
+                      value={shopifyConfig.store_url}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_url: e.target.value }))}
+                      placeholder="minha-loja.myshopify.com"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="storefront_access_token">Storefront Access Token</Label>
+                    <Input
+                      id="storefront_access_token"
+                      type="password"
+                      value={shopifyConfig.storefront_access_token}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, storefront_access_token: e.target.value }))}
+                      placeholder="shpat_..."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="store_name">Nome da Loja</Label>
+                    <Input
+                      id="store_name"
+                      value={shopifyConfig.store_name}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_name: e.target.value }))}
+                      placeholder="Minha Loja de Bicicletas"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="currency">Moeda</Label>
+                    <Input
+                      id="currency"
+                      value={shopifyConfig.currency}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, currency: e.target.value }))}
+                      placeholder="BRL"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="domain">Domínio Personalizado</Label>
+                    <Input
+                      id="domain"
+                      value={shopifyConfig.domain}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, domain: e.target.value }))}
+                      placeholder="www.minhaloja.com.br"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="logo_url">URL do Logo</Label>
+                    <Input
+                      id="logo_url"
+                      value={shopifyConfig.logo_url}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, logo_url: e.target.value }))}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+                <Button onClick={saveShopifyConfig} disabled={loading}>
+                  {loading ? 'Salvando...' : 'Salvar Configurações'}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="products" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Gerenciamento de Produtos</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground">
+                  Sincronize os produtos da sua loja Shopify para que apareçam no site.
+                </p>
+                <Button onClick={syncProducts} disabled={loading}>
+                  {loading ? 'Sincronizando...' : 'Sincronizar Produtos'}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="appearance" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Personalização da Aparência</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="primary_color">Cor Primária</Label>
+                    <Input
+                      id="primary_color"
+                      type="color"
+                      value={shopifyConfig.primary_color}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, primary_color: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="secondary_color">Cor Secundária</Label>
+                    <Input
+                      id="secondary_color"
+                      type="color"
+                      value={shopifyConfig.secondary_color}
+                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, secondary_color: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <Button onClick={saveShopifyConfig} disabled={loading}>
+                  {loading ? 'Salvando...' : 'Salvar Aparência'}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default Admin;
