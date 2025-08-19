@@ -60,22 +60,21 @@ const Header = () => {
                   <Settings className="h-5 w-5" />
                 </Button>
               </Link>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" onClick={() => window.location.href = '/auth'}>
                 <User className="h-5 w-5" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="icon" 
                 className="relative"
-                onClick={checkout}
-                disabled={cartCount === 0}
+                onClick={() => window.location.href = '/carrinho'}
               >
                 <ShoppingCart className="h-5 w-5" />
                 <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-5 h-5 flex items-center justify-center font-medium">
                   {cartCount}
                 </span>
               </Button>
-              <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground">
+              <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground" onClick={() => window.location.href = '/auth'}>
                 Entrar
               </Button>
             </div>
