@@ -25,7 +25,7 @@ export default {
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
 				primary: {
-					DEFAULT: 'hsl(var(--primary))',
+					DEFAULT: 'hsl(var(--brand-green))',
 					foreground: 'hsl(var(--primary-foreground))',
 					muted: 'hsl(var(--primary-muted))',
 					glow: 'hsl(var(--primary-glow))'
@@ -43,7 +43,7 @@ export default {
 					foreground: 'hsl(var(--muted-foreground))'
 				},
 				accent: {
-					DEFAULT: 'hsl(var(--accent))',
+					DEFAULT: 'hsl(var(--brand-yellow))',
 					foreground: 'hsl(var(--accent-foreground))'
 				},
 				popover: {
@@ -55,12 +55,13 @@ export default {
 					foreground: 'hsl(var(--card-foreground))'
 				},
 				brand: {
-					dark: 'hsl(var(--brand-dark))',
-					grey: 'hsl(var(--brand-grey))',
 					green: 'hsl(var(--brand-green))',
-					light: 'hsl(var(--brand-light))',
-					accent: 'hsl(var(--brand-accent))',
-					muted: 'hsl(var(--brand-muted))'
+					yellow: 'hsl(var(--brand-yellow))',
+					dark: 'hsl(var(--brand-dark))',
+					'green-light': 'hsl(var(--brand-green-light))',
+					'yellow-light': 'hsl(var(--brand-yellow-light))',
+					grey: 'hsl(var(--brand-grey))',
+					light: 'hsl(var(--brand-light))'
 				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',

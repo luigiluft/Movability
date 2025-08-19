@@ -24,9 +24,9 @@ const Index = () => {
       image: bikeCard1,
       title: "Bianchi Oltre XR4",
       description: "Aerodinâmica de elite com quadro de carbono italiano premium",
-      price: "R$ 28.999",
-      originalPrice: "R$ 32.999",
-      discount: "12%",
+      price: 28999,
+      originalPrice: 32999,
+      discount: 12,
       category: "Speed",
       isNew: true
     },
@@ -34,9 +34,9 @@ const Index = () => {
       image: bikeCard2,
       title: "Scott Addict RC Ultimate",
       description: "Bike de escalada ultra-leve com tecnologia suíça avançada",
-      price: "R$ 25.999",
-      originalPrice: "R$ 29.999",
-      discount: "13%",
+      price: 25999,
+      originalPrice: 29999,
+      discount: 13,
       category: "Speed",
       isHotDeal: true
     },
@@ -44,7 +44,7 @@ const Index = () => {
       image: bikeCard3,
       title: "Pinarello Dogma F12",
       description: "A lenda do Tour de France com geometria perfeita",
-      price: "R$ 35.999",
+      price: 35999,
       category: "Speed",
       isNew: true
     }
@@ -55,9 +55,9 @@ const Index = () => {
       image: bikeCard1,
       title: "BMC Teammachine SLR01",
       description: "Bike WorldTour com desconto especial limitado",
-      price: "R$ 22.999",
-      originalPrice: "R$ 27.999",
-      discount: "18%",
+      price: 22999,
+      originalPrice: 27999,
+      discount: 18,
       category: "Speed",
       isHotDeal: true
     },
@@ -65,9 +65,9 @@ const Index = () => {
       image: bikeCard2,
       title: "Wilier Cento10 Pro",
       description: "Aerodinâmica italiana com preço promocional",
-      price: "R$ 19.999",
-      originalPrice: "R$ 24.999",
-      discount: "20%",
+      price: 19999,
+      originalPrice: 24999,
+      discount: 20,
       category: "Speed",
       isHotDeal: true
     },
@@ -75,9 +75,9 @@ const Index = () => {
       image: bikeCard3,
       title: "Giant TCR Advanced SL",
       description: "Performance comprovada com oferta especial",
-      price: "R$ 16.999",
-      originalPrice: "R$ 21.999",
-      discount: "23%",
+      price: 16999,
+      originalPrice: 21999,
+      discount: 23,
       category: "Speed",
       isHotDeal: true
     }
@@ -102,7 +102,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-3xl font-bold">Mais Solicitados</h2>
-            <Button variant="ghost" className="text-bike-red">
+            <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
               Ver Bikes Mais Solicitadas →
             </Button>
           </div>
@@ -133,7 +133,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-3xl font-bold">Ofertas Quentes</h2>
-            <Button variant="ghost" className="text-bike-red">
+            <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
               Ver Ofertas Quentes →
             </Button>
           </div>

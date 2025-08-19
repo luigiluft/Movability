@@ -8,9 +8,9 @@ interface ProductCardProps {
   image: string;
   title: string;
   description: string;
-  price: string;
-  originalPrice?: string;
-  discount?: string;
+  price: number;
+  originalPrice?: number;
+  discount?: number;
   isNew?: boolean;
   isHotDeal?: boolean;
   category: string;
@@ -30,6 +30,10 @@ const ProductCard = ({
   const [isLiked, setIsLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const handleLike = () => {
+    setIsLiked(!isLiked);
+  };
+
   const handleAddToCart = async () => {
     setIsLoading(true);
     // Simulate loading
@@ -38,123 +42,107 @@ const ProductCard = ({
   };
 
   return (
-    <div className="group relative bg-card rounded-xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-card-hover">
-      {/* Sober Badges */}
-      <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
-        {isNew && (
-          <Badge className="bg-brand-dark text-white border border-brand-grey/20 text-xs font-medium px-3 py-1">
-            New
-          </Badge>
-        )}
-        {isHotDeal && (
-          <Badge className="bg-brand-grey text-white border border-brand-dark/20 text-xs font-medium px-3 py-1">
-            Hot Deal
-          </Badge>
-        )}
-        {discount && (
-          <Badge className="bg-brand-green text-white border border-brand-green/20 text-xs font-medium px-3 py-1">
-            -{discount}
-          </Badge>
-        )}
-      </div>
-
-      {/* Elegant Quick Actions */}
-      <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300">
-        <div className="flex flex-col gap-2">
-          <Button 
-            size="icon" 
-            variant="secondary" 
-            className={cn(
-              "h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-border/20 shadow-sm hover:shadow-card transition-all duration-200",
-              isLiked && "bg-brand-green text-white hover:bg-brand-green/90"
-            )}
-            onClick={() => setIsLiked(!isLiked)}
-          >
-            <Heart className={cn("h-4 w-4 transition-all duration-200", isLiked && "fill-current")} />
-          </Button>
-          <Button 
-            size="icon" 
-            variant="secondary" 
-            className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-border/20 shadow-sm hover:shadow-card transition-all duration-200"
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Clean Image Container */}
-      <div className="aspect-[4/3] overflow-hidden bg-gradient-subtle relative">
-        <img 
-          src={image} 
+    <div className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg overflow-hidden">
+      {/* Product Image */}
+      <div className="relative aspect-square overflow-hidden bg-muted">
+        <img
+          src={image}
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
         />
-        {/* Subtle Overlay on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        
+        {/* Vibrant Badges */}
+        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 sm:gap-2">
+          {isNew && (
+            <span className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 rounded-full border border-primary/20 shadow-sm">
+              ✨ Novo
+            </span>
+          )}
+          {isHotDeal && (
+            <span className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-xs font-bold px-2 py-1 rounded-full border border-accent/20 shadow-sm">
+              🔥 Hot Deal
+            </span>
+          )}
+          {discount && (
+            <span className="bg-gradient-to-r from-destructive to-destructive/80 text-destructive-foreground text-xs font-bold px-2 py-1 rounded-full border border-destructive/20 shadow-sm">
+              -{discount}%
+            </span>
+          )}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <button
+            onClick={handleLike}
+            className={`p-1.5 sm:p-2 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 ${
+              isLiked 
+                ? "text-destructive border-destructive/50 bg-destructive/10" 
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+            aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
+          >
+            <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isLiked ? "fill-current" : ""}`} />
+          </button>
+          
+          <button
+            className="p-1.5 sm:p-2 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
+            aria-label="Quick view"
+          >
+            <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Premium Content */}
-      <div className="p-6 space-y-4">
-        {/* Category with elegant styling */}
-        <div className="flex items-center gap-2">
-          <Badge 
-            variant="outline" 
-            className="text-xs px-3 py-1 bg-gradient-subtle border-primary/20 text-primary font-medium rounded-full"
-          >
+      {/* Product Info */}
+      <div className="p-3 sm:p-4 space-y-2 sm:space-y-3">
+        {/* Category */}
+        {category && (
+          <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
             {category}
-          </Badge>
-        </div>
+          </span>
+        )}
         
-        {/* Title with premium typography */}
-        <h3 className="font-bold text-xl leading-tight mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-300">
+        {/* Title */}
+        <h3 className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base">
           {title}
         </h3>
         
-        {/* Description with better spacing */}
-        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">
-          {description}
-        </p>
+        {/* Description */}
+        {description && (
+          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+            {description}
+          </p>
+        )}
         
-        {/* Premium Price Display */}
-        <div className="flex items-center justify-between pt-2">
-          <div className="flex items-baseline gap-3">
-            <span className="font-bold text-2xl text-primary">{price}</span>
+        {/* Price Section */}
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-col gap-1">
             {originalPrice && (
-              <span className="text-muted-foreground line-through text-base">
-                {originalPrice}
+              <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                R$ {originalPrice.toLocaleString('pt-BR')}
               </span>
             )}
+            <span className="text-base sm:text-lg font-bold text-foreground">
+              R$ {price.toLocaleString('pt-BR')}
+            </span>
           </div>
-          {discount && (
-            <div className="text-brand-green font-semibold text-sm bg-brand-green/10 px-3 py-1 rounded-full border border-brand-green/20">
-              Save {discount}
-            </div>
-          )}
         </div>
         
-        {/* Clean Interactive Button */}
-        <Button 
-          className={cn(
-            "w-full mt-6 h-11 font-semibold text-base",
-            "bg-primary hover:bg-primary/90",
-            "opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0",
-            "transition-all duration-300 shadow-sm hover:shadow-card",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
+        {/* Add to Cart Button */}
+        <Button
           onClick={handleAddToCart}
           disabled={isLoading}
+          className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105"
+          size="sm"
         >
           {isLoading ? (
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Adding...
+              <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              <span className="text-xs sm:text-sm">Adicionando...</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4" />
-              Add to Cart
-            </div>
+            <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
           )}
         </Button>
       </div>
