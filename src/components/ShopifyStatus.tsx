@@ -28,7 +28,18 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
   const [testing, setTesting] = useState(false);
 
   const testConnection = async () => {
+    console.log('🔍 Iniciando teste de conexão Shopify...', {
+      store_url: config.store_url,
+      has_token: !!config.storefront_access_token,
+      timestamp: new Date().toISOString()
+    });
+
     if (!config.store_url || !config.storefront_access_token) {
+      console.warn('⚠️ Configuração incompleta:', {
+        store_url: !!config.store_url,
+        storefront_access_token: !!config.storefront_access_token
+      });
+      
       setStatus({
         status: 'error',
         message: 'Configuração incompleta',
@@ -45,8 +56,11 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
     });
 
     try {
+      const apiUrl = `https://${config.store_url}/api/2023-10/graphql.json`;
+      console.log('📡 Fazendo requisição para:', apiUrl);
+
       // Test Shopify connection by trying to fetch shop info
-      const response = await fetch(`https://${config.store_url}/api/2023-10/graphql.json`, {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,45 +88,66 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
         })
       });
 
+      console.log('📡 Resposta HTTP:', response.status, response.statusText);
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
       const data = await response.json();
+      console.log('📦 Dados recebidos do Shopify:', data);
       
       if (data.errors) {
+        console.error('❌ Erros GraphQL:', data.errors);
         throw new Error(data.errors[0]?.message || 'GraphQL error');
       }
 
       // Get product count from database
+      console.log('🔍 Verificando produtos no banco de dados...');
       const { count: productCount } = await supabase
         .from('products')
         .select('*', { count: 'exact', head: true });
 
+      console.log('📊 Produtos no banco:', productCount);
+
+      const shopName = data.data.shop.name;
+      console.log('✅ Conexão bem-sucedida com:', shopName);
+
       setStatus({
         status: 'connected',
-        message: `Conectado à ${data.data.shop.name}`,
+        message: `Conectado à ${shopName}`,
         lastTested: new Date(),
         productCount: productCount || 0
       });
 
       toast({
         title: 'Conexão bem-sucedida!',
-        description: `Conectado à loja ${data.data.shop.name}`,
+        description: `Conectado à loja ${shopName}`,
       });
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      console.error('❌ Erro na conexão:', errorMessage, error);
+      
+      // Provide more specific error messages
+      let userFriendlyMessage = errorMessage;
+      if (errorMessage.includes('401')) {
+        userFriendlyMessage = 'Token de acesso inválido';
+      } else if (errorMessage.includes('404')) {
+        userFriendlyMessage = 'Loja não encontrada - verifique a URL';
+      } else if (errorMessage.includes('Failed to fetch')) {
+        userFriendlyMessage = 'Erro de rede - verifique sua conexão';
+      }
       
       setStatus({
         status: 'error',
-        message: `Erro: ${errorMessage}`,
+        message: `Erro: ${userFriendlyMessage}`,
         lastTested: new Date()
       });
 
       toast({
         title: 'Erro na conexão',
-        description: errorMessage,
+        description: userFriendlyMessage,
         variant: 'destructive',
       });
     } finally {
@@ -122,6 +157,7 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
 
   const syncProducts = async () => {
     if (status.status !== 'connected') {
+      console.warn('⚠️ Tentativa de sincronização sem conexão válida');
       toast({
         title: 'Erro',
         description: 'Teste a conexão primeiro antes de sincronizar',
@@ -130,17 +166,35 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
       return;
     }
 
+    console.log('🔄 Iniciando sincronização de produtos...', {
+      store: config.store_url,
+      timestamp: new Date().toISOString()
+    });
+
     setSyncing(true);
     try {
+      console.log('📡 Chamando função Supabase sync-shopify-products...');
+      
       const { data, error } = await supabase.functions.invoke('sync-shopify-products');
       
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na função Supabase:', error);
+        throw error;
+      }
+
+      console.log('📦 Resposta da sincronização:', data);
 
       if (data?.success) {
         const message = data.invalidProducts > 0 
           ? `${data.validProducts} produtos sincronizados, ${data.invalidProducts} com problemas`
           : `${data.validProducts} produtos sincronizados com sucesso`;
         
+        console.log('✅ Sincronização bem-sucedida:', {
+          validProducts: data.validProducts,
+          invalidProducts: data.invalidProducts,
+          totalProcessed: data.validProducts + (data.invalidProducts || 0)
+        });
+
         toast({
           title: 'Sincronização concluída!',
           description: message,
@@ -148,7 +202,18 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
         
         // Show detailed info about invalid products if any
         if (data.invalidProducts > 0 && data.invalidProductDetails) {
-          console.warn('Produtos com problemas:', data.invalidProductDetails);
+          console.warn('🚨 Produtos com problemas encontrados:', data.invalidProductDetails);
+          
+          // Group errors by type for better readability
+          const errorsByType = data.invalidProductDetails.reduce((acc: any, product: any) => {
+            const errorType = product.error || 'Unknown';
+            if (!acc[errorType]) acc[errorType] = [];
+            acc[errorType].push(product);
+            return acc;
+          }, {});
+
+          console.table(errorsByType);
+
           toast({
             title: 'Atenção',
             description: `${data.invalidProducts} produtos não puderam ser sincronizados. Verifique o console para detalhes.`,
@@ -157,11 +222,14 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
         }
         
         // Re-test connection after sync to update product count
+        console.log('🔄 Atualizando contagem de produtos...');
         setTimeout(() => {
           testConnection();
         }, 1000);
       } else {
         const errorMsg = data?.message || data?.error || 'Erro desconhecido na sincronização';
+        console.error('❌ Sincronização falhou:', errorMsg);
+        
         toast({
           title: 'Erro na sincronização',
           description: errorMsg,
@@ -170,17 +238,20 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
         
         // Show details about invalid products
         if (data?.invalidProductDetails) {
-          console.error('Detalhes dos produtos inválidos:', data.invalidProductDetails);
+          console.error('📋 Detalhes dos produtos inválidos:', data.invalidProductDetails);
         }
       }
     } catch (error) {
-      console.error('Sync error:', error);
+      const errorMsg = error instanceof Error ? error.message : 'Erro desconhecido';
+      console.error('💥 Erro fatal na sincronização:', errorMsg, error);
+      
       toast({
         title: 'Erro na sincronização',
-        description: error instanceof Error ? error.message : 'Erro desconhecido',
+        description: errorMsg,
         variant: 'destructive',
       });
     } finally {
+      console.log('🏁 Sincronização finalizada');
       setSyncing(false);
     }
   };

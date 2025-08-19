@@ -52,58 +52,111 @@ export const DebugConsole = () => {
   useEffect(() => {
     if (!isCapturing) return;
 
-    // Capture console logs
+    // Add initial log to show debug console is working
+    addLog('success', '🚀 Console de debug ativado - capturando logs...');
+
+    // Capture all console methods
     const originalConsole = {
       log: console.log,
       error: console.error,
       warn: console.warn,
-      info: console.info
+      info: console.info,
+      debug: console.debug,
+      table: console.table,
+      group: console.group,
+      groupEnd: console.groupEnd
     };
 
     console.log = (...args) => {
       originalConsole.log(...args);
-      addLog('info', args.join(' '));
+      addLog('info', formatLogMessage(args));
     };
 
     console.error = (...args) => {
       originalConsole.error(...args);
-      addLog('error', args.join(' '));
+      addLog('error', formatLogMessage(args));
     };
 
     console.warn = (...args) => {
       originalConsole.warn(...args);
-      addLog('warning', args.join(' '));
+      addLog('warning', formatLogMessage(args));
     };
 
-    // Capture network requests
+    console.info = (...args) => {
+      originalConsole.info(...args);
+      addLog('info', formatLogMessage(args));
+    };
+
+    console.debug = (...args) => {
+      originalConsole.debug(...args);
+      addLog('info', `[DEBUG] ${formatLogMessage(args)}`);
+    };
+
+    // Capture window errors
+    const handleError = (event: ErrorEvent) => {
+      addLog('error', `Erro JS: ${event.message} (${event.filename}:${event.lineno})`);
+    };
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      addLog('error', `Promise rejeitada: ${event.reason}`);
+    };
+
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
+    // Improved network capture with filtering
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const startTime = Date.now();
       const url = typeof args[0] === 'string' ? args[0] : args[0] instanceof Request ? args[0].url : args[0].toString();
       const method = args[1]?.method || 'GET';
       
+      // Filter out irrelevant requests
+      const isRelevant = url.includes('supabase') || 
+                        url.includes('shopify') || 
+                        url.includes('api') ||
+                        !url.startsWith('chrome-extension') &&
+                        !url.includes('_next') &&
+                        !url.includes('hot-reload');
+
+      if (isRelevant) {
+        addLog('info', `🌐 ${method} ${url.split('?')[0]}`);
+      }
+      
       const requestData: Omit<NetworkRequest, 'id'> = {
         timestamp: new Date(),
-        url,
+        url: url.split('?')[0], // Remove query params for cleaner display
         method
       };
 
       try {
         const response = await originalFetch(...args);
         const endTime = Date.now();
+        const responseTime = endTime - startTime;
         
-        addNetworkRequest({
-          ...requestData,
-          status: response.status,
-          responseTime: endTime - startTime
-        });
+        if (isRelevant) {
+          addNetworkRequest({
+            ...requestData,
+            status: response.status,
+            responseTime
+          });
+
+          // Log response status
+          const statusType = response.status >= 400 ? 'error' : 
+                           response.status >= 300 ? 'warning' : 'success';
+          addLog(statusType, `📡 ${response.status} ${method} ${requestData.url} (${responseTime}ms)`);
+        }
         
         return response;
       } catch (error) {
-        addNetworkRequest({
-          ...requestData,
-          error: error instanceof Error ? error.message : 'Network error'
-        });
+        if (isRelevant) {
+          const errorMsg = error instanceof Error ? error.message : 'Network error';
+          addNetworkRequest({
+            ...requestData,
+            error: errorMsg
+          });
+          addLog('error', `❌ ${method} ${requestData.url} - ${errorMsg}`);
+        }
         throw error;
       }
     };
@@ -113,9 +166,27 @@ export const DebugConsole = () => {
       console.log = originalConsole.log;
       console.error = originalConsole.error;
       console.warn = originalConsole.warn;
+      console.info = originalConsole.info;
+      console.debug = originalConsole.debug;
       window.fetch = originalFetch;
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
   }, [isCapturing]);
+
+  // Helper function to format log messages
+  const formatLogMessage = (args: any[]) => {
+    return args.map(arg => {
+      if (typeof arg === 'object' && arg !== null) {
+        try {
+          return JSON.stringify(arg, null, 2);
+        } catch {
+          return String(arg);
+        }
+      }
+      return String(arg);
+    }).join(' ');
+  };
 
   useEffect(() => {
     // Auto-scroll to bottom when new logs arrive

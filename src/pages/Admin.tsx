@@ -82,25 +82,54 @@ const Admin = () => {
   };
 
   const saveShopifyConfig = async () => {
+    console.log('💾 Iniciando salvamento da configuração Shopify...', {
+      store_url: shopifyConfig.store_url,
+      has_token: !!shopifyConfig.storefront_access_token,
+      store_name: shopifyConfig.store_name
+    });
+
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('shopify_config')
-        .upsert([shopifyConfig]);
+      // Validate required fields
+      if (!shopifyConfig.store_url || !shopifyConfig.storefront_access_token) {
+        throw new Error('URL da loja e token de acesso são obrigatórios');
+      }
 
-      if (error) throw error;
+      console.log('✅ Validação passou, enviando para Supabase...');
+
+      const { data, error } = await supabase
+        .from('shopify_config')
+        .upsert([shopifyConfig])
+        .select();
+
+      if (error) {
+        console.error('❌ Erro do Supabase:', error);
+        throw error;
+      }
+
+      console.log('✅ Configuração salva com sucesso:', data);
 
       toast({
         title: 'Configuração salva!',
         description: 'As configurações do Shopify foram atualizadas.',
       });
 
+      // Test connection after saving
+      console.log('🔄 Testando conexão após salvamento...');
+      
       // Reload the page to apply new Shopify configuration
-      window.location.reload();
+      setTimeout(() => {
+        console.log('🔄 Recarregando página para aplicar configurações...');
+        window.location.reload();
+      }, 1500);
+
     } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Erro desconhecido';
+      console.error('❌ Falha ao salvar configuração:', errorMsg);
+      
       toast({
         title: 'Erro ao salvar',
-        description: 'Não foi possível salvar as configurações.',
+        description: errorMsg,
         variant: 'destructive',
       });
     } finally {
