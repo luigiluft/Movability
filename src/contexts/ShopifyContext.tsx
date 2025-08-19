@@ -13,6 +13,8 @@ interface ShopifyContextType {
   updateCartItem: (lineItemId: string, quantity: number) => Promise<void>;
   checkout: () => void;
   cartCount: number;
+  reloadConfig: () => Promise<void>;
+  testConnection: () => Promise<boolean>;
 }
 
 const ShopifyContext = createContext<ShopifyContextType | undefined>(undefined);
@@ -33,10 +35,18 @@ export const ShopifyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     loadShopifyConfig();
+    
+    // Add context to window for admin page integration
+    (window as any).shopifyContext = {
+      reloadConfig,
+      testConnection,
+    };
   }, []);
 
   const loadShopifyConfig = async () => {
     try {
+      console.log('📡 Carregando configuração Shopify...');
+      
       const { data, error } = await supabase
         .from('shopify_config')
         .select('*')
@@ -73,10 +83,47 @@ export const ShopifyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setCart(newCart);
         localStorage.setItem('shopify-cart-id', newCart.id);
       }
+
+      console.log('✅ Shopify configurado com sucesso!');
+      
     } catch (error) {
-      console.error('Error loading Shopify config:', error);
+      console.error('Erro ao carregar configuração Shopify:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const reloadConfig = async () => {
+    console.log('🔄 Recarregando configuração Shopify sem reload da página...');
+    setLoading(true);
+    await loadShopifyConfig();
+  };
+
+  const testConnection = async (): Promise<boolean> => {
+    try {
+      console.log('🔍 Testando conexão com Shopify...');
+      
+      const { data } = await supabase
+        .from('shopify_config')
+        .select('*')
+        .single();
+
+      if (!data?.store_url || !data?.storefront_access_token) {
+        console.log('❌ Configuração incompleta');
+        return false;
+      }
+
+      const testClient = createShopifyClient({
+        domain: data.store_url,
+        storefrontAccessToken: data.storefront_access_token,
+      });
+
+      const shop = await testClient.shop.fetchInfo();
+      console.log('✅ Conexão testada com sucesso:', shop.name);
+      return true;
+    } catch (error) {
+      console.error('❌ Erro ao testar conexão:', error);
+      return false;
     }
   };
 
@@ -142,6 +189,8 @@ export const ShopifyProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateCartItem,
       checkout,
       cartCount,
+      reloadConfig,
+      testConnection,
     }}>
       {children}
     </ShopifyContext.Provider>

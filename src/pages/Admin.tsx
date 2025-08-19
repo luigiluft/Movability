@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
 import { DebugConsole } from '@/components/DebugConsole';
 import { ShopifyStatus } from '@/components/ShopifyStatus';
+import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -25,6 +26,7 @@ const Admin = () => {
     primary_color: '#000000',
     secondary_color: '#666666',
   });
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -75,9 +77,53 @@ const Admin = () => {
 
       if (data) {
         setShopifyConfig(data);
+        setLastSaved(new Date(data.updated_at));
       }
     } catch (error) {
       console.error('Error loading config:', error);
+    }
+  };
+
+  const runIntegrationTest = async () => {
+    try {
+      console.log('🧪 Executando teste de integração...');
+      
+      // Check if configuration exists
+      const { data } = await supabase
+        .from('shopify_config')
+        .select('*')
+        .single();
+
+      if (!data?.store_url || !data?.storefront_access_token) {
+        return { success: false, message: 'Configuração incompleta' };
+      }
+
+      // Try to connect to Shopify
+      const { createShopifyClient } = await import('@/lib/shopify');
+      const testClient = createShopifyClient({
+        domain: data.store_url,
+        storefrontAccessToken: data.storefront_access_token,
+      });
+
+      // Test basic shop info
+      const shop = await testClient.shop.fetchInfo();
+      console.log('✅ Informações da loja:', shop.name);
+      
+      // Test product fetch
+      const products = await testClient.product.fetchAll(5);
+      console.log('✅ Produtos encontrados:', products.length);
+      
+      return { 
+        success: true, 
+        message: `Conectado à ${shop.name} com ${products.length} produtos` 
+      };
+      
+    } catch (error) {
+      console.error('❌ Erro no teste de integração:', error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Erro desconhecido' 
+      };
     }
   };
 
@@ -109,19 +155,32 @@ const Admin = () => {
 
       console.log('✅ Configuração salva com sucesso:', data);
 
-      toast({
-        title: 'Configuração salva!',
-        description: 'As configurações do Shopify foram atualizadas.',
-      });
+      // Update last saved timestamp
+      setLastSaved(new Date());
 
-      // Test connection after saving
-      console.log('🔄 Testando conexão após salvamento...');
+      // Test integration automatically
+      console.log('🔄 Iniciando teste de integração automático...');
+      const integrationTest = await runIntegrationTest();
       
-      // Reload the page to apply new Shopify configuration
-      setTimeout(() => {
-        console.log('🔄 Recarregando página para aplicar configurações...');
-        window.location.reload();
-      }, 1500);
+      if (integrationTest.success) {
+        toast({
+          title: 'Configuração salva e testada!',
+          description: `✅ ${integrationTest.message}`,
+        });
+        
+        // Reload Shopify context without page reload
+        const shopify = (window as any).shopifyContext;
+        if (shopify?.reloadConfig) {
+          console.log('🔄 Atualizando contexto Shopify...');
+          await shopify.reloadConfig();
+        }
+      } else {
+        toast({
+          title: 'Configuração salva com problemas',
+          description: `⚠️ ${integrationTest.message}`,
+          variant: 'destructive',
+        });
+      }
 
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Erro desconhecido';
@@ -232,6 +291,13 @@ const Admin = () => {
           </TabsList>
 
           <TabsContent value="shopify" className="space-y-6">
+            <ConfigurationStatus 
+              config={shopifyConfig}
+              onTestComplete={(success) => {
+                console.log('📊 Teste de integração concluído:', success ? 'Sucesso' : 'Falhou');
+              }}
+            />
+            
             <ShopifyStatus config={shopifyConfig} />
             
             <Card>
@@ -299,6 +365,12 @@ const Admin = () => {
                 <Button onClick={saveShopifyConfig} disabled={loading}>
                   {loading ? 'Salvando...' : 'Salvar Configurações'}
                 </Button>
+                
+                {lastSaved && (
+                  <div className="text-sm text-muted-foreground mt-2">
+                    Última atualização: {lastSaved.toLocaleString('pt-BR')}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
