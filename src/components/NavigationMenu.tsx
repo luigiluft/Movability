@@ -225,13 +225,13 @@ const AdvancedNavigation = () => {
 
   return (
     <NavigationMenu className="hidden lg:block">
-      <NavigationMenuList className="space-x-2">
+      <NavigationMenuList className="space-x-1">
         {menuItems.map((item) => {
           const IconComponent = item.icon;
           return (
             <NavigationMenuItem key={item.title}>
-              <NavigationMenuTrigger className="h-10 px-4 text-sm font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-2">
-                <IconComponent className="w-4 h-4" />
+              <NavigationMenuTrigger className="h-8 px-2 text-xs font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-1">
+                <IconComponent className="w-3 h-3" />
                 {item.title}
               </NavigationMenuTrigger>
               <NavigationMenuContent className="p-0 w-[900px] bg-background/95 backdrop-blur-sm border shadow-xl rounded-lg overflow-hidden">
@@ -392,8 +392,8 @@ const AdvancedNavigation = () => {
         
         {/* Enhanced Static Items */}
         <NavigationMenuItem>
-          <NavigationMenuLink className="inline-flex items-center justify-center rounded-md text-sm font-medium h-10 px-4 hover:bg-accent/50 transition-colors gap-2">
-            <ShoppingBag className="w-4 h-4" />
+          <NavigationMenuLink className="inline-flex items-center justify-center rounded-md text-xs font-medium h-8 px-2 hover:bg-accent/50 transition-colors gap-1">
+            <ShoppingBag className="w-3 h-3" />
             Acessórios
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -402,10 +402,10 @@ const AdvancedNavigation = () => {
           <Button 
             variant="default" 
             size="sm" 
-            className="h-10 bg-gradient-to-r from-accent via-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:via-accent/95 hover:to-accent/70 font-bold shadow-md hover:shadow-lg transition-all duration-300 group px-4"
+            className="h-8 bg-gradient-to-r from-accent via-accent to-accent/80 text-accent-foreground hover:from-accent/90 hover:via-accent/95 hover:to-accent/70 font-bold shadow-md hover:shadow-lg transition-all duration-300 group px-2 text-xs"
           >
-            <Flame className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-            Ofertas Quentes
+            <Flame className="w-3 h-3 mr-1 group-hover:scale-110 transition-transform" />
+            Ofertas
           </Button>
         </NavigationMenuItem>
       </NavigationMenuList>
