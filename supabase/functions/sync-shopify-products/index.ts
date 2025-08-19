@@ -1,6 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import Client from 'https://esm.sh/shopify-buy@3.0.7'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -8,7 +7,6 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -24,7 +22,7 @@ serve(async (req) => {
 
     console.log('📡 Fetching Shopify configuration...');
     
-    // Fetch Shopify configuration
+    // Fetch Shopify configuration from database
     const { data: config, error: configError } = await supabase
       .from('shopify_config')
       .select('*')
@@ -35,60 +33,154 @@ serve(async (req) => {
       throw new Error(`Shopify configuration error: ${configError.message}`);
     }
     
-    if (!config) {
-      console.error('❌ No Shopify configuration found');
-      throw new Error('Shopify configuration not found');
+    if (!config || !config.store_url || !config.storefront_access_token) {
+      console.error('❌ Missing Shopify configuration');
+      throw new Error('Missing store_url or storefront_access_token in configuration');
     }
 
     console.log('✅ Shopify config loaded:', { store_url: config.store_url });
 
-    if (!config.store_url || !config.storefront_access_token) {
-      console.error('❌ Missing required Shopify credentials');
-      throw new Error('Missing store_url or storefront_access_token in configuration');
-    }
+    // GraphQL query to fetch products with variants and collections
+    const graphqlQuery = `
+      query getProducts($first: Int!) {
+        products(first: $first) {
+          edges {
+            node {
+              id
+              title
+              description
+              handle
+              productType
+              vendor
+              tags
+              availableForSale
+              createdAt
+              updatedAt
+              images(first: 10) {
+                edges {
+                  node {
+                    id
+                    url
+                    altText
+                  }
+                }
+              }
+              variants(first: 50) {
+                edges {
+                  node {
+                    id
+                    title
+                    price {
+                      amount
+                      currencyCode
+                    }
+                    compareAtPrice {
+                      amount
+                      currencyCode
+                    }
+                    availableForSale
+                    selectedOptions {
+                      name
+                      value
+                    }
+                  }
+                }
+              }
+              collections(first: 10) {
+                edges {
+                  node {
+                    id
+                    title
+                    handle
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `;
 
-    // Build Shopify client
-    console.log('🔧 Building Shopify client...');
-    const client = Client.buildClient({
-      domain: config.store_url,
-      storefrontAccessToken: config.storefront_access_token,
+    // Make GraphQL request to Shopify
+    console.log('📦 Fetching products from Shopify GraphQL API...');
+    const shopifyResponse = await fetch(`https://${config.store_url}/api/2023-10/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Storefront-Access-Token': config.storefront_access_token,
+      },
+      body: JSON.stringify({
+        query: graphqlQuery,
+        variables: { first: 100 }
+      }),
     });
 
-    // Fetch all products from Shopify
-    console.log('📦 Fetching products from Shopify...');
-    const products = await client.product.fetchAll();
+    if (!shopifyResponse.ok) {
+      throw new Error(`Shopify API error: ${shopifyResponse.status} - ${shopifyResponse.statusText}`);
+    }
+
+    const shopifyData = await shopifyResponse.json();
+    
+    if (shopifyData.errors) {
+      throw new Error(`GraphQL errors: ${JSON.stringify(shopifyData.errors)}`);
+    }
+
+    const products = shopifyData.data?.products?.edges || [];
     console.log(`✅ Fetched ${products.length} products from Shopify`);
 
-    // Process and validate products
-    console.log('⚙️ Processing products...');
-    
-    const validatedProducts = [];
-    const invalidProducts = [];
-    
-    for (const product of products) {
-      try {
-        // Validate product has required fields
-        if (!product.id || !product.title) {
-          console.warn(`⚠️ Skipping product without ID or title:`, product.id);
-          invalidProducts.push({ id: product.id, reason: 'Missing ID or title' });
-          continue;
+    if (products.length === 0) {
+      console.warn('⚠️ No products found in Shopify');
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'No products found to sync',
+          totalFetched: 0,
+          validProducts: 0,
+          timestamp: new Date().toISOString()
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
         }
+      );
+    }
 
-        // Handle price validation - allow null for products without valid prices
+    // Process products and extract collections
+    console.log('⚙️ Processing products and collections...');
+    
+    const processedProducts = [];
+    const collectionsMap = new Map();
+
+    for (const { node: product } of products) {
+      try {
+        // Extract collections for this product
+        const productCollections = product.collections?.edges?.map(({ node }: any) => ({
+          shopify_id: node.id,
+          name: node.title,
+          handle: node.handle,
+        })) || [];
+
+        // Add collections to our map
+        productCollections.forEach((collection: any) => {
+          if (!collectionsMap.has(collection.shopify_id)) {
+            collectionsMap.set(collection.shopify_id, collection);
+          }
+        });
+
+        // Extract price from first variant (CRITICAL FIX)
         let price = null;
         let compareAtPrice = null;
-
-        if (product.variants && product.variants.length > 0) {
-          const firstVariant = product.variants[0];
+        
+        if (product.variants?.edges?.length > 0) {
+          const firstVariant = product.variants.edges[0].node;
           
-          // Parse price with proper validation
-          if (firstVariant.price && !isNaN(parseFloat(firstVariant.price))) {
-            price = parseFloat(firstVariant.price);
+          // Extract price correctly from GraphQL response
+          if (firstVariant.price?.amount) {
+            price = parseFloat(firstVariant.price.amount);
           }
           
-          // Parse compare at price
-          if (firstVariant.compareAtPrice && !isNaN(parseFloat(firstVariant.compareAtPrice))) {
-            compareAtPrice = parseFloat(firstVariant.compareAtPrice);
+          if (firstVariant.compareAtPrice?.amount) {
+            compareAtPrice = parseFloat(firstVariant.compareAtPrice.amount);
           }
         }
 
@@ -99,69 +191,72 @@ serve(async (req) => {
           description: product.description || null,
           price: price,
           compare_at_price: compareAtPrice,
-          images: (product.images || []).map((img: any) => ({
-            id: img.id,
-            src: img.src,
-            altText: img.altText || null,
-          })),
-          variants: (product.variants || []).map((variant: any) => ({
-            id: variant.id,
-            title: variant.title,
-            price: variant.price,
-            compareAtPrice: variant.compareAtPrice,
-            available: variant.available,
-            selectedOptions: variant.selectedOptions || [],
-          })),
-          tags: product.tags || [],
+          handle: product.handle,
           product_type: product.productType || null,
           vendor: product.vendor || null,
           available: product.availableForSale || false,
+          tags: product.tags || [],
+          images: product.images?.edges?.map(({ node }: any) => ({
+            id: node.id,
+            src: node.url,
+            altText: node.altText || null,
+          })) || [],
+          variants: product.variants?.edges?.map(({ node }: any) => ({
+            id: node.id,
+            title: node.title,
+            price: node.price?.amount || null,
+            compareAtPrice: node.compareAtPrice?.amount || null,
+            available: node.availableForSale,
+            selectedOptions: node.selectedOptions || [],
+          })) || [],
+          collections: productCollections.map((c: any) => c.shopify_id),
+          created_at: product.createdAt,
+          updated_at: product.updatedAt || new Date().toISOString(),
         };
 
-        validatedProducts.push(processedProduct);
-        console.log(`✅ Processed product: ${processedProduct.title} (Price: ${price || 'N/A'})`);
+        processedProducts.push(processedProduct);
+        console.log(`✅ Processed product: ${processedProduct.title} (Price: ${price ? `R$ ${price}` : 'N/A'})`);
 
       } catch (error) {
         console.error(`❌ Error processing product ${product.id}:`, error);
-        invalidProducts.push({ 
-          id: product.id, 
-          title: product.title,
-          reason: error.message 
-        });
       }
     }
 
-    console.log(`📊 Processing summary: ${validatedProducts.length} valid, ${invalidProducts.length} invalid products`);
+    console.log(`📊 Processing summary: ${processedProducts.length} products processed`);
     
-    if (invalidProducts.length > 0) {
-      console.warn('⚠️ Invalid products:', invalidProducts);
+    if (processedProducts.length === 0) {
+      throw new Error('No products were successfully processed');
     }
 
-    if (validatedProducts.length === 0) {
-      console.warn('⚠️ No valid products to sync');
-      return new Response(
-        JSON.stringify({
-          success: false,
-          message: 'No valid products found to sync',
-          totalFetched: products.length,
-          validProducts: 0,
-          invalidProducts: invalidProducts.length,
-          invalidProductDetails: invalidProducts,
-          timestamp: new Date().toISOString()
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400,
-        }
-      );
+    // Sync collections first
+    console.log('📂 Syncing collections...');
+    const collectionsArray = Array.from(collectionsMap.values());
+    
+    if (collectionsArray.length > 0) {
+      const { error: collectionsError } = await supabase
+        .from('categories')
+        .upsert(
+          collectionsArray.map((collection: any) => ({
+            shopify_collection_id: collection.shopify_id,
+            name: collection.name,
+            sort_order: 0,
+          })),
+          { onConflict: 'shopify_collection_id' }
+        );
+
+      if (collectionsError) {
+        console.error('⚠️ Collections sync error:', collectionsError);
+      } else {
+        console.log(`✅ Synced ${collectionsArray.length} collections`);
+      }
     }
 
-    console.log(`💾 Upserting ${validatedProducts.length} products to database...`);
+    // Sync products
+    console.log(`💾 Upserting ${processedProducts.length} products to database...`);
 
-    // Batch upsert products
     const { error: upsertError } = await supabase
       .from('products')
-      .upsert(validatedProducts, {
+      .upsert(processedProducts, {
         onConflict: 'shopify_id'
       });
 
@@ -175,11 +270,10 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: `Successfully synced ${validatedProducts.length} of ${products.length} products`,
+        message: `Successfully synced ${processedProducts.length} products and ${collectionsArray.length} collections`,
         totalFetched: products.length,
-        validProducts: validatedProducts.length,
-        invalidProducts: invalidProducts.length,
-        invalidProductDetails: invalidProducts.length > 0 ? invalidProducts : undefined,
+        validProducts: processedProducts.length,
+        collectionsCount: collectionsArray.length,
         timestamp: new Date().toISOString()
       }),
       {
@@ -191,7 +285,6 @@ serve(async (req) => {
   } catch (error) {
     console.error('💥 Sync failed:', error);
     
-    // Provide more detailed error information
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
     
     return new Response(

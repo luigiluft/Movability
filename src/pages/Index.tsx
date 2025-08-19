@@ -11,6 +11,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { useShopify } from "@/contexts/ShopifyContext";
+import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
@@ -29,6 +30,7 @@ const Index = () => {
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<any[]>([]);
   const { loading: shopifyLoading } = useShopify();
+  const { toast } = useToast();
 
   useEffect(() => {
     loadProducts();
@@ -36,64 +38,102 @@ const Index = () => {
 
   const loadProducts = async () => {
     try {
-      // Load all products without limit for full Shopify integration
-      const { data, error } = await supabase
+      console.log('🔄 Loading products from enhanced database...');
+      
+      // First check if we have any products
+      const { data: products, error } = await supabase
         .from('products')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('updated_at', { ascending: false });
 
       if (error) {
-        console.error('Error loading products:', error);
-        // Fallback to static data if no products in database
-        setProducts([...featuredBikes, ...hotDeals]);
-      } else if (data && data.length > 0) {
-        console.log(`✅ Found ${data.length} products in database`);
-        
-        // Convert Supabase products to component format
-        const convertedProducts = data.map((product, index) => ({
-          id: product.id,
-          image: product.images?.[0]?.src || '/placeholder.svg',
-          title: product.title,
-          description: product.description,
-          price: product.price ? `R$ ${Number(product.price).toFixed(2)}` : 'Consulte o preço',
-          originalPrice: product.compare_at_price ? `R$ ${Number(product.compare_at_price).toFixed(2)}` : undefined,
-          discount: product.compare_at_price && product.price 
-            ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) 
-            : undefined,
-          category: product.product_type || 'Produto',
-          rating: 4.8,
-          reviews: Math.floor(Math.random() * 100) + 20,
-          inStock: product.available,
-          stockCount: Math.floor(Math.random() * 50) + 5,
-          isNew: index < 3,
-          isHotDeal: index >= 3,
-          shopifyId: product.shopify_id,
-        }));
-        
-        // Prioritize products with valid prices
-        const productsWithPrice = convertedProducts.filter(p => p.price !== 'Consulte o preço');
-        const productsWithoutPrice = convertedProducts.filter(p => p.price === 'Consulte o preço');
-        const sortedProducts = [...productsWithPrice, ...productsWithoutPrice];
-        
-        console.log(`✅ Products loaded: ${convertedProducts.length} total (${productsWithPrice.length} with prices)`);
-        
-        // Debug: Log products without prices to understand the issue
-        if (productsWithoutPrice.length > 0) {
-          console.log(`⚠️ Products without prices:`, productsWithoutPrice.slice(0, 3).map(p => ({ 
-            title: p.title, 
-            shopifyId: p.shopifyId,
-            rawPrice: data.find(d => d.id === p.id)?.price
-          })));
-        }
-        
-        setProducts(sortedProducts);
-      } else {
-        // Use static data if no products found
-        setProducts([...featuredBikes, ...hotDeals]);
+        console.error('❌ Database error:', error);
+        throw error;
       }
+
+      console.log('📦 Enhanced products from database:', products);
+      console.log(`📊 Found ${products?.length || 0} products in database`);
+
+      if (!products || products.length === 0) {
+        console.warn('⚠️ No products found in database. Using static fallback...');
+        setProducts(featuredBikes);
+        setLoading(false);
+        return;
+      }
+
+      // Convert database products to component format with enhanced processing
+      const formattedProducts = products
+        .map(product => {
+          console.log(`🔍 Enhanced processing product: ${product.title}`, {
+            id: product.id,
+            price: product.price,
+            compare_at_price: product.compare_at_price,
+            variants: Array.isArray(product.variants) ? product.variants.length : 0,
+            images: Array.isArray(product.images) ? product.images.length : 0,
+            available: product.available,
+            tags: product.tags
+          });
+
+          // Enhanced image handling
+          const productImages = Array.isArray(product.images) ? product.images : [];
+          const firstImage = productImages.length > 0 && typeof productImages[0] === 'object' && productImages[0] !== null 
+            ? (productImages[0] as any).src || bikeCard1 
+            : bikeCard1;
+          
+          // Enhanced price handling
+          const productPrice = product.price;
+          const comparePrice = product.compare_at_price;
+
+          console.log(`💰 Product ${product.title} - Price: ${productPrice}, Compare: ${comparePrice}`);
+
+          // Calculate discount percentage
+          const discountPercent = comparePrice && productPrice && comparePrice > productPrice
+            ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
+            : undefined;
+
+          return {
+            id: product.id,
+            shopifyId: product.shopify_id,
+            image: firstImage,
+            category: product.product_type || "Bicicletas",
+            title: product.title,
+            rating: 4.8,
+            reviews: Math.floor(Math.random() * 50) + 10,
+            originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
+            price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
+            discount: discountPercent,
+            isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+            inStock: product.available !== false,
+            hasPrice: productPrice !== null && productPrice !== undefined,
+            isHotDeal: discountPercent && discountPercent > 15,
+            tags: product.tags || [],
+            vendor: product.vendor
+          };
+        })
+        .sort((a, b) => {
+          // Enhanced sorting: prioritize hot deals, then products with prices, then by date
+          if (a.isHotDeal && !b.isHotDeal) return -1;
+          if (!a.isHotDeal && b.isHotDeal) return 1;
+          if (a.hasPrice && !b.hasPrice) return -1;
+          if (!a.hasPrice && b.hasPrice) return 1;
+          return 0;
+        });
+
+      const productsWithPrices = formattedProducts.filter(p => p.hasPrice);
+      const productsWithoutPrices = formattedProducts.filter(p => !p.hasPrice);
+      const hotDealsCount = formattedProducts.filter(p => p.isHotDeal).length;
+
+      console.log(`✅ Enhanced formatting complete:`);
+      console.log(`  📦 Total products: ${formattedProducts.length}`);
+      console.log(`  💰 With prices: ${productsWithPrices.length}`);
+      console.log(`  🔥 Hot deals: ${hotDealsCount}`);
+      console.log(`  ❌ Without prices: ${productsWithoutPrices.length}`);
+
+      setProducts(formattedProducts);
+
     } catch (error) {
-      console.error('Error loading products:', error);
-      setProducts([...featuredBikes, ...hotDeals]);
+      console.error('💥 Error in enhanced product loading:', error);
+      setProducts(featuredBikes);
     } finally {
       setLoading(false);
     }

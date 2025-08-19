@@ -156,102 +156,39 @@ export const ShopifyStatus = ({ config }: { config: ShopifyConfig }) => {
   };
 
   const syncProducts = async () => {
-    if (status.status !== 'connected') {
-      console.warn('⚠️ Tentativa de sincronização sem conexão válida');
-      toast({
-        title: 'Erro',
-        description: 'Teste a conexão primeiro antes de sincronizar',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    console.log('🔄 Iniciando sincronização de produtos...', {
-      store: config.store_url,
-      timestamp: new Date().toISOString()
-    });
-
     setSyncing(true);
     try {
-      console.log('📡 Chamando função Supabase sync-shopify-products...');
+      console.log('🔄 Starting enhanced product sync...');
       
+      // Call the new sync-shopify-products edge function
       const { data, error } = await supabase.functions.invoke('sync-shopify-products');
       
       if (error) {
-        console.error('❌ Erro na função Supabase:', error);
+        console.error('❌ Sync error:', error);
         throw error;
       }
 
-      console.log('📦 Resposta da sincronização:', data);
+      console.log('✅ Enhanced sync response:', data);
 
       if (data?.success) {
-        const message = data.invalidProducts > 0 
-          ? `${data.validProducts} produtos sincronizados, ${data.invalidProducts} com problemas`
-          : `${data.validProducts} produtos sincronizados com sucesso`;
-        
-        console.log('✅ Sincronização bem-sucedida:', {
-          validProducts: data.validProducts,
-          invalidProducts: data.invalidProducts,
-          totalProcessed: data.validProducts + (data.invalidProducts || 0)
-        });
-
         toast({
-          title: 'Sincronização concluída!',
-          description: message,
+          title: "Sincronização Completa! 🎉",
+          description: `${data.validProducts || 0} produtos e ${data.collectionsCount || 0} coleções sincronizados`,
         });
         
-        // Show detailed info about invalid products if any
-        if (data.invalidProducts > 0 && data.invalidProductDetails) {
-          console.warn('🚨 Produtos com problemas encontrados:', data.invalidProductDetails);
-          
-          // Group errors by type for better readability
-          const errorsByType = data.invalidProductDetails.reduce((acc: any, product: any) => {
-            const errorType = product.error || 'Unknown';
-            if (!acc[errorType]) acc[errorType] = [];
-            acc[errorType].push(product);
-            return acc;
-          }, {});
-
-          console.table(errorsByType);
-
-          toast({
-            title: 'Atenção',
-            description: `${data.invalidProducts} produtos não puderam ser sincronizados. Verifique o console para detalhes.`,
-            variant: 'destructive',
-          });
-        }
-        
-        // Re-test connection after sync to update product count
-        console.log('🔄 Atualizando contagem de produtos...');
-        setTimeout(() => {
-          testConnection();
-        }, 1000);
+        // Re-test connection to update counts
+        setTimeout(() => testConnection(), 1000);
       } else {
-        const errorMsg = data?.message || data?.error || 'Erro desconhecido na sincronização';
-        console.error('❌ Sincronização falhou:', errorMsg);
-        
-        toast({
-          title: 'Erro na sincronização',
-          description: errorMsg,
-          variant: 'destructive',
-        });
-        
-        // Show details about invalid products
-        if (data?.invalidProductDetails) {
-          console.error('📋 Detalhes dos produtos inválidos:', data.invalidProductDetails);
-        }
+        throw new Error(data?.error || 'Falha na sincronização');
       }
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Erro desconhecido';
-      console.error('💥 Erro fatal na sincronização:', errorMsg, error);
-      
+      console.error('💥 Enhanced sync failed:', error);
       toast({
-        title: 'Erro na sincronização',
-        description: errorMsg,
-        variant: 'destructive',
+        title: "Erro na Sincronização",
+        description: error.message || "Erro ao sincronizar dados do Shopify",
+        variant: "destructive",
       });
     } finally {
-      console.log('🏁 Sincronização finalizada');
       setSyncing(false);
     }
   };
