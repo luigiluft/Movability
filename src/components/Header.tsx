@@ -8,7 +8,16 @@ import MobileMenu from "./MobileMenu";
 import AdvancedNavigation from "./NavigationMenu";
 
 const Header = () => {
-  const { cartCount, checkout } = useShopify();
+  // Handle case where Shopify context is not available
+  let cartCount = 0;
+  let checkout = () => {};
+  try {
+    const shopifyContext = useShopify();
+    cartCount = shopifyContext.cartCount;
+    checkout = shopifyContext.checkout;
+  } catch (error) {
+    console.warn('ShopifyContext not available in Header');
+  }
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
       {/* Top bar */}

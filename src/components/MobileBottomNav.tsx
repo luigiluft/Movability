@@ -8,7 +8,15 @@ interface MobileBottomNavProps {
 }
 
 const MobileBottomNav = ({ activeTab = "home" }: MobileBottomNavProps) => {
-  const { cartCount } = useShopify();
+  // Handle case where Shopify context is not available
+  let cartCount = 0;
+  try {
+    const shopifyContext = useShopify();
+    cartCount = shopifyContext.cartCount;
+  } catch (error) {
+    console.warn('ShopifyContext not available, using default cart count');
+    cartCount = 0;
+  }
   const navItems = [
     { id: "home", icon: Home, label: "Início", href: "/" },
     { id: "search", icon: Search, label: "Buscar", href: "/search" },
