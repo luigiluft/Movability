@@ -42,7 +42,7 @@ const ProductCard = ({
   };
 
   return (
-    <div className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg overflow-hidden">
+    <div className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg overflow-hidden flex flex-col h-full">
       {/* Product Image */}
       <div className="relative aspect-square overflow-hidden bg-muted">
         <img
@@ -94,57 +94,61 @@ const ProductCard = ({
         </div>
       </div>
 
-      {/* Product Info */}
-      <div className="p-3 sm:p-4 space-y-2 sm:space-y-3">
-        {/* Category */}
-        {category && (
-          <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
-            {category}
-          </span>
-        )}
-        
-        {/* Title */}
-        <h3 className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base">
-          {title}
-        </h3>
-        
-        {/* Description */}
-        {description && (
-          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-            {description}
-          </p>
-        )}
-        
-        {/* Price Section */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex flex-col gap-1">
-            {originalPrice && (
-              <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                R$ {originalPrice.toLocaleString('pt-BR')}
-              </span>
-            )}
-            <span className="text-base sm:text-lg font-bold text-foreground">
-              R$ {price.toLocaleString('pt-BR')}
+      {/* Product Info - Flex grow to push button to bottom */}
+      <div className="p-3 sm:p-4 flex flex-col flex-grow">
+        <div className="space-y-2 sm:space-y-3 flex-grow">
+          {/* Category */}
+          {category && (
+            <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+              {category}
             </span>
+          )}
+          
+          {/* Title */}
+          <h3 className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base">
+            {title}
+          </h3>
+          
+          {/* Description */}
+          {description && (
+            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+              {description}
+            </p>
+          )}
+          
+          {/* Price Section */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-col gap-1">
+              {originalPrice && (
+                <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                  R$ {originalPrice.toLocaleString('pt-BR')}
+                </span>
+              )}
+              <span className="text-base sm:text-lg font-bold text-foreground">
+                R$ {price.toLocaleString('pt-BR')}
+              </span>
+            </div>
           </div>
         </div>
         
-        {/* Add to Cart Button */}
-        <Button
-          onClick={handleAddToCart}
-          disabled={isLoading}
-          className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105"
-          size="sm"
-        >
-          {isLoading ? (
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              <span className="text-xs sm:text-sm">Adicionando...</span>
-            </div>
-          ) : (
-            <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
-          )}
-        </Button>
+        {/* Add to Cart Button - Always at bottom */}
+        <div className="mt-4">
+          <Button
+            onClick={handleAddToCart}
+            disabled={isLoading}
+            className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105"
+            size="sm"
+          >
+            {isLoading ? (
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs sm:text-sm">Adicionando...</span>
+              </div>
+            ) : (
+              <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   );
