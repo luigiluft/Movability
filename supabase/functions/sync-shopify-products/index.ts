@@ -219,7 +219,6 @@ serve(async (req) => {
             available: node.availableForSale,
             selectedOptions: node.selectedOptions || [],
           })) || [],
-          collections: productCollections.map((c: any) => c.shopify_id),
           created_at: product.createdAt,
           updated_at: product.updatedAt || new Date().toISOString(),
           default_variant_id: defaultVariantId, // Store default variant ID for cart operations

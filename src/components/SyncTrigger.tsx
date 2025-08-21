@@ -25,16 +25,30 @@ export const SyncTrigger = () => {
 
       console.log('✅ Sync response:', data);
       
-      toast.success(`Sincronização concluída! ${data.validProducts || 0} produtos atualizados.`);
-      
-      // Reload the page to show updated data
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
+      if (data.success) {
+        toast.success(
+          `🎉 Sincronização concluída!\n` +
+          `📦 ${data.validProducts || 0} produtos atualizados\n` +
+          `📂 ${data.collectionsCount || 0} categorias criadas\n` +
+          `💰 Preços e dados sincronizados!`,
+          { duration: 5000 }
+        );
+        
+        // Reload the page to show updated data
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+      } else {
+        throw new Error(data.error || 'Erro desconhecido na sincronização');
+      }
       
     } catch (error) {
       console.error('❌ Sync failed:', error);
-      toast.error(`Erro na sincronização: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
+      toast.error(
+        `❌ Erro na sincronização: ${error instanceof Error ? error.message : 'Erro desconhecido'}\n` +
+        `💡 Verifique a configuração do Shopify e tente novamente.`,
+        { duration: 8000 }
+      );
     } finally {
       setSyncing(false);
     }

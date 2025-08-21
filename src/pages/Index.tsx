@@ -11,6 +11,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { SyncTrigger } from "@/components/SyncTrigger";
+import { CategoryNav } from "@/components/CategoryNav";
 import { useShopify } from "@/contexts/ShopifyContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,12 +31,105 @@ import servicesPhoto from "@/assets/services-photo.jpg";
 const Index = () => {
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
   const { loading: shopifyLoading } = useShopify();
   const { toast } = useToast();
 
   useEffect(() => {
     loadProducts();
   }, [shopifyLoading]);
+
+  useEffect(() => {
+    // Filter products when category or products change
+    if (selectedCategory) {
+      // Filter products based on selected category
+      // Since we're working with collections in the database, we need to query products that belong to that collection
+      loadProductsByCategory(selectedCategory);
+    } else {
+      setFilteredProducts(products);
+    }
+  }, [selectedCategory, products]);
+
+  const loadProductsByCategory = async (categoryId: string) => {
+    try {
+      setLoading(true);
+      
+      // Query products that belong to the selected category
+      // This would require a proper relationship between products and categories
+      // For now, filter by product_type which maps to collections
+      const { data: categoryProducts, error } = await supabase
+        .from('products')
+        .select(`
+          *,
+          categories!inner(shopify_collection_id, name)
+        `)
+        .eq('categories.shopify_collection_id', categoryId);
+
+      if (error) {
+        console.error('Error loading products by category:', error);
+        // Fallback to local filtering
+        const filtered = products.filter(product => 
+          product.category?.includes(categoryId) || 
+          product.tags?.includes(categoryId)
+        );
+        setFilteredProducts(filtered);
+        return;
+      }
+
+      // Format the filtered products
+      const formatted = formatProductsFromDatabase(categoryProducts || []);
+      setFilteredProducts(formatted);
+      
+    } catch (error) {
+      console.error('Failed to load products by category:', error);
+      setFilteredProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatProductsFromDatabase = (rawProducts: any[]) => {
+    return rawProducts.map(product => {
+      const productImages = Array.isArray(product.images) ? product.images : [];
+      const firstImage = productImages.length > 0 && typeof productImages[0] === 'object' && productImages[0] !== null 
+        ? (productImages[0] as any).src || bikeCard1 
+        : bikeCard1;
+      
+      const productPrice = product.price;
+      const comparePrice = product.compare_at_price;
+
+      const discountPercent = comparePrice && productPrice && comparePrice > productPrice
+        ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
+        : undefined;
+
+      return {
+        id: product.default_variant_id || product.id,
+        productId: product.id,
+        shopifyId: product.shopify_id,
+        image: firstImage,
+        category: product.product_type || "Bicicletas",
+        title: product.title,
+        rating: 4.8,
+        reviews: Math.floor(Math.random() * 50) + 10,
+        originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
+        price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
+        discount: discountPercent,
+        isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        inStock: product.available !== false,
+        hasPrice: productPrice !== null && productPrice !== undefined,
+        isHotDeal: discountPercent && discountPercent > 15,
+        tags: product.tags || [],
+        vendor: product.vendor
+      };
+    });
+  };
+
+  const handleCategoryChange = (categoryId: string | null) => {
+    setSelectedCategory(categoryId);
+  };
+
+  const displayProducts = selectedCategory ? filteredProducts : products;
 
   const loadProducts = async () => {
     try {
@@ -269,16 +363,29 @@ const Index = () => {
                 Ver Bikes Mais Solicitadas →
               </Button>
             </div>
+
+            {/* Category Navigation */}
+            <div className="mb-6">
+              <CategoryNav 
+                selectedCategory={selectedCategory}
+                onCategoryChange={handleCategoryChange}
+                productCount={displayProducts.length}
+              />
+            </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {loading ? (
-                Array.from({ length: 3 }).map((_, index) => (
+                Array.from({ length: 6 }).map((_, index) => (
                   <SkeletonCard key={index} />
                 ))
-              ) : (
-                products.slice(0, 3).map((bike, index) => (
+              ) : displayProducts.length > 0 ? (
+                displayProducts.slice(0, 6).map((bike, index) => (
                   <ProductCard key={index} {...bike} />
                 ))
+              ) : (
+                <div className="col-span-full text-center py-8">
+                  <p className="text-muted-foreground">Nenhum produto encontrado nesta categoria.</p>
+                </div>
               )}
             </div>
           </div>
