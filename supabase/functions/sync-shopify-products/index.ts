@@ -201,7 +201,6 @@ serve(async (req) => {
           description: product.description || null,
           price: price,
           compare_at_price: compareAtPrice,
-          handle: product.handle,
           product_type: product.productType || null,
           vendor: product.vendor || null,
           available: product.availableForSale || false,

@@ -9,6 +9,7 @@ import QuickView from "./QuickView";
 
 interface ProductCardProps {
   id?: string;
+  variantId?: string; // Add variant ID prop for cart functionality
   image: string;
   title: string;
   description: string;
@@ -26,6 +27,7 @@ interface ProductCardProps {
 
 const ProductCard = ({ 
   id,
+  variantId,
   image, 
   title, 
   description, 
@@ -61,23 +63,23 @@ const ProductCard = ({
     
     setIsLoading(true);
     try {
-      console.log('🛒 Adding to cart with ID:', id, 'for product:', title);
+      console.log('🛒 Adding to cart with variant ID:', variantId, 'for product:', title);
       
-      // If we have a Shopify product variant ID, use it
-      if (id && id.includes('gid://shopify')) {
-        console.log('✅ Using Shopify variant ID:', id);
-        await addToCart(id, 1);
+      // Use the variant ID for adding to cart
+      if (variantId && variantId.includes('gid://shopify')) {
+        console.log('✅ Using Shopify variant ID:', variantId);
+        await addToCart(variantId, 1);
         toast({
           title: "Produto adicionado!",
           description: `${title} foi adicionado ao seu carrinho.`,
           duration: 3000,
         });
       } else {
-        console.log('⚠️ No valid Shopify variant ID found, this is likely a fallback product');
+        console.log('⚠️ No valid Shopify variant ID found:', variantId);
         toast({
           title: "Produto não disponível",
-          description: "Este produto ainda não está disponível para compra online.",
-          duration: 3000,
+          description: "Este produto ainda não está disponível para compra online. Execute a sincronização.",
+          duration: 4000,
           variant: "destructive"
         });
       }

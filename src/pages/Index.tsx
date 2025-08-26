@@ -104,7 +104,8 @@ const Index = () => {
         : undefined;
 
       return {
-        id: product.default_variant_id || product.id,
+        id: product.id, // Use the product ID for routing
+        variantId: product.default_variant_id, // Use variant ID for cart operations
         productId: product.id,
         shopifyId: product.shopify_id,
         image: firstImage,
@@ -187,7 +188,8 @@ const Index = () => {
             : undefined;
 
           return {
-            id: product.default_variant_id || product.id, // Use variant ID for cart operations
+            id: product.id, // Keep original product ID for routing
+            variantId: product.default_variant_id, // Use variant ID for cart operations
             productId: product.id, // Keep original product ID for reference
             shopifyId: product.shopify_id,
             image: firstImage,
