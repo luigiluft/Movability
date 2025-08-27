@@ -94,7 +94,7 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
           <span className="font-medium text-sm">Categorias</span>
           {productCount !== undefined && (
             <Badge variant="secondary" className="text-xs">
-              {productCount} produtos
+              {productCount} produtos{selectedCategory ? ' encontrados' : ''}
             </Badge>
           )}
         </div>
