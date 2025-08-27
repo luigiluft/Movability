@@ -91,21 +91,29 @@ export const ProductManagement = () => {
   const syncProducts = async () => {
     setLoading(true);
     try {
+      console.log('🚀 Iniciando sync completo de produtos e collections...');
       const response = await supabase.functions.invoke('sync-shopify-products');
       
       if (response.error) throw response.error;
 
+      console.log('✅ Sync response:', response.data);
+
       toast({
-        title: 'Sincronização iniciada!',
-        description: 'Os produtos estão sendo sincronizados com o Shopify.',
+        title: 'Sincronização concluída!',
+        description: `Produtos e collections sincronizados. ${response.data?.message || ''}`,
       });
+      
+      // Trigger window events to notify other components
+      window.dispatchEvent(new CustomEvent('categoriesUpdated'));
+      window.dispatchEvent(new CustomEvent('productsUpdated'));
       
       // Reload data after sync
       setTimeout(loadData, 2000);
     } catch (error) {
+      console.error('❌ Sync error:', error);
       toast({
         title: 'Erro na sincronização',
-        description: 'Não foi possível sincronizar os produtos.',
+        description: error instanceof Error ? error.message : 'Não foi possível sincronizar os produtos.',
         variant: 'destructive',
       });
     } finally {

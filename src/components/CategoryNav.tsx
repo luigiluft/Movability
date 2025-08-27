@@ -65,7 +65,35 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
   const handleCategoryClick = (categoryId: string | null) => {
     console.log('🏷️ Category clicked:', categoryId);
     console.log('📊 Available categories:', categories.map(c => ({ name: c.name, id: c.shopify_collection_id })));
+    
+    // Force a manual sync if no collections exist yet
+    if (categories.length === 0) {
+      console.log('🔄 No categories found, triggering manual sync...');
+      triggerManualSync();
+    }
+    
     onCategoryChange?.(categoryId);
+  };
+
+  const triggerManualSync = async () => {
+    try {
+      setLoading(true);
+      console.log('🚀 Triggering manual sync...');
+      
+      const { data, error } = await supabase.functions.invoke('sync-shopify-products');
+      
+      if (error) {
+        console.error('❌ Manual sync error:', error);
+      } else {
+        console.log('✅ Manual sync completed:', data);
+        // Reload categories after sync
+        setTimeout(() => loadCategories(), 2000);
+      }
+    } catch (error) {
+      console.error('❌ Manual sync exception:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading) {

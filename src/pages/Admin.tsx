@@ -201,18 +201,27 @@ const Admin = () => {
   const syncProducts = async () => {
     setLoading(true);
     try {
+      console.log('🚀 Iniciando sync de produtos e collections...');
       const response = await supabase.functions.invoke('sync-shopify-products');
       
       if (response.error) throw response.error;
 
+      console.log('✅ Sync response:', response.data);
+
       toast({
-        title: 'Sincronização iniciada!',
-        description: 'Os produtos estão sendo sincronizados com o Shopify.',
+        title: 'Sincronização concluída!',
+        description: `Produtos e collections sincronizados com sucesso. ${response.data?.message || ''}`,
       });
+
+      // Trigger a window event to notify components to reload
+      window.dispatchEvent(new CustomEvent('categoriesUpdated'));
+      window.dispatchEvent(new CustomEvent('productsUpdated'));
+
     } catch (error) {
+      console.error('❌ Sync error:', error);
       toast({
         title: 'Erro na sincronização',
-        description: 'Não foi possível sincronizar os produtos.',
+        description: error instanceof Error ? error.message : 'Não foi possível sincronizar os produtos.',
         variant: 'destructive',
       });
     } finally {

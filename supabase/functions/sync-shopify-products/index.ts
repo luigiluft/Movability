@@ -40,6 +40,21 @@ serve(async (req) => {
 
     console.log('✅ Shopify config loaded:', { store_url: config.store_url });
 
+    // GraphQL query to fetch ALL collections first
+    const collectionsQuery = `
+      query getAllCollections($first: Int!) {
+        collections(first: $first) {
+          edges {
+            node {
+              id
+              title
+              handle
+            }
+          }
+        }
+      }
+    `;
+
     // GraphQL query to fetch products with variants and collections
     const graphqlQuery = `
       query getProducts($first: Int!) {
@@ -56,7 +71,7 @@ serve(async (req) => {
               availableForSale
               createdAt
               updatedAt
-              images(first: 10) {
+              images(first: 20) {
                 edges {
                   node {
                     id
@@ -65,7 +80,7 @@ serve(async (req) => {
                   }
                 }
               }
-              variants(first: 50) {
+              variants(first: 100) {
                 edges {
                   node {
                     id
@@ -86,7 +101,7 @@ serve(async (req) => {
                   }
                 }
               }
-              collections(first: 10) {
+              collections(first: 50) {
                 edges {
                   node {
                     id
@@ -101,7 +116,41 @@ serve(async (req) => {
       }
     `;
 
-    // Make GraphQL request to Shopify
+    // First, fetch ALL collections from Shopify
+    console.log('📂 Fetching ALL collections from Shopify...');
+    const collectionsResponse = await fetch(`https://${config.store_url}/api/2023-10/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Storefront-Access-Token': config.storefront_access_token,
+      },
+      body: JSON.stringify({
+        query: collectionsQuery,
+        variables: { first: 250 } // Fetch up to 250 collections
+      }),
+    });
+
+    if (!collectionsResponse.ok) {
+      throw new Error(`Shopify Collections API error: ${collectionsResponse.status} - ${collectionsResponse.statusText}`);
+    }
+
+    const collectionsData = await collectionsResponse.json();
+    
+    if (collectionsData.errors) {
+      throw new Error(`Collections GraphQL errors: ${JSON.stringify(collectionsData.errors)}`);
+    }
+
+    const allCollections = collectionsData.data?.collections?.edges || [];
+    console.log(`✅ Fetched ${allCollections.length} collections from Shopify`);
+
+    // Log all found collections for debugging
+    console.log('🔍 All collections found:', allCollections.map(({ node }) => ({ 
+      name: node.title, 
+      id: node.id,
+      handle: node.handle 
+    })));
+
+    // Now fetch products from Shopify
     console.log('📦 Fetching products from Shopify GraphQL API...');
     const shopifyResponse = await fetch(`https://${config.store_url}/api/2023-10/graphql.json`, {
       method: 'POST',
@@ -111,7 +160,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         query: graphqlQuery,
-        variables: { first: 100 }
+        variables: { first: 250 } // Increased to 250 products
       }),
     });
 
@@ -150,6 +199,17 @@ serve(async (req) => {
     
     const processedProducts = [];
     const collectionsMap = new Map();
+
+    // First, add ALL collections to our map (not just those associated with products)
+    for (const { node: collection } of allCollections) {
+      collectionsMap.set(collection.id, {
+        shopify_id: collection.id,
+        name: collection.title,
+        handle: collection.handle,
+      });
+    }
+    
+    console.log(`📚 Total collections to sync: ${collectionsMap.size}`);
 
     for (const { node: product } of products) {
       try {
