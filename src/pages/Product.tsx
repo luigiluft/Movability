@@ -41,16 +41,35 @@ const Product = () => {
   });
 
   const handleAddToCart = async () => {
-    if (!product || !product.variants?.[0]) return;
+    if (!product) return;
+
+    // Use default_variant_id first, then fallback to variants array  
+    let variantId = product.default_variant_id;
+    
+    if (!variantId && product.variants && Array.isArray(product.variants) && product.variants.length > 0) {
+      const firstVariant = product.variants[0] as any;
+      variantId = firstVariant?.id;
+    }
+
+    if (!variantId || !variantId.includes('gid://shopify')) {
+      toast({
+        title: "Produto não disponível",
+        description: "Este produto ainda não está disponível para compra online. Execute a sincronização.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setLoading(true);
     try {
-      await addToCart(product.variants[0].id, quantity);
+      console.log('🛒 Adding product to cart:', { variantId, quantity, title: product.title });
+      await addToCart(variantId, quantity);
       toast({
         title: "Produto adicionado!",
         description: `${product.title} foi adicionado ao carrinho.`,
       });
     } catch (error) {
+      console.error('❌ Error adding to cart:', error);
       toast({
         title: "Erro",
         description: "Não foi possível adicionar o produto ao carrinho.",

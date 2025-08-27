@@ -17,16 +17,40 @@ const Category = () => {
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'title');
   const [priceRange, setPriceRange] = useState(searchParams.get('price') || 'all');
 
+  // First, get the category data from Shopify collections
+  const { data: categoryData } = useQuery({
+    queryKey: ['category', category],
+    queryFn: async () => {
+      if (!category || category === 'todos') return null;
+      
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .ilike('name', `%${category}%`)
+        .single();
+      
+      if (error) console.warn('Category not found:', error);
+      return data;
+    },
+    enabled: !!category && category !== 'todos',
+  });
+
   const { data: products, isLoading } = useQuery({
-    queryKey: ['products', category, sortBy, priceRange],
+    queryKey: ['products', category, categoryData?.shopify_collection_id, sortBy, priceRange],
     queryFn: async () => {
       let query = supabase
         .from('products')
         .select('*')
-        .eq('available', true);
+        .eq('available', true)
+        .not('price', 'is', null); // Only show products with prices
 
-      // Filter by category/collection
-      if (category && category !== 'todos') {
+      // Filter by Shopify collection if we have a valid category
+      if (categoryData?.shopify_collection_id) {
+        // Query products that belong to this Shopify collection
+        // Since products don't have direct collection reference, we'll use a different approach
+        query = query.or(`product_type.ilike.%${category}%,tags.cs.{${category}}`);
+      } else if (category && category !== 'todos') {
+        // Fallback to basic category filtering
         query = query.or(`product_type.ilike.%${category}%,tags.cs.{${category}}`);
       }
 
@@ -57,8 +81,38 @@ const Category = () => {
 
       const { data, error } = await query;
       if (error) throw error;
-      return data;
+      
+      return data?.map(product => {
+        // Extract first image with proper format - handle JSON type safely
+        let firstImage: string | undefined;
+        if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+          const image = product.images[0] as any;
+          firstImage = image?.src || image?.url;
+        }
+
+        return {
+          id: product.id, // Use product ID for routing
+          variantId: product.default_variant_id, // Use variant ID for cart operations
+          productId: product.id,
+          shopifyId: product.shopify_id,
+          image: firstImage,
+          title: product.title,
+          description: product.description || '',
+          price: Number(product.price),
+          originalPrice: product.compare_at_price ? Number(product.compare_at_price) : undefined,
+          category: product.product_type || 'Produto',
+          rating: 4.5,
+          reviews: 12,
+          inStock: product.available,
+          isNew: false,
+          isHotDeal: Boolean(product.compare_at_price),
+          discount: product.compare_at_price ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) : 0,
+          available: product.available,
+          tags: product.tags
+        };
+      }) || [];
     },
+    enabled: true,
   });
 
   const updateFilters = (key: string, value: string) => {
@@ -151,18 +205,19 @@ const Category = () => {
                 <ProductCard
                   key={product.id}
                   id={product.id}
+                  variantId={product.variantId}
                   title={product.title}
-                  description={product.description || ''}
-                  price={Number(product.price)}
-                  originalPrice={product.compare_at_price ? Number(product.compare_at_price) : undefined}
-                  image={product.images?.[0]?.src || '/placeholder.svg'}
-                  category={product.product_type || 'Produto'}
-                  rating={4.5}
-                  reviews={12}
-                  inStock={product.available}
-                  isNew={false}
-                  isHotDeal={Boolean(product.compare_at_price)}
-                  discount={product.compare_at_price ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) : 0}
+                  description={product.description}
+                  price={product.price}
+                  originalPrice={product.originalPrice}
+                  image={product.image || '/placeholder.svg'}
+                  category={product.category}
+                  rating={product.rating}
+                  reviews={product.reviews}
+                  inStock={product.inStock}
+                  isNew={product.isNew}
+                  isHotDeal={product.isHotDeal}
+                  discount={product.discount}
                 />
               ))}
             </div>
