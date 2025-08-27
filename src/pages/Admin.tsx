@@ -10,6 +10,8 @@ import { Helmet } from 'react-helmet-async';
 import { DebugConsole } from '@/components/DebugConsole';
 import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
+import { ProductManagement } from '@/components/ProductManagement';
+import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -376,52 +378,11 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="products" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Gerenciamento de Produtos</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-muted-foreground">
-                  Sincronize os produtos da sua loja Shopify para que apareçam no site.
-                </p>
-                <Button onClick={syncProducts} disabled={loading}>
-                  {loading ? 'Sincronizando...' : 'Sincronizar Produtos'}
-                </Button>
-              </CardContent>
-            </Card>
+            <ProductManagement />
           </TabsContent>
 
           <TabsContent value="appearance" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Personalização da Aparência</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="primary_color">Cor Primária</Label>
-                    <Input
-                      id="primary_color"
-                      type="color"
-                      value={shopifyConfig.primary_color}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, primary_color: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="secondary_color">Cor Secundária</Label>
-                    <Input
-                      id="secondary_color"
-                      type="color"
-                      value={shopifyConfig.secondary_color}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, secondary_color: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <Button onClick={saveShopifyConfig} disabled={loading}>
-                  {loading ? 'Salvando...' : 'Salvar Aparência'}
-                </Button>
-              </CardContent>
-            </Card>
+            <AppearanceCustomization />
           </TabsContent>
 
           <TabsContent value="debug" className="space-y-6">

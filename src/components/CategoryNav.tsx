@@ -63,6 +63,7 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
   };
 
   const handleCategoryClick = (categoryId: string | null) => {
+    console.log('🏷️ Category clicked:', categoryId);
     onCategoryChange?.(categoryId);
   };
 

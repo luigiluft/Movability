@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -12,9 +11,7 @@ import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { SyncTrigger } from "@/components/SyncTrigger";
 import { CategoryNav } from "@/components/CategoryNav";
-import { useShopify } from "@/contexts/ShopifyContext";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -29,211 +26,52 @@ import hotDealsPhoto from "@/assets/hot-deals-photo.jpg";
 import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
-  const [loading, setLoading] = useState(true);
-  const [products, setProducts] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
-  const { loading: shopifyLoading } = useShopify();
-  const { toast } = useToast();
+  const {
+    products,
+    loading,
+    selectedCategory,
+    handleCategoryChange,
+    productCount
+  } = useProductFilter();
 
-  useEffect(() => {
-    loadProducts();
-  }, [shopifyLoading]);
+  // Format products for display with fallback image
+  const formattedProducts = products.map(product => {
+    const productImages = Array.isArray(product.images) ? product.images : [];
+    const firstImage = productImages.length > 0 && typeof productImages[0] === 'object' && productImages[0] !== null 
+      ? (productImages[0] as any).src || bikeCard1 
+      : bikeCard1;
+    
+    const productPrice = product.price;
+    const comparePrice = product.compare_at_price;
 
-  useEffect(() => {
-    // Filter products when category or products change
-    if (selectedCategory) {
-      // Filter products based on selected category
-      // Since we're working with collections in the database, we need to query products that belong to that collection
-      loadProductsByCategory(selectedCategory);
-    } else {
-      setFilteredProducts(products);
-    }
-  }, [selectedCategory, products]);
+    const discountPercent = comparePrice && productPrice && comparePrice > productPrice
+      ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
+      : undefined;
 
-  const loadProductsByCategory = async (categoryId: string) => {
-    try {
-      setLoading(true);
-      
-      // Query products that belong to the selected category
-      // This would require a proper relationship between products and categories
-      // For now, filter by product_type which maps to collections
-      const { data: categoryProducts, error } = await supabase
-        .from('products')
-        .select(`
-          *,
-          categories!inner(shopify_collection_id, name)
-        `)
-        .eq('categories.shopify_collection_id', categoryId);
+    return {
+      id: product.id,
+      variantId: product.default_variant_id,
+      productId: product.id,
+      shopifyId: product.shopify_id,
+      image: firstImage,
+      category: product.product_type || "Bicicletas",
+      title: product.title,
+      description: product.title, // Add description field
+      rating: 4.8,
+      reviews: Math.floor(Math.random() * 50) + 10,
+      originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
+      price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
+      discount: discountPercent,
+      isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+      inStock: product.available !== false,
+      hasPrice: productPrice !== null && productPrice !== undefined,
+      isHotDeal: discountPercent && discountPercent > 15,
+      tags: product.tags || [],
+      vendor: product.vendor
+    };
+  });
 
-      if (error) {
-        console.error('Error loading products by category:', error);
-        // Fallback to local filtering
-        const filtered = products.filter(product => 
-          product.category?.includes(categoryId) || 
-          product.tags?.includes(categoryId)
-        );
-        setFilteredProducts(filtered);
-        return;
-      }
-
-      // Format the filtered products
-      const formatted = formatProductsFromDatabase(categoryProducts || []);
-      setFilteredProducts(formatted);
-      
-    } catch (error) {
-      console.error('Failed to load products by category:', error);
-      setFilteredProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatProductsFromDatabase = (rawProducts: any[]) => {
-    return rawProducts.map(product => {
-      const productImages = Array.isArray(product.images) ? product.images : [];
-      const firstImage = productImages.length > 0 && typeof productImages[0] === 'object' && productImages[0] !== null 
-        ? (productImages[0] as any).src || bikeCard1 
-        : bikeCard1;
-      
-      const productPrice = product.price;
-      const comparePrice = product.compare_at_price;
-
-      const discountPercent = comparePrice && productPrice && comparePrice > productPrice
-        ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
-        : undefined;
-
-      return {
-        id: product.id, // Use the product ID for routing
-        variantId: product.default_variant_id, // Use variant ID for cart operations
-        productId: product.id,
-        shopifyId: product.shopify_id,
-        image: firstImage,
-        category: product.product_type || "Bicicletas",
-        title: product.title,
-        rating: 4.8,
-        reviews: Math.floor(Math.random() * 50) + 10,
-        originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
-        price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
-        discount: discountPercent,
-        isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-        inStock: product.available !== false,
-        hasPrice: productPrice !== null && productPrice !== undefined,
-        isHotDeal: discountPercent && discountPercent > 15,
-        tags: product.tags || [],
-        vendor: product.vendor
-      };
-    });
-  };
-
-  const handleCategoryChange = (categoryId: string | null) => {
-    setSelectedCategory(categoryId);
-  };
-
-  const displayProducts = selectedCategory ? filteredProducts : products;
-
-  const loadProducts = async () => {
-    try {
-      console.log('🔄 Loading products from enhanced database...');
-      
-      // First check if we have any products
-      const { data: products, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('updated_at', { ascending: false });
-
-      if (error) {
-        console.error('❌ Database error:', error);
-        throw error;
-      }
-
-      console.log('📦 Enhanced products from database:', products);
-      console.log(`📊 Found ${products?.length || 0} products in database`);
-
-      if (!products || products.length === 0) {
-        console.warn('⚠️ No products found in database. Using static fallback...');
-        setProducts(featuredBikes);
-        setLoading(false);
-        return;
-      }
-
-      // Convert database products to component format with enhanced processing
-      const formattedProducts = products
-        .map(product => {
-          console.log(`🔍 Enhanced processing product: ${product.title}`, {
-            id: product.id,
-            price: product.price,
-            compare_at_price: product.compare_at_price,
-            variants: Array.isArray(product.variants) ? product.variants.length : 0,
-            images: Array.isArray(product.images) ? product.images.length : 0,
-            available: product.available,
-            tags: product.tags
-          });
-
-          // Enhanced image handling
-          const productImages = Array.isArray(product.images) ? product.images : [];
-          const firstImage = productImages.length > 0 && typeof productImages[0] === 'object' && productImages[0] !== null 
-            ? (productImages[0] as any).src || bikeCard1 
-            : bikeCard1;
-          
-          // Enhanced price handling
-          const productPrice = product.price;
-          const comparePrice = product.compare_at_price;
-
-          console.log(`💰 Product ${product.title} - Price: ${productPrice}, Compare: ${comparePrice}`);
-
-          // Calculate discount percentage
-          const discountPercent = comparePrice && productPrice && comparePrice > productPrice
-            ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
-            : undefined;
-
-          return {
-            id: product.id?.toString() || '',
-            variantId: product.default_variant_id || (Array.isArray(product.variants) && product.variants.length > 0 ? (product.variants[0] as any)?.id : undefined),
-            image: firstImage,
-            title: product.title || 'Produto sem título',
-            description: product.description || 'Descrição não disponível',
-            price: productPrice || 0,
-            originalPrice: comparePrice,
-            discount: discountPercent,
-            isNew: product.tags?.includes('new') || product.tags?.includes('novo'),
-            isHotDeal: product.tags?.includes('hot') || product.tags?.includes('oferta'),
-            category: product.product_type || 'Produto',
-            rating: 4.5,
-            reviews: Math.floor(Math.random() * 100) + 1,
-            inStock: product.available !== false,
-            stockCount: Math.floor(Math.random() * 20) + 1,
-            hasPrice: productPrice !== null && productPrice !== undefined
-          };
-        })
-        .sort((a, b) => {
-          // Enhanced sorting: prioritize hot deals, then products with prices, then by date
-          if (a.isHotDeal && !b.isHotDeal) return -1;
-          if (!a.isHotDeal && b.isHotDeal) return 1;
-          if (a.hasPrice && !b.hasPrice) return -1;
-          if (!a.hasPrice && b.hasPrice) return 1;
-          return 0;
-        });
-
-      const productsWithPrices = formattedProducts.filter(p => p.hasPrice);
-      const productsWithoutPrices = formattedProducts.filter(p => !p.hasPrice);
-      const hotDealsCount = formattedProducts.filter(p => p.isHotDeal).length;
-
-      console.log(`✅ Enhanced formatting complete:`);
-      console.log(`  📦 Total products: ${formattedProducts.length}`);
-      console.log(`  💰 With prices: ${productsWithPrices.length}`);
-      console.log(`  🔥 Hot deals: ${hotDealsCount}`);
-      console.log(`  ❌ Without prices: ${productsWithoutPrices.length}`);
-
-      setProducts(formattedProducts);
-
-    } catch (error) {
-      console.error('💥 Error in enhanced product loading:', error);
-      setProducts(featuredBikes);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Fallback products when database is empty
   const featuredBikes = [
     {
       image: bikeCard1,
@@ -277,50 +115,6 @@ const Index = () => {
     }
   ];
 
-  const hotDeals = [
-    {
-      image: bikeCard1,
-      title: "BMC Teammachine SLR01",
-      description: "Bike WorldTour com desconto especial limitado",
-      price: 22999,
-      originalPrice: 27999,
-      discount: 18,
-      category: "Speed",
-      isHotDeal: true,
-      rating: 4.7,
-      reviews: 156,
-      inStock: true,
-      stockCount: 2
-    },
-    {
-      image: bikeCard2,
-      title: "Wilier Cento10 Pro",
-      description: "Aerodinâmica italiana com preço promocional",
-      price: 19999,
-      originalPrice: 24999,
-      discount: 20,
-      category: "Speed",
-      isHotDeal: true,
-      rating: 4.6,
-      reviews: 98,
-      inStock: true,
-      stockCount: 1
-    },
-    {
-      image: bikeCard3,
-      title: "Giant TCR Advanced SL",
-      description: "Performance comprovada com oferta especial",
-      price: 16999,
-      originalPrice: 21999,
-      discount: 23,
-      category: "Speed",
-      isHotDeal: true,
-      rating: 4.5,
-      reviews: 134,
-      inStock: false
-    }
-  ];
-
   const topBrands = [
     { name: "BMC", logo: bmcLogo },
     { name: "Bianchi", logo: bianchiLogo },
@@ -329,6 +123,9 @@ const Index = () => {
     { name: "Scott", logo: scottLogo },
     { name: "Giant", logo: giantLogo }
   ];
+
+  // Use formatted products if available, otherwise fallback
+  const displayProducts = formattedProducts.length > 0 ? formattedProducts : featuredBikes;
 
   return (
     <>
@@ -369,7 +166,7 @@ const Index = () => {
               <CategoryNav 
                 selectedCategory={selectedCategory}
                 onCategoryChange={handleCategoryChange}
-                productCount={displayProducts.length}
+                productCount={productCount}
               />
             </div>
             
@@ -424,7 +221,7 @@ const Index = () => {
                   <SkeletonCard key={`hot-deal-${index}`} />
                 ))
               ) : (
-                products.slice(3, 6).map((bike, index) => (
+                displayProducts.filter(p => p.isHotDeal).slice(0, 3).map((bike, index) => (
                   <ProductCard key={index} {...bike} />
                 ))
               )}
