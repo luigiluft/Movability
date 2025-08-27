@@ -165,12 +165,20 @@ const Index = () => {
             </div>
 
             {/* Category Navigation */}
-            <div className="mb-6">
-              <CategoryNav 
-                selectedCategory={selectedCategory}
-                onCategoryChange={handleCategoryChange}
-                productCount={productCount}
-              />
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div className="flex-1">
+                <CategoryNav 
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={handleCategoryChange}
+                  productCount={productCount}
+                />
+              </div>
+              {/* Add sync trigger for debugging */}
+              {formattedProducts.length === 0 && (
+                <div className="flex-shrink-0">
+                  <SyncTrigger />
+                </div>
+              )}
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

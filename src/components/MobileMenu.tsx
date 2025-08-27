@@ -1,22 +1,112 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
-import { Search, ShoppingCart, User, Menu, X } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, ShoppingCart, User, Menu, X, Bike, Wrench, Package, Shirt, Settings, Zap, Mountain, Flame } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useShopify } from "@/contexts/ShopifyContext";
+import { toast } from "sonner";
+
+interface Category {
+  id: string;
+  name: string;
+  shopify_collection_id: string | null;
+  sort_order: number | null;
+}
+
+const iconMap: Record<string, any> = {
+  'bike': Bike,
+  'bicicleta': Bike,
+  'mtb': Mountain,
+  'mountain': Mountain,
+  'speed': Zap,
+  'triathlon': Zap,
+  'gravel': Mountain,
+  'component': Wrench,
+  'componente': Wrench,
+  'acessorio': Package,
+  'acessórios': Package,
+  'vestuario': Shirt,
+  'vestuário': Shirt,
+  'ferramenta': Settings,
+  'roda': Settings,
+  'quadro': Settings,
+  'default': Package
+};
+
+const getIconForCategory = (categoryName: string) => {
+  const lowerName = categoryName.toLowerCase();
+  for (const [key, icon] of Object.entries(iconMap)) {
+    if (lowerName.includes(key)) {
+      return icon;
+    }
+  }
+  return iconMap.default;
+};
 
 const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
+  const { cartCount } = useShopify();
 
-  const menuItems = [
-    "Speed",
-    "MTB", 
-    "Gravel",
-    "E-Bikes",
-    "Triathlon",
-    "Componentes",
-    "Acessórios",
-    "Marcas"
-  ];
+  useEffect(() => {
+    loadCategories();
+    
+    // Listen for category updates
+    const handleCategoriesUpdate = () => {
+      loadCategories();
+    };
+
+    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    
+    return () => {
+      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+    };
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .not('shopify_collection_id', 'is', null)
+        .order('sort_order', { ascending: true });
+
+      if (error) throw error;
+      
+      setCategories(data || []);
+    } catch (error) {
+      console.error('Error loading categories:', error);
+      setError('Erro ao carregar categorias');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
+      setIsOpen(false);
+      setSearchTerm('');
+    }
+  };
+
+  const handleCategoryClick = (category: Category) => {
+    if (category.shopify_collection_id) {
+      navigate(`/category/${category.shopify_collection_id}`);
+    }
+    setIsOpen(false);
+  };
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -34,6 +124,7 @@ const MobileMenu = () => {
               variant="ghost"
               size="icon"
               onClick={() => setIsOpen(false)}
+              className="h-10 w-10"
             >
               <X className="h-5 w-5" />
             </Button>
@@ -41,34 +132,71 @@ const MobileMenu = () => {
 
           {/* Search */}
           <div className="py-4 border-b">
-            <div className="relative">
+            <form onSubmit={handleSearch} className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="O que você está procurando?"
-                className="pl-10 w-full"
+                className="pl-10 w-full h-12"
               />
-            </div>
+            </form>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 py-4">
-            <div className="space-y-2">
-              {menuItems.map((item) => (
-                <a
-                  key={item}
-                  href="#"
-                  className="block px-4 py-3 text-base font-medium hover:bg-primary/10 hover:text-primary rounded-md transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {item}
-                </a>
-              ))}
-              <Button 
-                variant="default" 
-                className="w-full mt-4 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+          <nav className="flex-1 py-4 overflow-y-auto">
+            <div className="space-y-1">
+              {/* All Products Link */}
+              <Link
+                to="/"
+                className="flex items-center px-4 py-3 text-base font-medium hover:bg-primary/10 hover:text-primary rounded-md transition-colors min-h-[48px]"
+                onClick={() => setIsOpen(false)}
               >
+                <Package className="h-5 w-5 mr-3" />
+                Todos os Produtos
+              </Link>
+
+              {loading ? (
+                // Loading skeleton
+                Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="px-4 py-3 flex items-center space-x-3">
+                    <Skeleton className="h-5 w-5 rounded" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))
+              ) : error ? (
+                <div className="px-4 py-3 text-sm text-muted-foreground">
+                  {error}
+                </div>
+              ) : categories.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-muted-foreground">
+                  Nenhuma categoria encontrada. Execute um sync.
+                </div>
+              ) : (
+                categories.map((category) => {
+                  const IconComponent = getIconForCategory(category.name);
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category)}
+                      className="flex items-center w-full px-4 py-3 text-base font-medium hover:bg-primary/10 hover:text-primary rounded-md transition-colors text-left min-h-[48px]"
+                    >
+                      <IconComponent className="h-5 w-5 mr-3 flex-shrink-0" />
+                      <span className="truncate">{category.name}</span>
+                    </button>
+                  );
+                })
+              )}
+
+              {/* Ofertas Button */}
+              <Link
+                to="/ofertas"
+                className="flex items-center px-4 py-3 mt-4 bg-gradient-to-r from-destructive to-destructive/80 hover:from-destructive/90 hover:to-destructive/70 text-destructive-foreground rounded-md transition-all duration-200 min-h-[48px]"
+                onClick={() => setIsOpen(false)}
+              >
+                <Flame className="h-5 w-5 mr-3" />
                 Ofertas Quentes
-              </Button>
+              </Link>
             </div>
           </nav>
 
@@ -78,21 +206,29 @@ const MobileMenu = () => {
               <span className="text-sm text-muted-foreground">PT | BR</span>
             </div>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm" className="flex-1">
-                <User className="h-4 w-4 mr-2" />
-                Perfil
-              </Button>
-              <Button variant="outline" size="sm" className="flex-1 relative">
-                <ShoppingCart className="h-4 w-4 mr-2" />
-                Carrinho
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-5 h-5 flex items-center justify-center">
-                  0
-                </span>
-              </Button>
+              <Link to="/profile" className="flex-1">
+                <Button variant="outline" size="sm" className="w-full h-12" onClick={() => setIsOpen(false)}>
+                  <User className="h-4 w-4 mr-2" />
+                  Perfil
+                </Button>
+              </Link>
+              <Link to="/cart" className="flex-1">
+                <Button variant="outline" size="sm" className="w-full h-12 relative" onClick={() => setIsOpen(false)}>
+                  <ShoppingCart className="h-4 w-4 mr-2" />
+                  Carrinho
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-5 h-5 flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </Button>
+              </Link>
             </div>
-            <Button variant="default" className="w-full">
-              Entrar
-            </Button>
+            <Link to="/auth">
+              <Button variant="default" className="w-full h-12" onClick={() => setIsOpen(false)}>
+                Entrar
+              </Button>
+            </Link>
           </div>
         </div>
       </SheetContent>

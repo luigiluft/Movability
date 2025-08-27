@@ -109,13 +109,13 @@ const Header = () => {
           <DynamicNavigationMenu />
         </div>
 
-        {/* Mobile-First Search Bar */}
-        <div className="lg:hidden px-0 pb-3 border-t border-border/30">
-          <SearchBar 
-            placeholder="Buscar produtos..."
-            className="w-full mt-3"
-          />
-        </div>
+          {/* Mobile-First Search Bar */}
+          <div className="lg:hidden px-0 pb-3 border-t border-border/30">
+            <SearchBar 
+              placeholder="Buscar produtos..."
+              className="w-full mt-3"
+            />
+          </div>
       </div>
     </header>
   );
