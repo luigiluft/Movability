@@ -188,24 +188,22 @@ const Index = () => {
             : undefined;
 
           return {
-            id: product.id, // Keep original product ID for routing
-            variantId: product.default_variant_id, // Use variant ID for cart operations
-            productId: product.id, // Keep original product ID for reference
-            shopifyId: product.shopify_id,
+            id: product.id?.toString() || '',
+            variantId: product.default_variant_id || (Array.isArray(product.variants) && product.variants.length > 0 ? (product.variants[0] as any)?.id : undefined),
             image: firstImage,
-            category: product.product_type || "Bicicletas",
-            title: product.title,
-            rating: 4.8,
-            reviews: Math.floor(Math.random() * 50) + 10,
-            originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
-            price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
+            title: product.title || 'Produto sem título',
+            description: product.description || 'Descrição não disponível',
+            price: productPrice || 0,
+            originalPrice: comparePrice,
             discount: discountPercent,
-            isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+            isNew: product.tags?.includes('new') || product.tags?.includes('novo'),
+            isHotDeal: product.tags?.includes('hot') || product.tags?.includes('oferta'),
+            category: product.product_type || 'Produto',
+            rating: 4.5,
+            reviews: Math.floor(Math.random() * 100) + 1,
             inStock: product.available !== false,
-            hasPrice: productPrice !== null && productPrice !== undefined,
-            isHotDeal: discountPercent && discountPercent > 15,
-            tags: product.tags || [],
-            vendor: product.vendor
+            stockCount: Math.floor(Math.random() * 20) + 1,
+            hasPrice: productPrice !== null && productPrice !== undefined
           };
         })
         .sort((a, b) => {

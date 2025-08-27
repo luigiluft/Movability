@@ -237,34 +237,32 @@ serve(async (req) => {
       throw new Error('No products were successfully processed');
     }
 
-    // Sync collections first
+    // Sync collections first - CORRIGIDO
     console.log('📂 Syncing collections...');
     const collectionsArray = Array.from(collectionsMap.values());
     
     if (collectionsArray.length > 0) {
-      console.log('📂 Attempting to sync collections:', collectionsArray.map(c => c.name));
+      console.log('📝 Collections to sync:', collectionsArray.map(c => ({ name: c.name, id: c.shopify_id })));
       
-      const { data: insertedCategories, error: collectionsError } = await supabase
-        .from('categories')
-        .upsert(
-          collectionsArray.map((collection: any) => ({
-            shopify_collection_id: collection.shopify_id,
-            name: collection.name,
-            sort_order: 0,
-          })),
-          { 
-            onConflict: 'shopify_collection_id',
-            ignoreDuplicates: false 
-          }
-        )
-        .select();
+      // Use individual inserts with proper conflict resolution
+      for (const collection of collectionsArray) {
+        try {
+          const { data, error } = await supabase
+            .from('categories')
+            .upsert({
+              shopify_collection_id: collection.shopify_id,
+              name: collection.name,
+              sort_order: 0,
+            })
+            .select();
 
-      if (collectionsError) {
-        console.error('⚠️ Collections sync error:', collectionsError);
-      } else {
-        console.log(`✅ Synced ${collectionsArray.length} collections successfully`);
-        if (insertedCategories) {
-          console.log('📂 Collections in DB:', insertedCategories.map(c => `${c.name} (${c.shopify_collection_id})`));
+          if (error) {
+            console.error(`❌ Error syncing collection ${collection.name}:`, error);
+          } else {
+            console.log(`✅ Synced collection: ${collection.name} (${collection.shopify_id})`);
+          }
+        } catch (err) {
+          console.error(`❌ Exception syncing collection ${collection.name}:`, err);
         }
       }
     }

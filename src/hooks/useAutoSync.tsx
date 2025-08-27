@@ -1,85 +1,83 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useShopify } from '@/contexts/ShopifyContext';
 import { toast } from 'sonner';
 
 export const useAutoSync = () => {
-  const [isAutoSyncing, setIsAutoSyncing] = useState(false);
-  const { client, config } = useShopify();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [hasChecked, setHasChecked] = useState(false);
 
   useEffect(() => {
-    const checkAndAutoSync = async () => {
-      // Only auto-sync if Shopify is configured
-      if (!client || !config) {
-        console.log('⏳ Shopify not configured yet, skipping auto-sync');
+    checkAndAutoSync();
+  }, []);
+
+  const checkAndAutoSync = async () => {
+    if (hasChecked) return;
+    
+    try {
+      setHasChecked(true);
+      
+      // Check if we have categories with valid shopify_collection_id
+      const { data: categories, error: categoryError } = await supabase
+        .from('categories')
+        .select('shopify_collection_id')
+        .not('shopify_collection_id', 'is', null)
+        .limit(1);
+
+      if (categoryError) {
+        console.error('Error checking categories:', categoryError);
         return;
       }
 
-      try {
-        // Check if we have any categories with valid shopify_collection_id
-        const { data: categories, error } = await supabase
-          .from('categories')
-          .select('*')
-          .not('shopify_collection_id', 'is', null);
-
-        if (error) {
-          console.error('Error checking categories:', error);
-          return;
-        }
-
-        // Check if we have any products
-        const { data: products, error: productsError } = await supabase
-          .from('products')
-          .select('id')
-          .limit(1);
-
-        if (productsError) {
-          console.error('Error checking products:', productsError);
-          return;
-        }
-
-        // Auto-sync if we have no categories with shopify IDs or no products
-        if (!categories || categories.length === 0 || !products || products.length === 0) {
-          console.log('🔄 Auto-sync triggered: missing categories or products');
-          setIsAutoSyncing(true);
-          
-          toast.info('Sincronizando dados do Shopify automaticamente...', {
-            duration: 3000
-          });
-
-          const { data, error: syncError } = await supabase.functions.invoke('sync-shopify-products', {
-            body: {}
-          });
-
-          if (syncError) {
-            console.error('Auto-sync error:', syncError);
-            toast.error('Erro na sincronização automática. Verifique a configuração.');
-          } else if (data?.success) {
-            console.log('✅ Auto-sync completed successfully');
-            toast.success(`✅ Sincronização automática concluída! ${data.validProducts} produtos`);
-            
-            // Trigger categories update event
-            window.dispatchEvent(new CustomEvent('categoriesUpdated'));
-          }
-        } else {
-          console.log(`✅ Auto-sync not needed: ${categories.length} categories, ${products.length} products found`);
-        }
-      } catch (error) {
-        console.error('Auto-sync check failed:', error);
-      } finally {
-        setIsAutoSyncing(false);
+      // If no categories with valid shopify_collection_id, trigger auto-sync
+      if (!categories || categories.length === 0) {
+        console.log('🔄 No valid categories found, triggering auto-sync...');
+        await triggerSync();
+      } else {
+        console.log('✅ Categories already synced, skipping auto-sync');
       }
-    };
-
-    // Only run auto-sync once when Shopify is ready
-    let hasRunAutoSync = false;
-    
-    if (client && config && !hasRunAutoSync) {
-      hasRunAutoSync = true;
-      // Add a small delay to let everything initialize
-      setTimeout(checkAndAutoSync, 2000);
+    } catch (error) {
+      console.error('Auto-sync check failed:', error);
     }
-  }, [client, config]);
+  };
 
-  return { isAutoSyncing };
+  const triggerSync = async () => {
+    if (isSyncing) return;
+    
+    setIsSyncing(true);
+    console.log('🚀 Triggering automatic sync...');
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-shopify-products', {
+        body: {}
+      });
+
+      if (error) {
+        console.error('Auto-sync error:', error);
+        toast.error('Erro na sincronização automática: ' + error.message);
+        return;
+      }
+
+      if (data?.success) {
+        console.log('✅ Auto-sync completed successfully!');
+        toast.success(`🔄 Sincronização automática concluída! ${data.validProducts} produtos e ${data.collectionsCount} collections`);
+        
+        // Trigger categories updated event
+        window.dispatchEvent(new CustomEvent('categoriesUpdated'));
+      } else {
+        console.error('Auto-sync failed:', data?.error);
+        toast.error('Erro na sincronização automática: ' + (data?.error || 'Erro desconhecido'));
+      }
+    } catch (error) {
+      console.error('Auto-sync failed:', error);
+      toast.error('Falha na sincronização automática. Verifique a configuração do Shopify.');
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  return {
+    isSyncing,
+    triggerSync,
+    hasChecked
+  };
 };
