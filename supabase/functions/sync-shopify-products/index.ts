@@ -304,25 +304,45 @@ serve(async (req) => {
     if (collectionsArray.length > 0) {
       console.log('📝 Collections to sync:', collectionsArray.map(c => ({ name: c.name, id: c.shopify_id })));
       
-      // Use upsert with proper conflict resolution on shopify_collection_id
+      // Use name-based conflict resolution to prevent duplicates
       for (const collection of collectionsArray) {
         try {
-          const { data, error } = await supabase
+          // First check if category with this name already exists
+          const { data: existingCategory } = await supabase
             .from('categories')
-            .upsert({
-              shopify_collection_id: collection.shopify_id,
-              name: collection.name,
-              sort_order: 0,
-            }, {
-              onConflict: 'shopify_collection_id',
-              ignoreDuplicates: false
-            })
-            .select();
+            .select('id, shopify_collection_id')
+            .eq('name', collection.name)
+            .single();
 
-          if (error) {
-            console.error(`❌ Error syncing collection ${collection.name}:`, error);
+          if (existingCategory) {
+            // Update existing category with new Shopify ID if different
+            if (existingCategory.shopify_collection_id !== collection.shopify_id) {
+              await supabase
+                .from('categories')
+                .update({
+                  shopify_collection_id: collection.shopify_id,
+                  sort_order: 0
+                })
+                .eq('id', existingCategory.id);
+              console.log(`✅ Updated existing category: ${collection.name} (${collection.shopify_id})`);
+            } else {
+              console.log(`✅ Category already exists: ${collection.name} (${collection.shopify_id})`);
+            }
           } else {
-            console.log(`✅ Synced collection: ${collection.name} (${collection.shopify_id})`);
+            // Insert new category
+            const { error } = await supabase
+              .from('categories')
+              .insert({
+                name: collection.name,
+                shopify_collection_id: collection.shopify_id,
+                sort_order: 0
+              });
+            
+            if (error) {
+              console.error(`❌ Error creating collection ${collection.name}:`, error);
+            } else {
+              console.log(`✅ Created new category: ${collection.name} (${collection.shopify_id})`);
+            }
           }
         } catch (err) {
           console.error(`❌ Exception syncing collection ${collection.name}:`, err);

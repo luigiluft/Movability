@@ -217,13 +217,6 @@ const Index = () => {
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
               <h2 id="hot-deals-heading" className="text-3xl font-bold">Ofertas Quentes</h2>
-              <Button 
-                variant="ghost" 
-                className="text-primary font-semibold hover:text-primary/80"
-                aria-label="Ver todas as ofertas quentes"
-              >
-                Ver Ofertas Quentes →
-              </Button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

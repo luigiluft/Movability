@@ -14,7 +14,7 @@ import Product from "./pages/Product";
 import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
 import Search from "./pages/Search";
-import Offers from "./pages/Offers";
+
 
 const AppWithAutoSync = () => {
   useAutoSync();
@@ -27,7 +27,7 @@ const AppWithAutoSync = () => {
       <Route path="/auth" element={<Auth />} />
       <Route path="/carrinho" element={<Cart />} />
       <Route path="/busca" element={<Search />} />
-      <Route path="/ofertas" element={<Offers />} />
+      
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
