@@ -34,10 +34,8 @@ export const SyncTrigger = () => {
           { duration: 5000 }
         );
         
-        // Reload the page to show updated data
-        setTimeout(() => {
-          window.location.reload();
-        }, 3000);
+        // Trigger a custom event to update categories dynamically
+        window.dispatchEvent(new CustomEvent('categoriesUpdated'));
       } else {
         throw new Error(data.error || 'Erro desconhecido na sincronização');
       }

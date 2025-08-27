@@ -54,6 +54,17 @@ const DynamicNavigationMenu = () => {
 
   useEffect(() => {
     loadCategories();
+
+    // Listen for category updates from sync button
+    const handleCategoriesUpdate = () => {
+      loadCategories();
+    };
+
+    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    
+    return () => {
+      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+    };
   }, []);
 
   const loadCategories = async () => {

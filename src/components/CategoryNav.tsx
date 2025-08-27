@@ -24,6 +24,17 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
 
   useEffect(() => {
     loadCategories();
+
+    // Listen for category updates from sync button
+    const handleCategoriesUpdate = () => {
+      loadCategories();
+    };
+
+    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    
+    return () => {
+      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+    };
   }, []);
 
   const loadCategories = async () => {
@@ -33,6 +44,7 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
       const { data, error } = await supabase
         .from('categories')
         .select('*')
+        .not('shopify_collection_id', 'is', null)
         .order('sort_order', { ascending: true })
         .order('name', { ascending: true });
 
@@ -41,6 +53,7 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
         return;
       }
 
+      console.log('📂 Loaded categories with Shopify IDs:', data);
       setCategories(data || []);
     } catch (error) {
       console.error('Failed to load categories:', error);

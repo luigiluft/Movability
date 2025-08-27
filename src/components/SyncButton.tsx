@@ -26,8 +26,8 @@ const SyncButton = () => {
 
       if (data?.success) {
         toast.success(`✅ Sincronizado! ${data.validProducts} produtos e ${data.collectionsCount} collections`);
-        // Reload the page to show updated categories
-        window.location.reload();
+        // Trigger a custom event to update categories dynamically
+        window.dispatchEvent(new CustomEvent('categoriesUpdated'));
       } else {
         toast.error('Erro na sincronização: ' + (data?.error || 'Erro desconhecido'));
       }
