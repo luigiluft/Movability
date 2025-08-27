@@ -47,14 +47,7 @@ export const useProductFilter = () => {
       let query = supabase
         .from('products')
         .select(`
-          *,
-          product_collections(
-            category_id,
-            categories(
-              shopify_collection_id,
-              name
-            )
-          )
+          *
         `)
         .eq('available', true)
         .order('updated_at', { ascending: false });
