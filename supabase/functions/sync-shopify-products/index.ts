@@ -242,6 +242,8 @@ serve(async (req) => {
     const collectionsArray = Array.from(collectionsMap.values());
     
     if (collectionsArray.length > 0) {
+      console.log('📂 Attempting to sync collections:', collectionsArray.map(c => c.name));
+      
       const { data: insertedCategories, error: collectionsError } = await supabase
         .from('categories')
         .upsert(
@@ -250,14 +252,20 @@ serve(async (req) => {
             name: collection.name,
             sort_order: 0,
           })),
-          { onConflict: 'shopify_collection_id' }
+          { 
+            onConflict: 'shopify_collection_id',
+            ignoreDuplicates: false 
+          }
         )
         .select();
 
       if (collectionsError) {
         console.error('⚠️ Collections sync error:', collectionsError);
       } else {
-        console.log(`✅ Synced ${collectionsArray.length} collections`);
+        console.log(`✅ Synced ${collectionsArray.length} collections successfully`);
+        if (insertedCategories) {
+          console.log('📂 Collections in DB:', insertedCategories.map(c => `${c.name} (${c.shopify_collection_id})`));
+        }
       }
     }
 

@@ -5,6 +5,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ShopifyProvider } from "./contexts/ShopifyContext";
+import { useAutoSync } from "./hooks/useAutoSync";
 import Index from "./pages/Index";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
@@ -14,6 +15,23 @@ import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
 import Search from "./pages/Search";
 import Offers from "./pages/Offers";
+
+const AppWithAutoSync = () => {
+  useAutoSync();
+  return (
+    <Routes>
+      <Route path="/" element={<Index />} />
+      <Route path="/admin" element={<Admin />} />
+      <Route path="/categoria/:category" element={<Category />} />
+      <Route path="/produto/:id" element={<Product />} />
+      <Route path="/auth" element={<Auth />} />
+      <Route path="/carrinho" element={<Cart />} />
+      <Route path="/busca" element={<Search />} />
+      <Route path="/ofertas" element={<Offers />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+};
 
 const queryClient = new QueryClient();
 
@@ -25,18 +43,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/categoria/:category" element={<Category />} />
-              <Route path="/produto/:id" element={<Product />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/carrinho" element={<Cart />} />
-              <Route path="/busca" element={<Search />} />
-              <Route path="/ofertas" element={<Offers />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <AppWithAutoSync />
           </BrowserRouter>
         </TooltipProvider>
       </ShopifyProvider>

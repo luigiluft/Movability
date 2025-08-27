@@ -118,6 +118,44 @@ export type Database = {
           },
         ]
       }
+      category_settings: {
+        Row: {
+          category_id: string
+          created_at: string
+          featured: boolean
+          id: string
+          sort_priority: number
+          updated_at: string
+          visible: boolean
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          featured?: boolean
+          id?: string
+          sort_priority?: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          featured?: boolean
+          id?: string
+          sort_priority?: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_settings_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: true
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           billing_address: Json | null
@@ -369,6 +407,30 @@ export type Database = {
           store_url?: string
           storefront_access_token?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
         }
         Relationships: []
       }
