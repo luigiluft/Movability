@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from "@/components/ui/skeleton";
+import SyncButton from './SyncButton';
 
 interface Category {
   id: string;
@@ -24,9 +25,12 @@ interface Category {
 }
 
 const iconMap: Record<string, any> = {
+  'seminovas': BadgePercent,
+  'componentes': Settings,
+  'teste collection': Grid3X3,
+  'triatlons': Dumbbell,
   'óculos': ShoppingBag,
   'selim': Circle,
-  'componentes': Settings,
   'acessórios': ShoppingBag,
   'vestuário': Shirt,
   'outlet': BadgePercent,
@@ -60,6 +64,7 @@ const DynamicNavigationMenu = () => {
       const { data, error } = await supabase
         .from('categories')
         .select('*')
+        .not('shopify_collection_id', 'is', null)
         .order('sort_order', { ascending: true })
         .order('name', { ascending: true });
 
@@ -69,7 +74,9 @@ const DynamicNavigationMenu = () => {
         return;
       }
 
-      setCategories(data || []);
+      const validCategories = (data || []).filter(cat => cat.shopify_collection_id);
+      console.log('Loaded categories with Shopify IDs:', validCategories);
+      setCategories(validCategories);
     } catch (error) {
       console.error('Failed to load categories:', error);
       setError('Falha ao carregar categorias');
@@ -100,7 +107,29 @@ const DynamicNavigationMenu = () => {
     );
   }
 
-  if (error || categories.length === 0) {
+  if (error) {
+    return (
+      <NavigationMenu className="hidden lg:block">
+        <NavigationMenuList className="space-x-1">
+          <NavigationMenuItem>
+            <NavigationMenuTrigger className="h-10 px-3 text-sm font-medium text-muted-foreground">
+              <Grid3X3 className="w-4 h-4 mr-2" />
+              Erro ao carregar
+            </NavigationMenuTrigger>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <Link to="/admin">
+              <Button variant="outline" size="sm" className="h-10">
+                Configurar Shopify
+              </Button>
+            </Link>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+    );
+  }
+
+  if (categories.length === 0) {
     return (
       <NavigationMenu className="hidden lg:block">
         <NavigationMenuList className="space-x-1">
@@ -111,11 +140,7 @@ const DynamicNavigationMenu = () => {
             </NavigationMenuTrigger>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <Link to="/admin">
-              <Button variant="outline" size="sm" className="h-10">
-                Configurar Shopify
-              </Button>
-            </Link>
+            <SyncButton />
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
@@ -134,7 +159,7 @@ const DynamicNavigationMenu = () => {
           const IconComponent = getIconForCategory(category.name);
           return (
             <NavigationMenuItem key={category.id}>
-              <Link to={`/categoria/${category.shopify_collection_id || encodeURIComponent(category.name.toLowerCase())}`}>
+              <Link to={`/categoria/${category.shopify_collection_id}`}>
                 <Button 
                   variant="ghost" 
                   className="h-10 px-3 text-sm font-medium hover:bg-accent/50 gap-2"
@@ -167,7 +192,7 @@ const DynamicNavigationMenu = () => {
                         return (
                           <NavigationMenuLink key={category.id} asChild>
                             <Link 
-                              to={`/categoria/${category.shopify_collection_id || encodeURIComponent(category.name.toLowerCase())}`}
+                              to={`/categoria/${category.shopify_collection_id}`}
                               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50"
                             >
                               <IconComponent className="w-3 h-3 flex-shrink-0" />
