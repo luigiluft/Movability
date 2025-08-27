@@ -38,6 +38,51 @@ export type Database = {
         }
         Relationships: []
       }
+      carts: {
+        Row: {
+          created_at: string
+          handle: string | null
+          id: string
+          image: string | null
+          price: number
+          product_id: string
+          quantity: number
+          title: string
+          updated_at: string
+          user_id: string
+          variant_id: string
+          variant_title: string | null
+        }
+        Insert: {
+          created_at?: string
+          handle?: string | null
+          id?: string
+          image?: string | null
+          price: number
+          product_id: string
+          quantity?: number
+          title: string
+          updated_at?: string
+          user_id: string
+          variant_id: string
+          variant_title?: string | null
+        }
+        Update: {
+          created_at?: string
+          handle?: string | null
+          id?: string
+          image?: string | null
+          price?: number
+          product_id?: string
+          quantity?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+          variant_id?: string
+          variant_title?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -67,6 +112,95 @@ export type Database = {
           {
             foreignKeyName: "categories_parent_id_fkey"
             columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          billing_address: Json | null
+          created_at: string
+          currency: string | null
+          customer_info: Json | null
+          email: string
+          financial_status: string | null
+          fulfillment_status: string | null
+          id: string
+          line_items: Json | null
+          order_number: string | null
+          shipping_address: Json | null
+          shopify_order_id: string | null
+          subtotal_price: number | null
+          total_price: number
+          total_tax: number | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          billing_address?: Json | null
+          created_at?: string
+          currency?: string | null
+          customer_info?: Json | null
+          email: string
+          financial_status?: string | null
+          fulfillment_status?: string | null
+          id?: string
+          line_items?: Json | null
+          order_number?: string | null
+          shipping_address?: Json | null
+          shopify_order_id?: string | null
+          subtotal_price?: number | null
+          total_price: number
+          total_tax?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          billing_address?: Json | null
+          created_at?: string
+          currency?: string | null
+          customer_info?: Json | null
+          email?: string
+          financial_status?: string | null
+          fulfillment_status?: string | null
+          id?: string
+          line_items?: Json | null
+          order_number?: string | null
+          shipping_address?: Json | null
+          shopify_order_id?: string | null
+          subtotal_price?: number | null
+          total_price?: number
+          total_tax?: number | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      product_collections: {
+        Row: {
+          category_id: string
+          created_at: string
+          id: string
+          product_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_collections_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
@@ -124,6 +258,75 @@ export type Database = {
           updated_at?: string
           variants?: Json | null
           vendor?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      setup_status: {
+        Row: {
+          created_at: string
+          id: string
+          last_sync: string | null
+          products_synced: boolean | null
+          setup_completed: boolean | null
+          shopify_configured: boolean | null
+          shopify_domain: string | null
+          supabase_configured: boolean | null
+          total_products: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_sync?: string | null
+          products_synced?: boolean | null
+          setup_completed?: boolean | null
+          shopify_configured?: boolean | null
+          shopify_domain?: string | null
+          supabase_configured?: boolean | null
+          total_products?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_sync?: string | null
+          products_synced?: boolean | null
+          setup_completed?: boolean | null
+          shopify_configured?: boolean | null
+          shopify_domain?: string | null
+          supabase_configured?: boolean | null
+          total_products?: number | null
+          updated_at?: string
         }
         Relationships: []
       }

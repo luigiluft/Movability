@@ -242,7 +242,7 @@ serve(async (req) => {
     const collectionsArray = Array.from(collectionsMap.values());
     
     if (collectionsArray.length > 0) {
-      const { error: collectionsError } = await supabase
+      const { data: insertedCategories, error: collectionsError } = await supabase
         .from('categories')
         .upsert(
           collectionsArray.map((collection: any) => ({
@@ -251,7 +251,8 @@ serve(async (req) => {
             sort_order: 0,
           })),
           { onConflict: 'shopify_collection_id' }
-        );
+        )
+        .select();
 
       if (collectionsError) {
         console.error('⚠️ Collections sync error:', collectionsError);
@@ -274,12 +275,68 @@ serve(async (req) => {
       throw new Error(`Failed to sync products: ${upsertError.message}`);
     }
 
+    // Now sync product-collection relationships
+    console.log('🔗 Syncing product-collection relationships...');
+    
+    // First, get all categories to map shopify_collection_id to category id
+    const { data: allCategories } = await supabase
+      .from('categories')
+      .select('id, shopify_collection_id');
+    
+    const categoryMap = new Map();
+    if (allCategories) {
+      allCategories.forEach(cat => {
+        categoryMap.set(cat.shopify_collection_id, cat.id);
+      });
+    }
+
+    // Prepare product-collection relationships
+    const productCollectionRelationships = [];
+    
+    for (const { node: product } of products) {
+      const productId = product.id.split('/').pop();
+      const productCollections = product.collections?.edges || [];
+      
+      for (const { node: collection } of productCollections) {
+        const categoryId = categoryMap.get(collection.id);
+        if (categoryId && productId) {
+          productCollectionRelationships.push({
+            product_id: productId,
+            category_id: categoryId,
+          });
+        }
+      }
+    }
+
+    if (productCollectionRelationships.length > 0) {
+      // Clear existing relationships for these products first
+      const productIds = [...new Set(productCollectionRelationships.map(r => r.product_id))];
+      
+      if (productIds.length > 0) {
+        await supabase
+          .from('product_collections')
+          .delete()
+          .in('product_id', productIds);
+      }
+
+      // Insert new relationships
+      const { error: relationshipError } = await supabase
+        .from('product_collections')
+        .insert(productCollectionRelationships);
+
+      if (relationshipError) {
+        console.error('⚠️ Product-collection relationship error:', relationshipError);
+      } else {
+        console.log(`✅ Synced ${productCollectionRelationships.length} product-collection relationships`);
+      }
+    }
+
     console.log('✅ Products synchronized successfully!');
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: `Successfully synced ${processedProducts.length} products and ${collectionsArray.length} collections`,
+        message: `Successfully synced ${processedProducts.length} products, ${collectionsArray.length} collections, and ${productCollectionRelationships.length} relationships`,
         totalFetched: products.length,
         validProducts: processedProducts.length,
         collectionsCount: collectionsArray.length,

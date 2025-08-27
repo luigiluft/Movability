@@ -17,7 +17,7 @@ const Category = () => {
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'title');
   const [priceRange, setPriceRange] = useState(searchParams.get('price') || 'all');
 
-  // First, get the category data from Shopify collections
+  // Get category data from Shopify collections
   const { data: categoryData } = useQuery({
     queryKey: ['category', category],
     queryFn: async () => {
@@ -27,7 +27,7 @@ const Category = () => {
         .from('categories')
         .select('*')
         .ilike('name', `%${category}%`)
-        .single();
+        .maybeSingle();
       
       if (error) console.warn('Category not found:', error);
       return data;
@@ -35,22 +35,35 @@ const Category = () => {
     enabled: !!category && category !== 'todos',
   });
 
+  // Get products filtered by category
   const { data: products, isLoading } = useQuery({
-    queryKey: ['products', category, categoryData?.shopify_collection_id, sortBy, priceRange],
+    queryKey: ['products', category, categoryData?.id, sortBy, priceRange],
     queryFn: async () => {
+      let productIds: string[] = [];
+
+      // First, get product IDs for this category if we have one
+      if (categoryData?.id) {
+        const { data: productCollections } = await supabase
+          .from('product_collections')
+          .select('product_id')
+          .eq('category_id', categoryData.id);
+        
+        productIds = productCollections?.map(pc => pc.product_id) || [];
+      }
+
+      // Build the main products query
       let query = supabase
         .from('products')
         .select('*')
         .eq('available', true)
-        .not('price', 'is', null); // Only show products with prices
+        .not('price', 'is', null);
 
-      // Filter by Shopify collection if we have a valid category
-      if (categoryData?.shopify_collection_id) {
-        // Query products that belong to this Shopify collection
-        // Since products don't have direct collection reference, we'll use a different approach
-        query = query.or(`product_type.ilike.%${category}%,tags.cs.{${category}}`);
+      // Apply category filtering
+      if (categoryData?.id && productIds.length > 0) {
+        // Use product IDs from the junction table
+        query = query.in('id', productIds);
       } else if (category && category !== 'todos') {
-        // Fallback to basic category filtering
+        // Fallback to basic category filtering for non-synced categories
         query = query.or(`product_type.ilike.%${category}%,tags.cs.{${category}}`);
       }
 
@@ -80,7 +93,10 @@ const Category = () => {
       }
 
       const { data, error } = await query;
-      if (error) throw error;
+      if (error) {
+        console.error('Products query error:', error);
+        throw error;
+      }
       
       return data?.map(product => {
         // Extract first image with proper format - handle JSON type safely
