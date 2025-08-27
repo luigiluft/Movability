@@ -12,6 +12,8 @@ import Category from "./pages/Category";
 import Product from "./pages/Product";
 import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
+import Search from "./pages/Search";
+import Offers from "./pages/Offers";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +32,8 @@ const App = () => (
               <Route path="/produto/:id" element={<Product />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/carrinho" element={<Cart />} />
+              <Route path="/busca" element={<Search />} />
+              <Route path="/ofertas" element={<Offers />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

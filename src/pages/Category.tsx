@@ -23,11 +23,24 @@ const Category = () => {
     queryFn: async () => {
       if (!category || category === 'todos') return null;
       
-      const { data, error } = await supabase
+      // First try to match by shopify_collection_id (Shopify GID)
+      let { data, error } = await supabase
         .from('categories')
         .select('*')
-        .ilike('name', `%${category}%`)
+        .eq('shopify_collection_id', category)
         .maybeSingle();
+      
+      // If not found, try by name (fallback)
+      if (!data && !error) {
+        const { data: nameData, error: nameError } = await supabase
+          .from('categories')
+          .select('*')
+          .ilike('name', `%${category}%`)
+          .maybeSingle();
+        
+        data = nameData;
+        error = nameError;
+      }
       
       if (error) console.warn('Category not found:', error);
       return data;
