@@ -156,6 +156,45 @@ export type Database = {
           },
         ]
       }
+      hero_slides: {
+        Row: {
+          button_link: string | null
+          button_text: string | null
+          created_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          sort_order: number
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          button_link?: string | null
+          button_text?: string | null
+          created_at?: string
+          id?: string
+          image_url: string
+          is_active?: boolean
+          sort_order?: number
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          button_link?: string | null
+          button_text?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          sort_order?: number
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           billing_address: Json | null
@@ -326,6 +365,39 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      promotional_banners: {
+        Row: {
+          background_color: string
+          created_at: string
+          id: string
+          is_active: boolean
+          sort_order: number
+          text_color: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          background_color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          background_color?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

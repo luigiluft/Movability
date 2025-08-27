@@ -1,24 +1,64 @@
 import { Button } from "@/components/ui/button";
 import { User, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import DynamicNavigationMenu from "./DynamicNavigationMenu";
 import MiniCart from "./MiniCart";
 import SearchBar from "./SearchBar";
 
+interface PromotionalBanner {
+  title: string;
+  background_color: string;
+  text_color: string;
+  is_active: boolean;
+}
+
 const Header = () => {
+  const [banner, setBanner] = useState<PromotionalBanner | null>(null);
+
+  useEffect(() => {
+    loadBanner();
+  }, []);
+
+  const loadBanner = async () => {
+    try {
+      const { data } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .limit(1)
+        .single();
+
+      if (data) {
+        setBanner(data);
+      }
+    } catch (error) {
+      console.error('Error loading banner:', error);
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-      {/* Top bar */}
-      <div className="border-b bg-gradient-to-r from-primary to-primary/90 text-primary-foreground">
-        <div className="container mx-auto px-2 sm:px-4 py-2">
-          <p className="text-xs sm:text-sm text-center font-medium">
-            <span className="hidden sm:inline">Frete grátis em pedidos acima de R$ 2.500. </span>
-            Promoções de verão com até 30% de desconto!
-          </p>
+      {/* Dynamic Top bar */}
+      {banner && (
+        <div 
+          className="border-b"
+          style={{ 
+            backgroundColor: banner.background_color,
+            color: banner.text_color 
+          }}
+        >
+          <div className="container mx-auto px-2 sm:px-4 py-2">
+            <p className="text-xs sm:text-sm text-center font-medium">
+              {banner.title}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main header */}
       <div className="container mx-auto px-2 sm:px-4">

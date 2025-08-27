@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Palette, Type, Save, Eye } from 'lucide-react';
+import { Palette, Type, Save, Eye, Megaphone, Image, Plus, Trash2 } from 'lucide-react';
 
 interface SiteContent {
   key: string;
@@ -23,6 +23,26 @@ interface ShopifyConfig {
   store_name: string;
 }
 
+interface PromotionalBanner {
+  id?: string;
+  title: string;
+  background_color: string;
+  text_color: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+interface HeroSlide {
+  id?: string;
+  image_url: string;
+  title: string;
+  subtitle: string;
+  button_text: string;
+  button_link: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
 export const AppearanceCustomization = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -33,6 +53,8 @@ export const AppearanceCustomization = () => {
     logo_url: '',
     store_name: ''
   });
+  const [banners, setBanners] = useState<PromotionalBanner[]>([]);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
 
   useEffect(() => {
     loadData();
@@ -53,6 +75,18 @@ export const AppearanceCustomization = () => {
         .select('primary_color, secondary_color, logo_url, store_name')
         .single();
 
+      // Load promotional banners
+      const { data: bannerData } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
+      // Load hero slides
+      const { data: slideData } = await supabase
+        .from('hero_slides')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
       if (contentData) {
         const contentMap = contentData.reduce((acc, item) => {
           acc[item.key] = item.value;
@@ -63,6 +97,14 @@ export const AppearanceCustomization = () => {
 
       if (configData) {
         setShopifyConfig(configData);
+      }
+
+      if (bannerData) {
+        setBanners(bannerData);
+      }
+
+      if (slideData) {
+        setHeroSlides(slideData);
       }
     } catch (error) {
       console.error('Error loading appearance data:', error);
@@ -103,6 +145,34 @@ export const AppearanceCustomization = () => {
         if (contentError) {
           console.error('Content save error:', contentError);
           throw contentError;
+        }
+      }
+
+      // Save promotional banners
+      for (const banner of banners) {
+        if (banner.id) {
+          await supabase
+            .from('promotional_banners')
+            .update(banner)
+            .eq('id', banner.id);
+        } else {
+          await supabase
+            .from('promotional_banners')
+            .insert(banner);
+        }
+      }
+
+      // Save hero slides
+      for (const slide of heroSlides) {
+        if (slide.id) {
+          await supabase
+            .from('hero_slides')
+            .update(slide)
+            .eq('id', slide.id);
+        } else {
+          await supabase
+            .from('hero_slides')
+            .insert(slide);
         }
       }
 
@@ -152,6 +222,56 @@ export const AppearanceCustomization = () => {
     }
   };
 
+  const addBanner = () => {
+    setBanners([...banners, {
+      title: '',
+      background_color: '#000000',
+      text_color: '#ffffff',
+      is_active: true,
+      sort_order: banners.length
+    }]);
+  };
+
+  const updateBanner = (index: number, field: keyof PromotionalBanner, value: any) => {
+    setBanners(prev => prev.map((banner, i) => 
+      i === index ? { ...banner, [field]: value } : banner
+    ));
+  };
+
+  const removeBanner = async (index: number) => {
+    const banner = banners[index];
+    if (banner.id) {
+      await supabase.from('promotional_banners').delete().eq('id', banner.id);
+    }
+    setBanners(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const addHeroSlide = () => {
+    setHeroSlides([...heroSlides, {
+      image_url: '',
+      title: '',
+      subtitle: '',
+      button_text: '',
+      button_link: '',
+      is_active: true,
+      sort_order: heroSlides.length
+    }]);
+  };
+
+  const updateHeroSlide = (index: number, field: keyof HeroSlide, value: any) => {
+    setHeroSlides(prev => prev.map((slide, i) => 
+      i === index ? { ...slide, [field]: value } : slide
+    ));
+  };
+
+  const removeHeroSlide = async (index: number) => {
+    const slide = heroSlides[index];
+    if (slide.id) {
+      await supabase.from('hero_slides').delete().eq('id', slide.id);
+    }
+    setHeroSlides(prev => prev.filter((_, i) => i !== index));
+  };
+
   const previewSite = () => {
     window.open('/', '_blank');
   };
@@ -175,6 +295,176 @@ export const AppearanceCustomization = () => {
             {loading ? 'Salvando...' : 'Salvar Tudo'}
           </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6">
+        {/* Promotional Banners */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Megaphone className="h-5 w-5" />
+              Banners Promocionais
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {banners.map((banner, index) => (
+              <div key={index} className="border rounded-lg p-4 space-y-3">
+                <div className="flex justify-between items-center">
+                  <Label>Banner {index + 1}</Label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeBanner(index)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <div>
+                  <Label>Texto do Banner</Label>
+                  <Input
+                    value={banner.title}
+                    onChange={(e) => updateBanner(index, 'title', e.target.value)}
+                    placeholder="Texto promocional..."
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label>Cor de Fundo</Label>
+                    <Input
+                      type="color"
+                      value={banner.background_color}
+                      onChange={(e) => updateBanner(index, 'background_color', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Cor do Texto</Label>
+                    <Input
+                      type="color"
+                      value={banner.text_color}
+                      onChange={(e) => updateBanner(index, 'text_color', e.target.value)}
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    checked={banner.is_active}
+                    onChange={(e) => updateBanner(index, 'is_active', e.target.checked)}
+                  />
+                  <Label>Ativo</Label>
+                </div>
+                
+                {/* Preview */}
+                <div 
+                  className="p-3 text-center text-sm font-medium rounded"
+                  style={{ 
+                    backgroundColor: banner.background_color, 
+                    color: banner.text_color 
+                  }}
+                >
+                  {banner.title || 'Preview do banner'}
+                </div>
+              </div>
+            ))}
+            
+            <Button onClick={addBanner} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar Banner
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Hero Slides */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Image className="h-5 w-5" />
+              Slides da Seção Hero
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {heroSlides.map((slide, index) => (
+              <div key={index} className="border rounded-lg p-4 space-y-3">
+                <div className="flex justify-between items-center">
+                  <Label>Slide {index + 1}</Label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeHeroSlide(index)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <div>
+                  <Label>URL da Imagem</Label>
+                  <Input
+                    value={slide.image_url}
+                    onChange={(e) => updateHeroSlide(index, 'image_url', e.target.value)}
+                    placeholder="https://..."
+                  />
+                </div>
+                
+                <div>
+                  <Label>Título</Label>
+                  <Input
+                    value={slide.title}
+                    onChange={(e) => updateHeroSlide(index, 'title', e.target.value)}
+                    placeholder="Título do slide"
+                  />
+                </div>
+                
+                <div>
+                  <Label>Subtítulo</Label>
+                  <Textarea
+                    value={slide.subtitle}
+                    onChange={(e) => updateHeroSlide(index, 'subtitle', e.target.value)}
+                    placeholder="Descrição do slide"
+                    rows={2}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label>Texto do Botão</Label>
+                    <Input
+                      value={slide.button_text}
+                      onChange={(e) => updateHeroSlide(index, 'button_text', e.target.value)}
+                      placeholder="Texto do botão"
+                    />
+                  </div>
+                  <div>
+                    <Label>Link do Botão</Label>
+                    <Input
+                      value={slide.button_link}
+                      onChange={(e) => updateHeroSlide(index, 'button_link', e.target.value)}
+                      placeholder="/categoria/..."
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    checked={slide.is_active}
+                    onChange={(e) => updateHeroSlide(index, 'is_active', e.target.checked)}
+                  />
+                  <Label>Ativo</Label>
+                </div>
+              </div>
+            ))}
+            
+            <Button onClick={addHeroSlide} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar Slide
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

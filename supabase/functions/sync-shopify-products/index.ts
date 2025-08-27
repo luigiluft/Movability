@@ -244,7 +244,7 @@ serve(async (req) => {
     if (collectionsArray.length > 0) {
       console.log('📝 Collections to sync:', collectionsArray.map(c => ({ name: c.name, id: c.shopify_id })));
       
-      // Use individual inserts with proper conflict resolution
+      // Use upsert with proper conflict resolution on shopify_collection_id
       for (const collection of collectionsArray) {
         try {
           const { data, error } = await supabase
@@ -253,6 +253,9 @@ serve(async (req) => {
               shopify_collection_id: collection.shopify_id,
               name: collection.name,
               sort_order: 0,
+            }, {
+              onConflict: 'shopify_collection_id',
+              ignoreDuplicates: false
             })
             .select();
 
