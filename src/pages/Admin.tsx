@@ -12,6 +12,7 @@ import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 import { ProductManagement } from '@/components/ProductManagement';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
+import { CustomersManagement } from '@/components/CustomersManagement';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -294,9 +295,10 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="shopify" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="shopify">Configuração Shopify</TabsTrigger>
             <TabsTrigger value="products">Produtos</TabsTrigger>
+            <TabsTrigger value="customers">Compradores</TabsTrigger>
             <TabsTrigger value="appearance">Aparência</TabsTrigger>
             <TabsTrigger value="debug">Debug</TabsTrigger>
           </TabsList>
@@ -388,6 +390,10 @@ const Admin = () => {
 
           <TabsContent value="products" className="space-y-6">
             <ProductManagement />
+          </TabsContent>
+
+          <TabsContent value="customers" className="space-y-6">
+            <CustomersManagement />
           </TabsContent>
 
           <TabsContent value="appearance" className="space-y-6">

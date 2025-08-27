@@ -482,6 +482,63 @@ export type Database = {
         }
         Relationships: []
       }
+      shopify_orders: {
+        Row: {
+          billing_address: Json | null
+          created_at: string
+          currency: string | null
+          customer_data: Json | null
+          customer_name: string | null
+          email: string
+          financial_status: string | null
+          fulfillment_status: string | null
+          id: string
+          line_items: Json | null
+          order_number: string | null
+          phone: string | null
+          shipping_address: Json | null
+          shopify_order_id: string
+          total_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          billing_address?: Json | null
+          created_at?: string
+          currency?: string | null
+          customer_data?: Json | null
+          customer_name?: string | null
+          email: string
+          financial_status?: string | null
+          fulfillment_status?: string | null
+          id?: string
+          line_items?: Json | null
+          order_number?: string | null
+          phone?: string | null
+          shipping_address?: Json | null
+          shopify_order_id: string
+          total_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          billing_address?: Json | null
+          created_at?: string
+          currency?: string | null
+          customer_data?: Json | null
+          customer_name?: string | null
+          email?: string
+          financial_status?: string | null
+          fulfillment_status?: string | null
+          id?: string
+          line_items?: Json | null
+          order_number?: string | null
+          phone?: string | null
+          shipping_address?: Json | null
+          shopify_order_id?: string
+          total_price?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_content: {
         Row: {
           created_at: string
