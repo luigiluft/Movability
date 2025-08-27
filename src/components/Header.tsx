@@ -1,23 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Search, ShoppingCart, User, Settings } from "lucide-react";
+import { User, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useShopify } from "@/contexts/ShopifyContext";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
-import AdvancedNavigation from "./NavigationMenu";
+import DynamicNavigationMenu from "./DynamicNavigationMenu";
+import MiniCart from "./MiniCart";
+import SearchBar from "./SearchBar";
 
 const Header = () => {
-  // Handle case where Shopify context is not available
-  let cartCount = 0;
-  let checkout = () => {};
-  try {
-    const shopifyContext = useShopify();
-    cartCount = shopifyContext.cartCount;
-    checkout = shopifyContext.checkout;
-  } catch (error) {
-    console.warn('ShopifyContext not available in Header');
-  }
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
       {/* Top bar */}
@@ -40,13 +30,10 @@ const Header = () => {
 
           {/* Search bar - Desktop only */}
           <div className="hidden lg:flex flex-1 max-w-md mx-8">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                placeholder="O que você está procurando?"
-                className="pl-10 w-full border-border/50 focus:border-primary"
-              />
-            </div>
+            <SearchBar 
+              placeholder="O que você está procurando?"
+              className="w-full"
+            />
           </div>
 
           {/* Right actions */}
@@ -63,17 +50,7 @@ const Header = () => {
               <Button variant="ghost" size="icon" onClick={() => window.location.href = '/auth'}>
                 <User className="h-5 w-5" />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="relative"
-                onClick={() => window.location.href = '/carrinho'}
-              >
-                <ShoppingCart className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-5 h-5 flex items-center justify-center font-medium">
-                  {cartCount}
-                </span>
-              </Button>
+              <MiniCart />
               <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground" onClick={() => window.location.href = '/auth'}>
                 Entrar
               </Button>
@@ -81,37 +58,23 @@ const Header = () => {
 
             {/* Mobile actions */}
             <div className="md:hidden flex items-center space-x-1">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="relative"
-                onClick={checkout}
-                disabled={cartCount === 0}
-              >
-                <ShoppingCart className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground rounded-full text-xs w-4 h-4 flex items-center justify-center font-medium">
-                  {cartCount}
-                </span>
-              </Button>
+              <MiniCart />
               <MobileMenu />
             </div>
           </div>
         </div>
 
-        {/* Advanced Navigation */}
+        {/* Dynamic Navigation */}
         <div className="border-t border-border/30 py-3">
-          <AdvancedNavigation />
+          <DynamicNavigationMenu />
         </div>
 
         {/* Mobile Search Bar */}
         <div className="lg:hidden px-2 pb-3 border-t border-border/30">
-          <div className="relative w-full mt-3">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input
-              placeholder="Buscar produtos..."
-              className="pl-10 w-full border-border/50 focus:border-primary"
-            />
-          </div>
+          <SearchBar 
+            placeholder="Buscar produtos..."
+            className="w-full mt-3"
+          />
         </div>
       </div>
     </header>

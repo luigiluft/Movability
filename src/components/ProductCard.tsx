@@ -5,7 +5,7 @@ import { Heart, Eye, ShoppingCart, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useShopify } from "@/contexts/ShopifyContext";
-import QuickView from "./QuickView";
+import EnhancedQuickView from "./EnhancedQuickView";
 
 interface ProductCardProps {
   id?: string;
@@ -196,19 +196,29 @@ const ProductCard = ({
             <Heart className={cn("h-3 w-3 sm:h-4 sm:w-4", isLiked && "fill-current")} />
           </Button>
           
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              if (id) {
-                window.location.href = `/produto/${id}`;
-              }
+          <EnhancedQuickView
+            product={{
+              id: id || title.toLowerCase().replace(/\s+/g, '-'),
+              title,
+              description,
+              price,
+              compare_at_price: originalPrice,
+              images: image ? [{ src: image }] : [],
+              product_type: category,
+              available: inStock,
+              default_variant_id: variantId,
             }}
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
-            aria-label="Ver produto"
-          >
-            <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
-          </Button>
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
+                aria-label="Ver produto"
+              >
+                <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+              </Button>
+            }
+          />
         </div>
       </div>
 
