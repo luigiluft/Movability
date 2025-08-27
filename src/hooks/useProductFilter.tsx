@@ -28,6 +28,9 @@ export const useProductFilter = () => {
   useEffect(() => {
     loadProducts();
     
+    // Sync products on load if no product_collections exist
+    syncProductsIfNeeded();
+    
     // Listen for product updates from sync operations
     const handleProductsUpdate = () => {
       loadProducts();
@@ -40,27 +43,72 @@ export const useProductFilter = () => {
     };
   }, []);
 
+  const syncProductsIfNeeded = async () => {
+    try {
+      // Check if we have any product_collections
+      const { count } = await supabase
+        .from('product_collections')
+        .select('*', { count: 'exact', head: true });
+
+      if (count === 0) {
+        console.log('🔄 No product collections found, triggering sync...');
+        
+        // Call the sync function
+        const { data, error } = await supabase.functions.invoke('sync-shopify-products');
+        
+        if (error) {
+          console.error('❌ Sync error:', error);
+        } else {
+          console.log('✅ Sync completed:', data);
+          // Reload products after sync
+          setTimeout(() => loadProducts(), 2000);
+        }
+      }
+    } catch (error) {
+      console.error('❌ Error checking sync need:', error);
+    }
+  };
+
   const loadProducts = async () => {
     try {
       setLoading(true);
       
-      let query = supabase
+      // First load products
+      const { data: productsData, error: productsError } = await supabase
         .from('products')
-        .select(`
-          *
-        `)
+        .select('*')
         .eq('available', true)
         .order('updated_at', { ascending: false });
 
-      const { data, error } = await query;
-
-      if (error) {
-        console.error('Error loading products:', error);
+      if (productsError) {
+        console.error('Error loading products:', productsError);
         return;
       }
 
-      console.log('📦 Loaded products with categories:', data?.length);
-      setProducts((data || []) as Product[]);
+      // Then load product collections separately
+      const { data: collectionsData, error: collectionsError } = await supabase
+        .from('product_collections')
+        .select(`
+          product_id,
+          category_id,
+          categories!inner(
+            shopify_collection_id,
+            name
+          )
+        `);
+
+      if (collectionsError) {
+        console.error('Error loading collections:', collectionsError);
+      }
+
+      // Merge the data
+      const productsWithCollections = (productsData || []).map(product => ({
+        ...product,
+        product_collections: collectionsData?.filter(pc => pc.product_id === product.id) || []
+      }));
+
+      console.log('📦 Loaded products with categories:', productsWithCollections.length);
+      setProducts(productsWithCollections as Product[]);
     } catch (error) {
       console.error('Failed to load products:', error);
     } finally {
