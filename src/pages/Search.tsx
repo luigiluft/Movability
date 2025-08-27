@@ -50,12 +50,56 @@ const SearchPage = () => {
     if (query) {
       setSearchQuery(query);
       searchProducts(query);
+    } else {
+      loadAllProducts();
     }
   }, [query]);
 
   useEffect(() => {
     applyFilters();
   }, [products, sortBy, priceRange, selectedVendor, selectedType]);
+
+  const loadAllProducts = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('available', true);
+
+      if (error) {
+        console.error('Load products error:', error);
+        return;
+      }
+
+      const processedProducts = (data || []).map(product => ({
+        id: product.id,
+        title: product.title,
+        description: product.description,
+        price: product.price || 0,
+        compare_at_price: product.compare_at_price,
+        images: product.images,
+        product_type: product.product_type,
+        vendor: product.vendor,
+        available: product.available,
+        default_variant_id: product.default_variant_id,
+      }));
+
+      setProducts(processedProducts);
+
+      // Extract unique vendors and product types for filters
+      const uniqueVendors = [...new Set(processedProducts.map(p => p.vendor).filter(Boolean))];
+      const uniqueTypes = [...new Set(processedProducts.map(p => p.product_type).filter(Boolean))];
+      
+      setVendors(uniqueVendors);
+      setProductTypes(uniqueTypes);
+
+    } catch (error) {
+      console.error('Load products failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const searchProducts = async (searchTerm: string) => {
     if (!searchTerm.trim()) return;
@@ -170,7 +214,7 @@ const SearchPage = () => {
           {/* Search Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-4">
-              {query ? `Resultados para "${query}"` : 'Buscar Produtos'}
+              {query ? `Resultados para "${query}"` : 'Todos os Produtos'}
             </h1>
             
             {/* Search Form */}
