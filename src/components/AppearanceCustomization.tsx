@@ -83,33 +83,51 @@ export const AppearanceCustomization = () => {
   const saveAppearance = async () => {
     setLoading(true);
     try {
-      // Save site content
+      // Save site content with proper upsert handling
       const contentUpdates = Object.entries(siteContent).map(([key, value]) => ({
         key,
         value,
+        section: 'general', // Add default section
+        description: '', // Add default description
         updated_at: new Date().toISOString()
       }));
 
       if (contentUpdates.length > 0) {
         const { error: contentError } = await supabase
           .from('site_content')
-          .upsert(contentUpdates);
+          .upsert(contentUpdates, {
+            onConflict: 'key',
+            ignoreDuplicates: false
+          });
 
-        if (contentError) throw contentError;
+        if (contentError) {
+          console.error('Content save error:', contentError);
+          throw contentError;
+        }
       }
 
-      // Save Shopify config - only if we have required fields
-      if (shopifyConfig.store_name || shopifyConfig.primary_color || shopifyConfig.secondary_color || shopifyConfig.logo_url) {
+      // Save Shopify config - get existing config first
+      const { data: existingConfig } = await supabase
+        .from('shopify_config')
+        .select('*')
+        .single();
+
+      if (existingConfig) {
         const { error: configError } = await supabase
           .from('shopify_config')
-          .upsert([{
-            ...shopifyConfig,
-            store_url: shopifyConfig.store_name || 'temp-store', // Required field
-            storefront_access_token: 'temp-token' // Required field
-          }])
-          .select();
+          .update({
+            primary_color: shopifyConfig.primary_color,
+            secondary_color: shopifyConfig.secondary_color,
+            logo_url: shopifyConfig.logo_url,
+            store_name: shopifyConfig.store_name,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', existingConfig.id);
 
-        if (configError) throw configError;
+        if (configError) {
+          console.error('Config save error:', configError);
+          throw configError;
+        }
       }
 
       toast({

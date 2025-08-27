@@ -74,6 +74,7 @@ const Index = () => {
   // Fallback products when database is empty
   const featuredBikes = [
     {
+      id: 'fallback-1',
       image: bikeCard1,
       title: "Bianchi Oltre XR4",
       description: "Aerodinâmica de elite com quadro de carbono italiano premium",
@@ -88,6 +89,7 @@ const Index = () => {
       stockCount: 3
     },
     {
+      id: 'fallback-2',
       image: bikeCard2,
       title: "Scott Addict RC Ultimate",
       description: "Bike de escalada ultra-leve com tecnologia suíça avançada",
@@ -102,6 +104,7 @@ const Index = () => {
       stockCount: 1
     },
     {
+      id: 'fallback-3',
       image: bikeCard3,
       title: "Pinarello Dogma F12",
       description: "A lenda do Tour de France com geometria perfeita",
@@ -221,20 +224,23 @@ const Index = () => {
                   <SkeletonCard key={`hot-deal-${index}`} />
                 ))
               ) : (
-                displayProducts.filter(p => p.isHotDeal).slice(0, 3).map((bike, index) => (
-                  <ProductCard key={index} {...bike} />
-                ))
+                (() => {
+                  const hotDeals = displayProducts.filter(p => p.isHotDeal || (p.originalPrice && p.discount && p.discount > 10));
+                  return hotDeals.length > 0 ? (
+                    hotDeals.slice(0, 3).map((bike, index) => (
+                      <ProductCard key={`hot-deal-${bike.id || index}`} {...bike} />
+                    ))
+                  ) : (
+                    displayProducts.slice(0, 3).map((bike, index) => (
+                      <ProductCard key={`fallback-${bike.id || index}`} {...bike} />
+                    ))
+                  );
+                })()
               )}
             </div>
           </div>
         </section>
 
-        {/* Sync Trigger - Temporary for testing */}
-        <section className="py-8 bg-muted/50">
-          <div className="container mx-auto px-4">
-            <SyncTrigger />
-          </div>
-        </section>
 
       {/* Feature Sections */}
       <section className="py-16 bg-muted/30">
