@@ -59,8 +59,8 @@ const Index = () => {
       description: product.title, // Add description field
       rating: 4.8,
       reviews: Math.floor(Math.random() * 50) + 10,
-      originalPrice: comparePrice ? `R$ ${comparePrice.toFixed(2)}` : undefined,
-      price: productPrice ? `R$ ${productPrice.toFixed(2)}` : "Consulte",
+      originalPrice: comparePrice || undefined,
+      price: productPrice || 0, // Keep as number, not string
       discount: discountPercent,
       isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
       inStock: product.available !== false,
