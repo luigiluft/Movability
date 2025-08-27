@@ -64,6 +64,7 @@ export const CategoryNav = ({ selectedCategory, onCategoryChange, productCount }
 
   const handleCategoryClick = (categoryId: string | null) => {
     console.log('🏷️ Category clicked:', categoryId);
+    console.log('📊 Available categories:', categories.map(c => ({ name: c.name, id: c.shopify_collection_id })));
     onCategoryChange?.(categoryId);
   };
 

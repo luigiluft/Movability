@@ -50,8 +50,15 @@ export const useProductFilter = () => {
         .from('product_collections')
         .select('*', { count: 'exact', head: true });
 
-      if (count === 0) {
-        console.log('🔄 No product collections found, triggering sync...');
+      const { count: productCount } = await supabase
+        .from('products')
+        .select('*', { count: 'exact', head: true });
+
+      console.log(`🔗 Product collections: ${count}, Products: ${productCount}`);
+
+      // Trigger sync if no collections or very few compared to products
+      if (count === 0 || (productCount && productCount > 0 && count < productCount * 0.1)) {
+        console.log('🔄 Insufficient product collections found, triggering sync...');
         
         // Call the sync function
         const { data, error } = await supabase.functions.invoke('sync-shopify-products');
@@ -121,12 +128,39 @@ export const useProductFilter = () => {
 
     // Filter by category
     if (selectedCategory) {
-      filtered = filtered.filter(product => 
-        product.product_collections?.some((pc: any) => 
+      console.log('🔍 Filtering by category:', selectedCategory);
+      console.log('📦 Total products before filter:', products.length);
+      console.log('🔗 Sample product collections:', products.slice(0, 3).map(p => ({
+        title: p.title,
+        collections: p.product_collections
+      })));
+      
+      filtered = filtered.filter(product => {
+        const hasCategory = product.product_collections?.some((pc: any) => 
           pc.categories?.shopify_collection_id === selectedCategory
-        )
-      );
+        );
+        
+        if (hasCategory) {
+          console.log('✅ Product matches category:', product.title);
+        }
+        
+        return hasCategory;
+      });
+      
       console.log('🔍 Filtered by category:', selectedCategory, 'found:', filtered.length);
+      
+      // Debug: Show what categories each product has
+      if (filtered.length === 0) {
+        console.log('⚠️ No products found. Debug info:');
+        console.log('Available products with collections:', products.slice(0, 5).map(p => ({
+          title: p.title,
+          collections: p.product_collections?.map((pc: any) => ({
+            category_id: pc.category_id,
+            shopify_id: pc.categories?.shopify_collection_id,
+            name: pc.categories?.name
+          }))
+        })));
+      }
     }
 
     // Filter by search term
