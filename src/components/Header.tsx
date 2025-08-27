@@ -43,7 +43,7 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-      {/* Dynamic Top bar */}
+      {/* Mobile-Optimized Top banner */}
       {banner && (
         <div 
           className="border-b"
@@ -52,19 +52,19 @@ const Header = () => {
             color: banner.text_color 
           }}
         >
-          <div className="container mx-auto px-2 sm:px-4 py-2">
-            <p className="text-xs sm:text-sm text-center font-medium">
+          <div className="container mx-auto px-4 sm:px-4 py-2 sm:py-2.5">
+            <p className="text-xs sm:text-sm text-center font-medium line-clamp-2 leading-relaxed">
               {banner.title}
             </p>
           </div>
         </div>
       )}
 
-      {/* Main header */}
-      <div className="container mx-auto px-2 sm:px-4">
-        <div className="flex items-center justify-between h-14 sm:h-16">
+      {/* Mobile-First Main header */}
+      <div className="container mx-auto px-4 sm:px-4">
+        <div className="flex items-center justify-between h-16 sm:h-16 md:h-18">
           {/* Logo */}
-          <div className="flex items-center">
+          <div className="flex items-center flex-shrink-0">
             <Logo size="sm" className="text-primary" />
           </div>
 
@@ -77,40 +77,40 @@ const Header = () => {
           </div>
 
           {/* Right actions */}
-          <div className="flex items-center space-x-1 sm:space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             <span className="hidden lg:block text-sm text-muted-foreground">PT | BR</span>
             
             {/* Desktop actions */}
             <div className="hidden md:flex items-center space-x-2">
               <Link to="/admin">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground touch-target">
                   <Settings className="h-5 w-5" />
                 </Button>
               </Link>
-              <Button variant="ghost" size="icon" onClick={() => window.location.href = '/auth'}>
+              <Button variant="ghost" size="icon" className="touch-target" onClick={() => window.location.href = '/auth'}>
                 <User className="h-5 w-5" />
               </Button>
               <MiniCart />
-              <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground" onClick={() => window.location.href = '/auth'}>
+              <Button variant="outline" size="sm" className="border-primary/20 hover:bg-primary hover:text-primary-foreground touch-target" onClick={() => window.location.href = '/auth'}>
                 Entrar
               </Button>
             </div>
 
             {/* Mobile actions */}
-            <div className="md:hidden flex items-center space-x-1">
+            <div className="md:hidden flex items-center space-x-2">
               <MiniCart />
               <MobileMenu />
             </div>
           </div>
         </div>
 
-        {/* Dynamic Navigation */}
-        <div className="border-t border-border/30 py-3">
+        {/* Mobile-Optimized Dynamic Navigation */}
+        <div className="border-t border-border/30 py-2 sm:py-3">
           <DynamicNavigationMenu />
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="lg:hidden px-2 pb-3 border-t border-border/30">
+        {/* Mobile-First Search Bar */}
+        <div className="lg:hidden px-0 pb-3 border-t border-border/30">
           <SearchBar 
             placeholder="Buscar produtos..."
             className="w-full mt-3"

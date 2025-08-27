@@ -160,16 +160,18 @@ const ProductCard = ({
           </div>
         )}
         
-        {/* Vibrant Badges */}
-        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 sm:gap-2">
+        {/* Mobile-Optimized Badges */}
+        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 sm:gap-2 z-10">
           {isNew && (
             <Badge className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 border border-primary/20 shadow-sm">
-              ✨ Novo
+              <span className="hidden sm:inline">✨ Novo</span>
+              <span className="sm:hidden">Novo</span>
             </Badge>
           )}
           {isHotDeal && (
             <Badge className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-xs font-bold px-2 py-1 border border-accent/20 shadow-sm">
-              🔥 Hot Deal
+              <span className="hidden sm:inline">🔥 Hot Deal</span>
+              <span className="sm:hidden">Hot</span>
             </Badge>
           )}
           {discount && (
@@ -179,21 +181,21 @@ const ProductCard = ({
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        {/* Mobile-Friendly Action Buttons */}
+        <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
           <Button
             variant="ghost"
             size="icon"
             onClick={handleLike}
             className={cn(
-              "w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110",
+              "min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 touch-target",
               isLiked 
                 ? "text-red-500 border-red-500/50 bg-red-50" 
                 : "text-muted-foreground hover:text-foreground"
             )}
             aria-label={isLiked ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           >
-            <Heart className={cn("h-3 w-3 sm:h-4 sm:w-4", isLiked && "fill-current")} />
+            <Heart className={cn("h-4 w-4 sm:h-4 sm:w-4", isLiked && "fill-current")} />
           </Button>
           
           <EnhancedQuickView
@@ -212,10 +214,10 @@ const ProductCard = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110"
+                className="min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 touch-target"
                 aria-label="Ver produto"
               >
-                <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+                <Eye className="h-4 w-4 sm:h-4 sm:w-4" />
               </Button>
             }
           />
@@ -239,15 +241,15 @@ const ProductCard = ({
             )}
           </div>
           
-          {/* Title */}
+          {/* Mobile-Optimized Title */}
           <h3 
             id={`product-title-${productData.id}`}
-            className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base"
+            className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base md:text-lg"
           >
             {title}
           </h3>
           
-          {/* Rating */}
+          {/* Mobile-Friendly Rating */}
           {rating > 0 && (
             <div className="flex items-center gap-1">
               <div className="flex items-center">
@@ -255,7 +257,7 @@ const ProductCard = ({
                   <Star
                     key={i}
                     className={cn(
-                      "w-3 h-3",
+                      "w-3 h-3 sm:w-4 sm:h-4",
                       i < Math.floor(rating)
                         ? "fill-yellow-400 text-yellow-400"
                         : "text-muted-foreground/30"
@@ -263,20 +265,20 @@ const ProductCard = ({
                   />
                 ))}
               </div>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs sm:text-sm text-muted-foreground">
                 ({reviews})
               </span>
             </div>
           )}
           
-          {/* Description */}
+          {/* Responsive Description */}
           {description && (
-            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+            <p className="text-xs sm:text-sm md:text-base text-muted-foreground line-clamp-2 leading-relaxed">
               {description}
             </p>
           )}
           
-          {/* Price Section */}
+          {/* Mobile-Optimized Price Section */}
           <div className="flex items-center justify-between pt-1">
             <div className="flex flex-col gap-1">
               {originalPrice && (
@@ -284,11 +286,11 @@ const ProductCard = ({
                   R$ {originalPrice.toLocaleString('pt-BR')}
                 </span>
               )}
-              <span className="text-base sm:text-lg font-bold text-foreground">
+              <span className="text-base sm:text-lg md:text-xl font-bold text-foreground">
                 R$ {price.toLocaleString('pt-BR')}
               </span>
               {originalPrice && (
-                <span className="text-xs text-green-600 font-medium">
+                <span className="text-xs sm:text-sm text-green-600 font-medium">
                   Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
                 </span>
               )}
@@ -296,13 +298,13 @@ const ProductCard = ({
           </div>
         </div>
         
-        {/* Add to Cart Button - Always at bottom */}
-        <div className="mt-4">
+        {/* Mobile-First Add to Cart Button */}
+        <div className="mt-3 sm:mt-4">
           <Button
             onClick={handleAddToCart}
             disabled={isLoading || !inStock}
             className={cn(
-              "w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 min-h-[44px]",
+              "w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 min-h-[48px] sm:min-h-[44px] touch-target",
               !inStock && "opacity-50 cursor-not-allowed"
             )}
             size="sm"
@@ -310,15 +312,15 @@ const ProductCard = ({
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                <span className="text-xs sm:text-sm">Adicionando...</span>
+                <div className="w-4 h-4 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm sm:text-sm">Adicionando...</span>
               </div>
             ) : !inStock ? (
-              <span className="text-xs sm:text-sm">Indisponível</span>
+              <span className="text-sm sm:text-sm">Indisponível</span>
             ) : (
-              <div className="flex items-center gap-1">
-                <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="text-xs sm:text-sm">Adicionar ao Carrinho</span>
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-4 h-4 sm:w-4 sm:h-4" />
+                <span className="text-sm sm:text-sm font-medium">Adicionar ao Carrinho</span>
               </div>
             )}
           </Button>

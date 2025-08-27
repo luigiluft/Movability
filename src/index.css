@@ -223,6 +223,49 @@
     padding-top: env(safe-area-inset-top);
   }
 
+  /* Mobile-First Touch Targets */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Mobile-Specific Utilities */
+  @media (max-width: 768px) {
+    .mobile-text-scale {
+      font-size: clamp(0.875rem, 2.5vw, 1rem);
+    }
+    
+    .mobile-heading-scale {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+    
+    .mobile-padding {
+      padding: clamp(1rem, 4vw, 1.5rem);
+    }
+  }
+
+  /* Line clamp utilities */
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
   /* Touch target utilities */
   .touch-target {
     min-height: var(--space-touch);
