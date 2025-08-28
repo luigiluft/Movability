@@ -241,25 +241,25 @@ const Index = () => {
         </section>
 
 
-      {/* Used Bikes Section */}
+      {/* Used Bikes Section - Seminova Collection */}
       <section className="py-16 bg-muted/30" aria-labelledby="used-bikes-heading">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h2 id="used-bikes-heading" className="text-3xl font-bold">Bicicletas Usadas</h2>
+            <h2 id="used-bikes-heading" className="text-3xl font-bold">Coleção Seminova</h2>
             <Button 
               variant="ghost" 
               className="text-primary font-semibold hover:text-primary/80"
-              aria-label="Ver todas as bicicletas usadas"
+              aria-label="Ver toda coleção seminova"
             >
               Ver Todas →
             </Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {/* Used Bike Cards */}
+            {/* Seminova Bike Cards */}
             <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="relative h-48">
-                <img src={bikeCard1} alt="Pinarello Dogma F10 Usada" className="w-full h-full object-cover" />
+                <img src={bikeCard1} alt="Pinarello Dogma F10 Seminova" className="w-full h-full object-cover" />
                 <div className="absolute top-4 left-4">
                   <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
                     Seminova
@@ -281,29 +281,7 @@ const Index = () => {
 
             <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="relative h-48">
-                <img src={bikeCard2} alt="Scott Addict RC Usada" className="w-full h-full object-cover" />
-                <div className="absolute top-4 left-4">
-                  <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm font-medium">
-                    Boa
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-bold text-lg mb-2">Scott Addict RC</h3>
-                <p className="text-muted-foreground text-sm mb-3">Poucos sinais de uso, pneus novos</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-2xl font-bold text-primary">R$ 12.499</span>
-                    <span className="text-sm text-muted-foreground line-through ml-2">R$ 18.999</span>
-                  </div>
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-34%</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-              <div className="relative h-48">
-                <img src={bikeCard3} alt="Bianchi Oltre XR4 Usada" className="w-full h-full object-cover" />
+                <img src={bikeCard3} alt="Bianchi Oltre XR4 Seminova" className="w-full h-full object-cover" />
                 <div className="absolute top-4 left-4">
                   <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
                     Seminova
@@ -319,6 +297,28 @@ const Index = () => {
                     <span className="text-sm text-muted-foreground line-through ml-2">R$ 32.999</span>
                   </div>
                   <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-30%</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              <div className="relative h-48">
+                <img src={bikeCard2} alt="Giant TCR Advanced Seminova" className="w-full h-full object-cover" />
+                <div className="absolute top-4 left-4">
+                  <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
+                    Seminova
+                  </span>
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-bold text-lg mb-2">Giant TCR Advanced</h3>
+                <p className="text-muted-foreground text-sm mb-3">Estado impecável, pouquíssimo uso</p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-2xl font-bold text-primary">R$ 15.999</span>
+                    <span className="text-sm text-muted-foreground line-through ml-2">R$ 21.999</span>
+                  </div>
+                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-27%</span>
                 </div>
               </div>
             </div>
