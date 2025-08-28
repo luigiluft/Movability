@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { SyncTrigger } from "@/components/SyncTrigger";
 import { CategoryNav } from "@/components/CategoryNav";
+import { SeminovasSection } from "@/components/SeminovasSection";
 import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
@@ -242,122 +243,7 @@ const Index = () => {
 
 
       {/* Used Bikes Section - Seminova Collection */}
-      <section className="py-16 bg-muted/30" aria-labelledby="used-bikes-heading">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 id="used-bikes-heading" className="text-3xl font-bold">Coleção Seminova</h2>
-            <Button 
-              variant="ghost" 
-              className="text-primary font-semibold hover:text-primary/80"
-              aria-label="Ver toda coleção seminova"
-            >
-              Ver Todas →
-            </Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {/* Seminova Bike Cards */}
-            <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-              <div className="relative h-48">
-                <img src={bikeCard1} alt="Pinarello Dogma F10 Seminova" className="w-full h-full object-cover" />
-                <div className="absolute top-4 left-4">
-                  <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
-                    Seminova
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-bold text-lg mb-2">Pinarello Dogma F10</h3>
-                <p className="text-muted-foreground text-sm mb-3">Excelente estado, revisada, com nota fiscal</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-2xl font-bold text-primary">R$ 18.999</span>
-                    <span className="text-sm text-muted-foreground line-through ml-2">R$ 25.999</span>
-                  </div>
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-27%</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-              <div className="relative h-48">
-                <img src={bikeCard3} alt="Bianchi Oltre XR4 Seminova" className="w-full h-full object-cover" />
-                <div className="absolute top-4 left-4">
-                  <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
-                    Seminova
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-bold text-lg mb-2">Bianchi Oltre XR4</h3>
-                <p className="text-muted-foreground text-sm mb-3">Como nova, apenas 500km rodados</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-2xl font-bold text-primary">R$ 22.999</span>
-                    <span className="text-sm text-muted-foreground line-through ml-2">R$ 32.999</span>
-                  </div>
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-30%</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-card rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-              <div className="relative h-48">
-                <img src={bikeCard2} alt="Giant TCR Advanced Seminova" className="w-full h-full object-cover" />
-                <div className="absolute top-4 left-4">
-                  <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
-                    Seminova
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-bold text-lg mb-2">Giant TCR Advanced</h3>
-                <p className="text-muted-foreground text-sm mb-3">Estado impecável, pouquíssimo uso</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-2xl font-bold text-primary">R$ 15.999</span>
-                    <span className="text-sm text-muted-foreground line-through ml-2">R$ 21.999</span>
-                  </div>
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">-27%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Used Bikes Benefits */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Revisão Completa</h3>
-              <p className="text-muted-foreground text-sm">Todas as bikes passam por inspeção técnica de 67 pontos</p>
-            </div>
-            
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Garantia de 6 Meses</h3>
-              <p className="text-muted-foreground text-sm">Confiança total com garantia estendida</p>
-            </div>
-            
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Parcelamento</h3>
-              <p className="text-muted-foreground text-sm">Até 12x sem juros no cartão</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SeminovasSection />
 
       {/* Testimonial */}
       <section className="py-16 bg-background">

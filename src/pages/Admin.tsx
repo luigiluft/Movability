@@ -16,6 +16,7 @@ import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
+import { SyncManagement } from '@/components/admin/SyncManagement';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -419,6 +420,9 @@ const Admin = () => {
 
       case 'appearance':
         return <AppearanceCustomization />;
+
+      case 'sync':
+        return <SyncManagement />;
 
       case 'debug':
         return <DebugConsole />;

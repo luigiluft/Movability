@@ -1,4 +1,4 @@
-import { Settings, Package, Users, Palette, Bug, Home } from 'lucide-react';
+import { Settings, Package, Users, Palette, Bug, Home, RefreshCw } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Sidebar,
@@ -16,6 +16,7 @@ import { Separator } from '@/components/ui/separator';
 const adminItems = [
   { title: 'Configuração Shopify', value: 'shopify', icon: Settings },
   { title: 'Produtos', value: 'products', icon: Package },
+  { title: 'Sincronização', value: 'sync', icon: RefreshCw },
   { title: 'Compradores', value: 'customers', icon: Users },
   { title: 'Aparência', value: 'appearance', icon: Palette },
   { title: 'Debug', value: 'debug', icon: Bug },
