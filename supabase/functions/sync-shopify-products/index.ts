@@ -329,9 +329,29 @@ serve(async (req) => {
     // Create new relationships
     const relationships: any[] = [];
     
+    // Debug: Log category mapping
+    console.log('📋 Available categories in mapping:');
+    categories?.forEach(cat => {
+      console.log(`  - ${cat.shopify_collection_id} -> ${cat.id}`);
+    });
+    
     allProducts.forEach(({ node: product }) => {
       const productId = product.id.split('/').pop();
       const productCollections = product.collections?.edges || [];
+      
+      // Debug: Log product collections for first few products
+      if (relationships.length < 10) {
+        console.log(`📦 Product "${product.title}" (${productId}) belongs to collections:`);
+        productCollections.forEach(({ node: collection }: any) => {
+          console.log(`  - Collection: "${collection.title}" (${collection.id})`);
+          const categoryId = categoryMap.get(collection.id);
+          if (categoryId) {
+            console.log(`    ✅ Mapped to category ${categoryId}`);
+          } else {
+            console.log(`    ❌ No mapping found for collection ${collection.id}`);
+          }
+        });
+      }
       
       productCollections.forEach(({ node: collection }: any) => {
         const categoryId = categoryMap.get(collection.id);
@@ -340,6 +360,9 @@ serve(async (req) => {
             product_id: productId,
             category_id: categoryId,
           });
+        } else if (!categoryId) {
+          // Log unmapped collections for debugging
+          console.log(`⚠️ Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
         }
       });
     });
