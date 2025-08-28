@@ -202,18 +202,6 @@ const Product = () => {
                 </Badge>
                 <h1 className="text-3xl font-bold mb-4">{product.title}</h1>
                 
-                {/* Rating */}
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="flex items-center">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-4 w-4 ${i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm text-muted-foreground">(12 avaliações)</span>
-                </div>
 
                 {/* Price */}
                 <div className="flex items-baseline gap-3 mb-6">
@@ -337,7 +325,7 @@ const Product = () => {
               <TabsContent value="reviews" className="mt-6">
                 <div className="text-center py-8">
                   <p className="text-muted-foreground">
-                    Ainda não há avaliações para este produto.
+                    Sistema de avaliações será implementado em breve.
                   </p>
                 </div>
               </TabsContent>

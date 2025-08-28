@@ -18,10 +18,7 @@ interface QuickViewProps {
     isNew?: boolean;
     isHotDeal?: boolean;
     category: string;
-    rating?: number;
-    reviews?: number;
     inStock?: boolean;
-    stockCount?: number;
     features?: string[];
   };
   trigger: React.ReactNode;
@@ -136,27 +133,6 @@ const QuickView = ({ product, trigger }: QuickViewProps) => {
                 {product.title}
               </h2>
               
-              {/* Rating & Reviews */}
-              {product.rating && (
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={cn(
-                          "w-4 h-4",
-                          i < Math.floor(product.rating!)
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "text-muted-foreground"
-                        )}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    ({product.reviews || 0} avaliações)
-                  </span>
-                </div>
-              )}
             </div>
 
             {/* Price */}
@@ -187,10 +163,7 @@ const QuickView = ({ product, trigger }: QuickViewProps) => {
                   "text-sm font-medium",
                   product.inStock ? "text-green-700" : "text-red-700"
                 )}>
-                  {product.inStock ? 
-                    (product.stockCount ? `${product.stockCount} em estoque` : "Em estoque") :
-                    "Fora de estoque"
-                  }
+                  {product.inStock ? "Em estoque" : "Fora de estoque"}
                 </span>
               </div>
             )}

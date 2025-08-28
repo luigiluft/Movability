@@ -19,10 +19,7 @@ interface ProductCardProps {
   isNew?: boolean;
   isHotDeal?: boolean;
   category: string;
-  rating?: number;
-  reviews?: number;
   inStock?: boolean;
-  stockCount?: number;
 }
 
 const ProductCard = ({ 
@@ -37,10 +34,7 @@ const ProductCard = ({
   isNew, 
   isHotDeal,
   category,
-  rating,
-  reviews,
-  inStock = true,
-  stockCount
+  inStock = true
 }: ProductCardProps) => {
   const [isLiked, setIsLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -114,10 +108,7 @@ const ProductCard = ({
     isNew,
     isHotDeal,
     category,
-    rating,
-    reviews,
     inStock,
-    stockCount,
     features: [
       "Quadro de carbono premium",
       "Componentes de alta performance", 
@@ -227,18 +218,26 @@ const ProductCard = ({
       {/* Product Info - Flex grow to push button to bottom */}
       <div className="p-3 sm:p-4 flex flex-col flex-grow">
         <div className="space-y-2 sm:space-y-3 flex-grow">
-          {/* Category & Stock Status */}
+          {/* Category */}
           <div className="flex items-center justify-between">
             {category && (
               <Badge className="bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
                 {category}
               </Badge>
             )}
-            {inStock && stockCount && (
-              <span className="text-xs text-muted-foreground">
-                {stockCount} em estoque
+            {/* Stock status indicator */}
+            <div className="flex items-center gap-1">
+              <div className={cn(
+                "w-2 h-2 rounded-full",
+                inStock ? "bg-green-500" : "bg-red-500"
+              )} />
+              <span className={cn(
+                "text-xs font-medium",
+                inStock ? "text-green-700" : "text-red-700"
+              )}>
+                {inStock ? "Em estoque" : "Fora de estoque"}
               </span>
-            )}
+            </div>
           </div>
           
           {/* Mobile-Optimized Title */}
@@ -249,27 +248,6 @@ const ProductCard = ({
             {title}
           </h3>
           
-          {/* Mobile-Friendly Rating */}
-          {rating && rating > 0 && (
-            <div className="flex items-center gap-1">
-              <div className="flex items-center">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={cn(
-                      "w-3 h-3 sm:w-4 sm:h-4",
-                      i < Math.floor(rating)
-                        ? "fill-yellow-400 text-yellow-400"
-                        : "text-muted-foreground/30"
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="text-xs sm:text-sm text-muted-foreground">
-                ({reviews || 0})
-              </span>
-            </div>
-          )}
           
           {/* Responsive Description */}
           {description && (
