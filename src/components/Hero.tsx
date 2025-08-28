@@ -78,11 +78,34 @@ const Hero = () => {
     <section className="relative h-[500px] sm:h-[600px] lg:h-[700px] overflow-hidden bg-gradient-subtle">
       {/* Light Black Overlay */}
       <div className="absolute inset-0 bg-black/15 z-10"></div>
-      <img 
-        src={slide.image_url}
-        alt={slide.title} 
-        className="absolute inset-0 w-full h-full object-cover object-center"
-      />
+      
+      {/* Dynamic Media Background */}
+      {slide.image_url.endsWith('.mp4') ? (
+        <video 
+          src={slide.image_url}
+          className="absolute inset-0 w-full h-full object-cover object-center"
+          autoPlay
+          muted
+          loop
+          playsInline
+          onError={(e) => {
+            console.error('Video loading error:', e);
+            // Fallback to show nothing rather than broken video
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      ) : (
+        <img 
+          src={slide.image_url}
+          alt={slide.title} 
+          className="absolute inset-0 w-full h-full object-cover object-center"
+          onError={(e) => {
+            console.error('Image loading error:', e);
+            // Fallback to show nothing rather than broken image
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      )}
       
       {/* Premium Content Container */}
       <div className="relative z-30 h-full flex items-center">

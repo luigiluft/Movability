@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Palette, Type, Save, Eye, Megaphone, Image, Plus, Trash2 } from 'lucide-react';
-import { ImageUpload } from './ImageUpload';
+import { MediaUpload } from './MediaUpload';
 
 interface SiteContent {
   key: string;
@@ -402,11 +402,11 @@ export const AppearanceCustomization = () => {
                   </Button>
                 </div>
                 
-                <ImageUpload
+                <MediaUpload
                   value={slide.image_url}
                   onChange={(url) => updateHeroSlide(index, 'image_url', url)}
-                  label="Imagem do Slide"
-                  placeholder="URL da imagem ou faça upload"
+                  label="Mídia do Slide (Imagem/Vídeo/GIF)"
+                  placeholder="URL da mídia ou faça upload"
                 />
                 
                 <div>
