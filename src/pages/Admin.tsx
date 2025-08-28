@@ -300,6 +300,8 @@ const Admin = () => {
   const currentTab = getCurrentTab();
 
   const renderTabContent = () => {
+    console.log('🎯 Rendering tab content for:', currentTab);
+    
     switch (currentTab) {
       case 'shopify':
         return (
@@ -397,7 +399,7 @@ const Admin = () => {
 
       case 'products':
         return (
-          <Tabs defaultValue="products" className="space-y-6">
+          <div className="space-y-6">
             <div className="flex items-center justify-between">
               <Tabs defaultValue="products" onValueChange={(value) => setCurrentTab(value === 'products' ? 'products' : 'categories')}>
                 <TabsList className="bg-muted/50">
@@ -408,7 +410,7 @@ const Admin = () => {
             </div>
             
             <ProductsTable shopifyConfig={shopifyConfig} />
-          </Tabs>
+          </div>
         );
 
       case 'categories':
@@ -434,7 +436,9 @@ const Admin = () => {
         <title>Painel Administrativo - Loja de Bicicletas</title>
       </Helmet>
       
-      {renderTabContent()}
+      <div>
+        {renderTabContent()}
+      </div>
     </AdminLayout>
   );
 };
