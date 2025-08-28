@@ -379,45 +379,58 @@ serve(async (req) => {
       });
     }
 
-    // Prepare product-collection relationships
+    // Prepare product-collection relationships - FIXED VERSION
     const productCollectionRelationships = [];
+    
+    console.log('🔍 Processing product-collection relationships...');
+    console.log(`📊 Products to process: ${products.length}`);
+    console.log(`📊 Categories available: ${categoryMap.size}`);
     
     for (const { node: product } of products) {
       const productId = product.id.split('/').pop();
       const productCollections = product.collections?.edges || [];
       
+      console.log(`🔍 Product: ${product.title} (ID: ${productId})`);
+      console.log(`📚 Collections found: ${productCollections.length}`);
+      
       for (const { node: collection } of productCollections) {
+        console.log(`  - Collection: ${collection.title} (${collection.id})`);
+        
         const categoryId = categoryMap.get(collection.id);
         if (categoryId && productId) {
           productCollectionRelationships.push({
             product_id: productId,
             category_id: categoryId,
           });
+          console.log(`✅ Added relationship: ${product.title} -> ${collection.title}`);
+        } else {
+          console.warn(`⚠️ Missing category ID for collection: ${collection.title} (${collection.id})`);
+          console.log(`   Available category IDs:`, Array.from(categoryMap.keys()));
         }
       }
     }
+    
+    console.log(`🔗 Total relationships to create: ${productCollectionRelationships.length}`);
 
     if (productCollectionRelationships.length > 0) {
-      // Clear existing relationships for these products first
-      const productIds = [...new Set(productCollectionRelationships.map(r => r.product_id))];
+      // Insert new relationships with detailed logging
+      console.log('💾 Inserting product-collection relationships...');
+      console.log('Sample relationships:', productCollectionRelationships.slice(0, 3));
       
-      if (productIds.length > 0) {
-        await supabase
-          .from('product_collections')
-          .delete()
-          .in('product_id', productIds);
-      }
-
-      // Insert new relationships
-      const { error: relationshipError } = await supabase
+      const { error: relationshipError, data: insertedData } = await supabase
         .from('product_collections')
-        .insert(productCollectionRelationships);
+        .insert(productCollectionRelationships)
+        .select();
 
       if (relationshipError) {
-        console.error('⚠️ Product-collection relationship error:', relationshipError);
+        console.error('❌ Product-collection relationship error:', relationshipError);
+        throw relationshipError;
       } else {
-        console.log(`✅ Synced ${productCollectionRelationships.length} product-collection relationships`);
+        console.log(`✅ Successfully created ${productCollectionRelationships.length} product-collection relationships`);
+        console.log(`📊 Inserted data sample:`, insertedData?.slice(0, 3));
       }
+    } else {
+      console.warn('⚠️ No product-collection relationships to create');
     }
 
     console.log('✅ Products synchronized successfully!');
