@@ -12,7 +12,6 @@ import SkeletonCard from "@/components/SkeletonCard";
 import { SyncTrigger } from "@/components/SyncTrigger";
 import { CategoryNav } from "@/components/CategoryNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
-import { QuickSyncButton } from "@/components/QuickSyncButton";
 import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
@@ -267,9 +266,6 @@ const Index = () => {
         
         {/* Scroll to Top */}
         <ScrollToTop />
-        
-        {/* Quick Sync Button for testing */}
-        <QuickSyncButton />
       </div>
     </>
   );
