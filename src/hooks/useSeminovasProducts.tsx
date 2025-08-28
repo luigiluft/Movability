@@ -35,6 +35,7 @@ export const useSeminovasProducts = () => {
         .from('categories')
         .select('id, name, shopify_collection_id')
         .or('name.ilike.%seminova%,name.ilike.%SEMINOVA%')
+        .limit(1)
         .single();
 
       if (categoryError) {

@@ -310,7 +310,7 @@ serve(async (req) => {
     console.log('🔗 Setting up product-collection relationships...');
     const { data: categories } = await supabase
       .from('categories')
-      .select('id, shopify_collection_id');
+      .select('id, name, shopify_collection_id');
 
     const categoryMap = new Map();
     categories?.forEach(cat => {
@@ -329,27 +329,51 @@ serve(async (req) => {
     // Create new relationships
     const relationships: any[] = [];
     
-    // Debug: Log category mapping
+    // Debug: Log category mapping with focus on problematic collections
     console.log('📋 Available categories in mapping:');
+    const seminovasCategory = categories?.find(c => c.name?.toLowerCase().includes('seminova'));
+    const componentesCategory = categories?.find(c => c.name?.toLowerCase().includes('componente'));
+    
     categories?.forEach(cat => {
-      console.log(`  - ${cat.shopify_collection_id} -> ${cat.id}`);
+      console.log(`  - "${cat.name}" (${cat.shopify_collection_id}) -> ${cat.id}`);
     });
+    
+    if (seminovasCategory) {
+      console.log(`🔍 FOCUS: Seminovas category found: ${seminovasCategory.shopify_collection_id} -> ${seminovasCategory.id}`);
+    }
+    if (componentesCategory) {
+      console.log(`🔍 FOCUS: Componentes category found: ${componentesCategory.shopify_collection_id} -> ${componentesCategory.id}`);
+    }
+    
+    // Track products for specific collections
+    let seminovasProducts = 0;
+    let componentesProducts = 0;
     
     allProducts.forEach(({ node: product }) => {
       const productId = product.id.split('/').pop();
       const productCollections = product.collections?.edges || [];
       
-      // Debug: Log product collections for first few products
-      if (relationships.length < 10) {
-        console.log(`📦 Product "${product.title}" (${productId}) belongs to collections:`);
+      // Check if this product belongs to Seminovas or Componentes
+      const belongsToSeminovas = productCollections.some(({ node: collection }: any) => 
+        collection.title.toLowerCase().includes('seminova') || collection.id === seminovasCategory?.shopify_collection_id
+      );
+      const belongsToComponentes = productCollections.some(({ node: collection }: any) => 
+        collection.title.toLowerCase().includes('componente') || collection.id === componentesCategory?.shopify_collection_id
+      );
+      
+      if (belongsToSeminovas) {
+        seminovasProducts++;
+        console.log(`🔎 SEMINOVAS PRODUCT: "${product.title}" (${productId})`);
         productCollections.forEach(({ node: collection }: any) => {
-          console.log(`  - Collection: "${collection.title}" (${collection.id})`);
-          const categoryId = categoryMap.get(collection.id);
-          if (categoryId) {
-            console.log(`    ✅ Mapped to category ${categoryId}`);
-          } else {
-            console.log(`    ❌ No mapping found for collection ${collection.id}`);
-          }
+          console.log(`   - In collection: "${collection.title}" (${collection.id})`);
+        });
+      }
+      
+      if (belongsToComponentes) {
+        componentesProducts++;
+        console.log(`🔎 COMPONENTES PRODUCT: "${product.title}" (${productId})`);
+        productCollections.forEach(({ node: collection }: any) => {
+          console.log(`   - In collection: "${collection.title}" (${collection.id})`);
         });
       }
       
@@ -361,11 +385,20 @@ serve(async (req) => {
             category_id: categoryId,
           });
         } else if (!categoryId) {
-          // Log unmapped collections for debugging
-          console.log(`⚠️ Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
+          // Log unmapped collections for debugging, especially for problematic collections
+          const isProblematic = collection.title.toLowerCase().includes('seminova') || 
+                               collection.title.toLowerCase().includes('componente');
+          if (isProblematic) {
+            console.log(`❌ CRITICAL: Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
+            console.log(`   Available category IDs:`, Array.from(categoryMap.keys()));
+          } else {
+            console.log(`⚠️ Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
+          }
         }
       });
     });
+    
+    console.log(`📊 SUMMARY: Found ${seminovasProducts} Seminovas products and ${componentesProducts} Componentes products`);
 
     console.log(`🔗 Creating ${relationships.length} product-collection relationships`);
 
