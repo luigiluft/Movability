@@ -174,7 +174,7 @@ const ProductCard = ({
               <span className="sm:hidden">Hot</span>
             </Badge>
           )}
-          {discount && (
+          {discount && discount > 0 && (
             <Badge variant="destructive" className="text-xs font-bold px-2 py-1 shadow-sm">
               -{discount}%
             </Badge>
@@ -281,7 +281,7 @@ const ProductCard = ({
           {/* Mobile-Optimized Price Section */}
           <div className="flex items-center justify-between pt-1">
             <div className="flex flex-col gap-1">
-              {originalPrice && (
+              {originalPrice && originalPrice > price && (
                 <span className="text-xs sm:text-sm text-muted-foreground line-through">
                   R$ {originalPrice.toLocaleString('pt-BR')}
                 </span>
@@ -289,7 +289,7 @@ const ProductCard = ({
               <span className="text-base sm:text-lg md:text-xl font-bold text-foreground">
                 R$ {price.toLocaleString('pt-BR')}
               </span>
-              {originalPrice && (
+              {originalPrice && originalPrice > price && (
                 <span className="text-xs sm:text-sm text-green-600 font-medium">
                   Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
                 </span>

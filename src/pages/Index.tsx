@@ -56,11 +56,9 @@ const Index = () => {
       image: firstImage,
       category: product.product_type || "Bicicletas",
       title: product.title,
-      description: product.title, // Add description field
-      rating: 4.8,
-      reviews: Math.floor(Math.random() * 50) + 10,
-      originalPrice: comparePrice || undefined,
-      price: productPrice || 0, // Keep as number, not string
+      description: product.title,
+      originalPrice: comparePrice && comparePrice > productPrice ? comparePrice : undefined,
+      price: productPrice || 0,
       discount: discountPercent,
       isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
       inStock: product.available !== false,
