@@ -53,8 +53,10 @@ export function AdminSidebar() {
             className="w-full mb-4 bg-background/50 hover:bg-background"
           >
             <a href="/" className="flex items-center gap-2">
-              <Home className="h-4 w-4" />
-              {!collapsed && <span>Voltar ao Site</span>}
+              <span className="flex items-center gap-2">
+                <Home className="h-4 w-4" />
+                {!collapsed && <span>Voltar ao Site</span>}
+              </span>
             </a>
           </Button>
           
@@ -66,24 +68,23 @@ export function AdminSidebar() {
             <SidebarMenu className="space-y-1 px-2">
               {adminItems.map((item) => (
                 <SidebarMenuItem key={item.value}>
-                  <SidebarMenuButton 
-                    asChild 
-                    className={`
-                      w-full justify-start rounded-lg transition-all duration-200
-                      ${isActive(item.value) 
-                        ? 'bg-primary text-primary-foreground shadow-sm' 
-                        : 'hover:bg-muted/60 text-muted-foreground hover:text-foreground'
-                      }
-                    `}
-                  >
+                  <SidebarMenuButton asChild>
                     <NavLink 
                       to={`/admin?tab=${item.value}`} 
-                      className="flex items-center gap-3 px-3 py-2.5"
+                      className={`
+                        flex items-center gap-3 px-3 py-2.5 w-full justify-start rounded-lg transition-all duration-200
+                        ${isActive(item.value) 
+                          ? 'bg-primary text-primary-foreground shadow-sm' 
+                          : 'hover:bg-muted/60 text-muted-foreground hover:text-foreground'
+                        }
+                      `}
                     >
-                      <item.icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && (
-                        <span className="font-medium text-sm">{item.title}</span>
-                      )}
+                      <span className="flex items-center gap-3">
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && (
+                          <span className="font-medium text-sm">{item.title}</span>
+                        )}
+                      </span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
