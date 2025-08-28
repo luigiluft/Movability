@@ -37,8 +37,8 @@ const ProductCard = ({
   isNew, 
   isHotDeal,
   category,
-  rating = 4.5,
-  reviews = 0,
+  rating,
+  reviews,
   inStock = true,
   stockCount
 }: ProductCardProps) => {
@@ -250,7 +250,7 @@ const ProductCard = ({
           </h3>
           
           {/* Mobile-Friendly Rating */}
-          {rating > 0 && (
+          {rating && rating > 0 && (
             <div className="flex items-center gap-1">
               <div className="flex items-center">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -266,7 +266,7 @@ const ProductCard = ({
                 ))}
               </div>
               <span className="text-xs sm:text-sm text-muted-foreground">
-                ({reviews})
+                ({reviews || 0})
               </span>
             </div>
           )}

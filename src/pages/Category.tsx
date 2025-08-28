@@ -130,8 +130,6 @@ const Category = () => {
           price: Number(product.price),
           originalPrice: product.compare_at_price && product.compare_at_price > product.price ? Number(product.compare_at_price) : undefined,
           category: product.product_type || 'Produto',
-          rating: 4.5,
-          reviews: 12,
           inStock: product.available,
           isNew: false,
           isHotDeal: Boolean(product.compare_at_price && product.compare_at_price > product.price),
@@ -241,8 +239,6 @@ const Category = () => {
                   originalPrice={product.originalPrice}
                   image={product.image || '/placeholder.svg'}
                   category={product.category}
-                  rating={product.rating}
-                  reviews={product.reviews}
                   inStock={product.inStock}
                   isNew={product.isNew}
                   isHotDeal={product.isHotDeal}

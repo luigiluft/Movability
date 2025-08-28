@@ -170,7 +170,7 @@ const DynamicNavigationMenu = () => {
           const IconComponent = getIconForCategory(category.name);
           return (
             <NavigationMenuItem key={category.id}>
-              <Link to={`/categoria/${category.shopify_collection_id}`}>
+              <Link to={`/busca?categoria=${encodeURIComponent(category.name)}`}>
                 <Button 
                   variant="ghost" 
                   className="h-10 px-3 text-sm font-medium hover:bg-accent/50 gap-2"
@@ -203,7 +203,7 @@ const DynamicNavigationMenu = () => {
                         return (
                           <NavigationMenuLink key={category.id} asChild>
                             <Link 
-                              to={`/categoria/${category.shopify_collection_id}`}
+                              to={`/busca?categoria=${encodeURIComponent(category.name)}`}
                               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50"
                             >
                               <IconComponent className="w-3 h-3 flex-shrink-0" />
