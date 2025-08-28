@@ -130,8 +130,10 @@ const AdvancedNavigation = () => {
                           to={`/category/${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                           className="group flex items-center gap-3 p-3 text-sm text-muted-foreground hover:text-foreground transition-all duration-200 rounded-lg hover:bg-accent/50 hover:shadow-sm border border-transparent hover:border-border/30"
                         >
-                          <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary group-hover:scale-125 transition-all duration-200" />
-                          <span className="font-medium">{category}</span>
+                          <span className="flex items-center gap-3 w-full">
+                            <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary group-hover:scale-125 transition-all duration-200" />
+                            <span className="font-medium">{category}</span>
+                          </span>
                         </Link>
                       </NavigationMenuLink>
                     ))}

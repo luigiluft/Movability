@@ -300,8 +300,6 @@ const Admin = () => {
   const currentTab = getCurrentTab();
 
   const renderTabContent = () => {
-    console.log('🎯 Rendering tab content for:', currentTab);
-    
     switch (currentTab) {
       case 'shopify':
         return (

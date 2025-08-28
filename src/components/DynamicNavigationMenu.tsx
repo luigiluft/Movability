@@ -206,8 +206,10 @@ const DynamicNavigationMenu = () => {
                               to={`/busca?categoria=${encodeURIComponent(category.name)}`}
                               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50"
                             >
-                              <IconComponent className="w-3 h-3 flex-shrink-0" />
-                              {category.name}
+                              <span className="flex items-center gap-2">
+                                <IconComponent className="w-3 h-3 flex-shrink-0" />
+                                {category.name}
+                              </span>
                             </Link>
                           </NavigationMenuLink>
                         );

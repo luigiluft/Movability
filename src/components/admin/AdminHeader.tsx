@@ -11,11 +11,7 @@ export const AdminHeader = ({ onLogout }: AdminHeaderProps) => {
     <header className="h-16 border-b border-border/40 bg-card/50 backdrop-blur-sm">
       <div className="flex items-center justify-between h-full px-6">
         <div className="flex items-center gap-4">
-          <SidebarTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <Menu className="h-4 w-4" />
-            </Button>
-          </SidebarTrigger>
+          <SidebarTrigger className="h-8 w-8" />
           
           <div>
             <h1 className="font-semibold text-foreground">Painel Administrativo</h1>

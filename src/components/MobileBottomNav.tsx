@@ -47,25 +47,27 @@ const MobileBottomNav = ({ activeTab = "home" }: MobileBottomNavProps) => {
               asChild
             >
               <a href={item.href} aria-label={item.label}>
-                <div className="relative">
-                  <Icon className={cn(
-                    "w-5 h-5 transition-all duration-300",
-                    isActive && "scale-110 drop-shadow-sm"
-                  )} />
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold border-2 border-background shadow-md animate-pulse">
-                      {item.badge > 99 ? "99+" : item.badge}
-                    </span>
-                  )}
+                <div className="flex flex-col items-center gap-1">
+                  <div className="relative">
+                    <Icon className={cn(
+                      "w-5 h-5 transition-all duration-300",
+                      isActive && "scale-110 drop-shadow-sm"
+                    )} />
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold border-2 border-background shadow-md animate-pulse">
+                        {item.badge > 99 ? "99+" : item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span className={cn(
+                    "text-xs font-medium transition-all duration-300 mt-1",
+                    isActive 
+                      ? "text-primary font-bold" 
+                      : "text-muted-foreground"
+                  )}>
+                    {item.label}
+                  </span>
                 </div>
-                <span className={cn(
-                  "text-xs font-medium transition-all duration-300 mt-1",
-                  isActive 
-                    ? "text-primary font-bold" 
-                    : "text-muted-foreground"
-                )}>
-                  {item.label}
-                </span>
               </a>
             </Button>
           );
