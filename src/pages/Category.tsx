@@ -128,14 +128,14 @@ const Category = () => {
           title: product.title,
           description: product.description || '',
           price: Number(product.price),
-          originalPrice: product.compare_at_price ? Number(product.compare_at_price) : undefined,
+          originalPrice: product.compare_at_price && product.compare_at_price > product.price ? Number(product.compare_at_price) : undefined,
           category: product.product_type || 'Produto',
           rating: 4.5,
           reviews: 12,
           inStock: product.available,
           isNew: false,
-          isHotDeal: Boolean(product.compare_at_price),
-          discount: product.compare_at_price ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) : 0,
+          isHotDeal: Boolean(product.compare_at_price && product.compare_at_price > product.price),
+          discount: product.compare_at_price && product.compare_at_price > product.price ? Math.round((1 - Number(product.price) / Number(product.compare_at_price)) * 100) : 0,
           available: product.available,
           tags: product.tags
         };

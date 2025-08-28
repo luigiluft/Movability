@@ -369,11 +369,15 @@ const SearchPage = () => {
                         title={product.title}
                         description={product.description || ''}
                         price={product.price}
-                        originalPrice={product.compare_at_price}
+                        originalPrice={
+                          product.compare_at_price && product.compare_at_price > product.price
+                            ? product.compare_at_price
+                            : undefined
+                        }
                         category={product.product_type || 'Produto'}
                         inStock={product.available}
                         discount={
-                          product.compare_at_price && product.price
+                          product.compare_at_price && product.price && product.compare_at_price > product.price
                             ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
                             : undefined
                         }
