@@ -68,11 +68,27 @@ export const MediaUpload = ({ value, onChange, label = 'Mídia', placeholder = '
     return new Promise((resolve) => {
       const video = document.createElement('video');
       video.preload = 'metadata';
+      
+      const timeout = setTimeout(() => {
+        console.log('Video validation timeout');
+        window.URL.revokeObjectURL(video.src);
+        resolve(true); // Allow upload if validation fails due to timeout
+      }, 5000); // 5 second timeout
+      
       video.onloadedmetadata = () => {
+        clearTimeout(timeout);
+        console.log('Video duration:', video.duration, 'seconds');
         window.URL.revokeObjectURL(video.src);
         resolve(video.duration <= 30); // 30 seconds max
       };
-      video.onerror = () => resolve(false);
+      
+      video.onerror = (error) => {
+        clearTimeout(timeout);
+        console.error('Error loading video metadata:', error);
+        window.URL.revokeObjectURL(video.src);
+        resolve(true); // Allow upload if validation fails due to error
+      };
+      
       video.src = URL.createObjectURL(file);
     });
   };
@@ -80,13 +96,29 @@ export const MediaUpload = ({ value, onChange, label = 'Mídia', placeholder = '
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Validate file type
-      const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-      const validVideoTypes = ['video/mp4'];
+      console.log('File selected:', { name: file.name, type: file.type, size: file.size });
+      
+      // Validate file type - more comprehensive validation
+      const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg'];
+      const validVideoTypes = ['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo'];
+      
+      // Check by MIME type first
       const isValidImage = validImageTypes.includes(file.type);
       const isValidVideo = validVideoTypes.includes(file.type);
+      
+      // Fallback: check by file extension if MIME type validation fails
+      const fileExtension = file.name.split('.').pop()?.toLowerCase();
+      const validImageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+      const validVideoExtensions = ['mp4', 'mov', 'avi'];
+      
+      const isValidImageExt = validImageExtensions.includes(fileExtension || '');
+      const isValidVideoExt = validVideoExtensions.includes(fileExtension || '');
+      
+      const finalIsValidImage = isValidImage || isValidImageExt;
+      const finalIsValidVideo = isValidVideo || isValidVideoExt;
 
-      if (!isValidImage && !isValidVideo) {
+      if (!finalIsValidImage && !finalIsValidVideo) {
+        console.log('File validation failed:', { type: file.type, extension: fileExtension });
         toast({
           title: 'Arquivo inválido',
           description: 'Aceitamos apenas imagens (JPEG, PNG, GIF, WebP) ou vídeos MP4.',
@@ -98,10 +130,13 @@ export const MediaUpload = ({ value, onChange, label = 'Mídia', placeholder = '
       // Validate file size
       const maxImageSize = 5 * 1024 * 1024; // 5MB for images
       const maxVideoSize = 50 * 1024 * 1024; // 50MB for videos
-      const maxSize = isValidVideo ? maxVideoSize : maxImageSize;
+      const maxSize = finalIsValidVideo ? maxVideoSize : maxImageSize;
+
+      console.log('File size validation:', { size: file.size, maxSize, isVideo: finalIsValidVideo });
 
       if (file.size > maxSize) {
-        const sizeText = isValidVideo ? '50MB' : '5MB';
+        const sizeText = finalIsValidVideo ? '50MB' : '5MB';
+        console.log('File too large:', { size: file.size, maxSize });
         toast({
           title: 'Arquivo muito grande',
           description: `O arquivo deve ter no máximo ${sizeText}.`,
@@ -111,15 +146,25 @@ export const MediaUpload = ({ value, onChange, label = 'Mídia', placeholder = '
       }
 
       // Validate video duration
-      if (isValidVideo) {
-        const isValidDuration = await validateVideoDuration(file);
-        if (!isValidDuration) {
+      if (finalIsValidVideo) {
+        console.log('Starting video duration validation...');
+        try {
+          const isValidDuration = await validateVideoDuration(file);
+          console.log('Video duration validation result:', isValidDuration);
+          if (!isValidDuration) {
+            toast({
+              title: 'Vídeo muito longo',
+              description: 'O vídeo deve ter no máximo 30 segundos.',
+              variant: 'destructive',
+            });
+            return;
+          }
+        } catch (error) {
+          console.error('Error validating video duration:', error);
           toast({
-            title: 'Vídeo muito longo',
-            description: 'O vídeo deve ter no máximo 30 segundos.',
-            variant: 'destructive',
+            title: 'Erro na validação',
+            description: 'Não foi possível validar a duração do vídeo. Prosseguindo com o upload.',
           });
-          return;
         }
       }
 
@@ -207,7 +252,7 @@ export const MediaUpload = ({ value, onChange, label = 'Mídia', placeholder = '
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/gif,image/webp,video/mp4"
+        accept="image/*,video/mp4,video/mpeg,video/quicktime,.mp4,.mov,.avi"
         className="hidden"
         onChange={handleFileSelect}
       />
