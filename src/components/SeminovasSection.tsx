@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/ProductCard';
 import SkeletonCard from '@/components/SkeletonCard';
 import { useSeminovasProducts } from '@/hooks/useSeminovasProducts';
-import { SyncTrigger } from '@/components/SyncTrigger';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 
 export const SeminovasSection = () => {
@@ -33,14 +32,8 @@ export const SeminovasSection = () => {
             Array.from({ length: 3 }).map((_, index) => (
               <SkeletonCard key={`seminova-skeleton-${index}`} />
             ))
-          ) : error ? (
-            // Error state
-            <div className="col-span-full text-center py-8">
-              <p className="text-destructive mb-4">{error}</p>
-              <SyncTrigger />
-            </div>
           ) : products.length > 0 ? (
-            // Display real products
+            // Display real products from Seminovas collection
             products.slice(0, 3).map((product) => (
               <div key={product.id} className="relative">
                 <ProductCard {...product} />
@@ -53,7 +46,7 @@ export const SeminovasSection = () => {
               </div>
             ))
           ) : (
-            // Empty state with sync option
+            // Empty state - no sync button, just inform user
             <div className="col-span-full text-center py-12">
               <div className="max-w-md mx-auto">
                 <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
@@ -61,11 +54,10 @@ export const SeminovasSection = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Nenhum produto seminova encontrado</h3>
-                <p className="text-muted-foreground mb-6">
-                  Sincronize os produtos do Shopify para carregar a coleção seminova.
+                <h3 className="text-lg font-semibold mb-2">Nenhum produto seminova disponível</h3>
+                <p className="text-muted-foreground">
+                  Os produtos seminova estão temporariamente indisponíveis.
                 </p>
-                <SyncTrigger />
               </div>
             </div>
           )}

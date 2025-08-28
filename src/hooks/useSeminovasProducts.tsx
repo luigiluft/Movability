@@ -30,11 +30,11 @@ export const useSeminovasProducts = () => {
       
       console.log('🔍 Loading SEMINOVAS products...');
       
-      // First, find the SEMINOVAS category
+      // First, find the SEMINOVAS category (case insensitive)
       const { data: seminovasCategory, error: categoryError } = await supabase
         .from('categories')
         .select('id, name, shopify_collection_id')
-        .ilike('name', '%seminova%')
+        .or('name.ilike.%seminova%,name.ilike.%SEMINOVA%')
         .single();
 
       if (categoryError) {
@@ -44,7 +44,7 @@ export const useSeminovasProducts = () => {
         const { data: categories, error: categoriesError } = await supabase
           .from('categories')
           .select('id, name, shopify_collection_id')
-          .ilike('name', '%seminova%');
+          .or('name.ilike.%seminova%,name.ilike.%SEMINOVA%');
 
         if (categoriesError || !categories || categories.length === 0) {
           console.log('📝 No SEMINOVAS category found, using empty products list');
