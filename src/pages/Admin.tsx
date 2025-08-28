@@ -7,15 +7,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminLayout } from '@/components/admin/AdminLayout';
+import { ProductsTable } from '@/components/admin/ProductsTable';
+import { CategoriesTable } from '@/components/admin/CategoriesTable';
 import { DebugConsole } from '@/components/DebugConsole';
 import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
-import { ProductManagement } from '@/components/ProductManagement';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
 
 const Admin = () => {
   const { toast } = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
@@ -30,6 +35,16 @@ const Admin = () => {
     secondary_color: '#666666',
   });
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+  // Get current tab from URL params
+  const getCurrentTab = () => {
+    const searchParams = new URLSearchParams(location.search);
+    return searchParams.get('tab') || 'shopify';
+  };
+
+  const setCurrentTab = (tab: string) => {
+    navigate(`/admin?tab=${tab}`, { replace: true });
+  };
 
   useEffect(() => {
     checkAuth();
@@ -230,15 +245,21 @@ const Admin = () => {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('admin-token');
+    setAuthenticated(false);
+  };
+
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 flex items-center justify-center p-4">
         <Helmet>
           <title>Admin Login - Loja de Bicicletas</title>
         </Helmet>
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Login Administrativo</CardTitle>
+        <Card className="w-full max-w-md shadow-xl bg-card/50 backdrop-blur-sm border-border/40">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-semibold">Admin Panel</CardTitle>
+            <p className="text-sm text-muted-foreground">Área administrativa da loja</p>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
@@ -250,6 +271,7 @@ const Admin = () => {
                   value={loginData.email}
                   onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
                   placeholder="admin@exemplo.com"
+                  className="bg-background/50"
                   required
                 />
               </div>
@@ -261,6 +283,7 @@ const Admin = () => {
                   value={loginData.password}
                   onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
                   placeholder="admin123"
+                  className="bg-background/50"
                   required
                 />
               </div>
@@ -274,36 +297,13 @@ const Admin = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-background p-4">
-      <Helmet>
-        <title>Painel Administrativo - Loja de Bicicletas</title>
-      </Helmet>
-      
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold">Painel Administrativo</h1>
-          <Button 
-            variant="outline" 
-            onClick={() => {
-              localStorage.removeItem('admin-token');
-              setAuthenticated(false);
-            }}
-          >
-            Sair
-          </Button>
-        </div>
+  const currentTab = getCurrentTab();
 
-        <Tabs defaultValue="shopify" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="shopify">Configuração Shopify</TabsTrigger>
-            <TabsTrigger value="products">Produtos</TabsTrigger>
-            <TabsTrigger value="customers">Compradores</TabsTrigger>
-            <TabsTrigger value="appearance">Aparência</TabsTrigger>
-            <TabsTrigger value="debug">Debug</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="shopify" className="space-y-6">
+  const renderTabContent = () => {
+    switch (currentTab) {
+      case 'shopify':
+        return (
+          <div className="space-y-6">
             <ConfigurationStatus 
               config={shopifyConfig}
               onTestComplete={(success) => {
@@ -313,7 +313,7 @@ const Admin = () => {
             
             <ShopifyStatus config={shopifyConfig} />
             
-            <Card>
+            <Card className="bg-card/50 backdrop-blur-sm border-border/40">
               <CardHeader>
                 <CardTitle>Configuração do Shopify</CardTitle>
               </CardHeader>
@@ -326,6 +326,7 @@ const Admin = () => {
                       value={shopifyConfig.store_url}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_url: e.target.value }))}
                       placeholder="minha-loja.myshopify.com"
+                      className="bg-background/50"
                     />
                   </div>
                   <div>
@@ -336,6 +337,7 @@ const Admin = () => {
                       value={shopifyConfig.storefront_access_token}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, storefront_access_token: e.target.value }))}
                       placeholder="shpat_..."
+                      className="bg-background/50"
                     />
                   </div>
                   <div>
@@ -345,6 +347,7 @@ const Admin = () => {
                       value={shopifyConfig.store_name}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_name: e.target.value }))}
                       placeholder="Minha Loja de Bicicletas"
+                      className="bg-background/50"
                     />
                   </div>
                   <div>
@@ -354,6 +357,7 @@ const Admin = () => {
                       value={shopifyConfig.currency}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, currency: e.target.value }))}
                       placeholder="BRL"
+                      className="bg-background/50"
                     />
                   </div>
                   <div>
@@ -363,6 +367,7 @@ const Admin = () => {
                       value={shopifyConfig.domain}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, domain: e.target.value }))}
                       placeholder="www.minhaloja.com.br"
+                      className="bg-background/50"
                     />
                   </div>
                   <div>
@@ -372,6 +377,7 @@ const Admin = () => {
                       value={shopifyConfig.logo_url}
                       onChange={(e) => setShopifyConfig(prev => ({ ...prev, logo_url: e.target.value }))}
                       placeholder="https://..."
+                      className="bg-background/50"
                     />
                   </div>
                 </div>
@@ -386,26 +392,50 @@ const Admin = () => {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
+          </div>
+        );
 
-          <TabsContent value="products" className="space-y-6">
-            <ProductManagement />
-          </TabsContent>
+      case 'products':
+        return (
+          <Tabs defaultValue="products" className="space-y-6">
+            <div className="flex items-center justify-between">
+              <Tabs defaultValue="products" onValueChange={(value) => setCurrentTab(value === 'products' ? 'products' : 'categories')}>
+                <TabsList className="bg-muted/50">
+                  <TabsTrigger value="products">Produtos</TabsTrigger>
+                  <TabsTrigger value="categories">Categorias</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            
+            <ProductsTable shopifyConfig={shopifyConfig} />
+          </Tabs>
+        );
 
-          <TabsContent value="customers" className="space-y-6">
-            <CustomersManagement />
-          </TabsContent>
+      case 'categories':
+        return <CategoriesTable shopifyConfig={shopifyConfig} />;
 
-          <TabsContent value="appearance" className="space-y-6">
-            <AppearanceCustomization />
-          </TabsContent>
+      case 'customers':
+        return <CustomersManagement />;
 
-          <TabsContent value="debug" className="space-y-6">
-            <DebugConsole />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
+      case 'appearance':
+        return <AppearanceCustomization />;
+
+      case 'debug':
+        return <DebugConsole />;
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <AdminLayout onLogout={handleLogout}>
+      <Helmet>
+        <title>Painel Administrativo - Loja de Bicicletas</title>
+      </Helmet>
+      
+      {renderTabContent()}
+    </AdminLayout>
   );
 };
 
