@@ -70,52 +70,6 @@ const Index = () => {
     };
   });
 
-  // Fallback products when database is empty
-  const featuredBikes = [
-    {
-      id: 'fallback-1',
-      image: bikeCard1,
-      title: "Bianchi Oltre XR4",
-      description: "Aerodinâmica de elite com quadro de carbono italiano premium",
-      price: 28999,
-      originalPrice: 32999,
-      discount: 12,
-      category: "Speed",
-      isNew: true,
-      rating: 4.8,
-      reviews: 127,
-      inStock: true,
-      stockCount: 3
-    },
-    {
-      id: 'fallback-2',
-      image: bikeCard2,
-      title: "Scott Addict RC Ultimate",
-      description: "Bike de escalada ultra-leve com tecnologia suíça avançada",
-      price: 25999,
-      originalPrice: 29999,
-      discount: 13,
-      category: "Speed",
-      isHotDeal: true,
-      rating: 4.9,
-      reviews: 89,
-      inStock: true,
-      stockCount: 1
-    },
-    {
-      id: 'fallback-3',
-      image: bikeCard3,
-      title: "Pinarello Dogma F12",
-      description: "A lenda do Tour de France com geometria perfeita",
-      price: 35999,
-      category: "Speed",
-      isNew: true,
-      rating: 5.0,
-      reviews: 203,
-      inStock: true,
-      stockCount: 2
-    }
-  ];
 
   const topBrands = [
     { name: "BMC", logo: bmcLogo },
@@ -126,8 +80,6 @@ const Index = () => {
     { name: "Giant", logo: giantLogo }
   ];
 
-  // Use formatted products if available, otherwise fallback
-  const displayProducts = formattedProducts.length > 0 ? formattedProducts : featuredBikes;
 
   return (
     <>
@@ -177,13 +129,23 @@ const Index = () => {
                 Array.from({ length: 6 }).map((_, index) => (
                   <SkeletonCard key={index} />
                 ))
-              ) : displayProducts.length > 0 ? (
-                displayProducts.slice(0, 6).map((bike, index) => (
+              ) : formattedProducts.length > 0 ? (
+                formattedProducts.slice(0, 6).map((bike, index) => (
                   <ProductCard key={index} {...bike} />
                 ))
               ) : (
-                <div className="col-span-full text-center py-8">
-                  <p className="text-muted-foreground">Nenhum produto encontrado nesta categoria.</p>
+                <div className="col-span-full text-center py-12">
+                  <div className="max-w-md mx-auto">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
+                    <p className="text-muted-foreground">
+                      Os produtos estão sendo carregados. Tente novamente em alguns instantes.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
@@ -215,20 +177,28 @@ const Index = () => {
                 Array.from({ length: 3 }).map((_, index) => (
                   <SkeletonCard key={`hot-deal-${index}`} />
                 ))
-              ) : (
-                (() => {
-                  const hotDeals = displayProducts.filter(p => p.isHotDeal || (p.originalPrice && p.discount && p.discount > 10));
-                  return hotDeals.length > 0 ? (
-                    hotDeals.slice(0, 3).map((bike, index) => (
-                      <ProductCard key={`hot-deal-${bike.id || index}`} {...bike} />
-                    ))
-                  ) : (
-                    displayProducts.slice(0, 3).map((bike, index) => (
-                      <ProductCard key={`fallback-${bike.id || index}`} {...bike} />
-                    ))
-                  );
-                })()
-              )}
+              ) : (() => {
+                const hotDeals = formattedProducts.filter(p => p.isHotDeal || (p.originalPrice && p.discount && p.discount > 10));
+                return hotDeals.length > 0 ? (
+                  hotDeals.slice(0, 3).map((bike, index) => (
+                    <ProductCard key={`hot-deal-${bike.id || index}`} {...bike} />
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-12">
+                    <div className="max-w-md mx-auto">
+                      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                        </svg>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">Nenhuma oferta disponível</h3>
+                      <p className="text-muted-foreground">
+                        Não há produtos com desconto no momento.
+                      </p>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </section>
