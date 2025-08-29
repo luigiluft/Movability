@@ -14,10 +14,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 const adminItems = [
-  { title: 'Configuração Shopify', value: 'shopify', icon: Settings },
+  { title: 'Shopify & Sync', value: 'shopify', icon: Settings },
   { title: 'Produtos', value: 'products', icon: Package },
   { title: 'Seções Dinâmicas', value: 'sections', icon: Layout },
-  { title: 'Sincronização', value: 'sync', icon: RefreshCw },
   { title: 'Compradores', value: 'customers', icon: Users },
   { title: 'Aparência', value: 'appearance', icon: Palette },
   { title: 'Debug', value: 'debug', icon: Bug },

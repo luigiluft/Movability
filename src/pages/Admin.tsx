@@ -17,7 +17,7 @@ import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
-import { SyncManagement } from '@/components/admin/SyncManagement';
+import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -305,96 +305,13 @@ const Admin = () => {
     switch (currentTab) {
       case 'shopify':
         return (
-          <div className="space-y-6">
-            <ConfigurationStatus 
-              config={shopifyConfig}
-              onTestComplete={(success) => {
-                console.log('📊 Teste de integração concluído:', success ? 'Sucesso' : 'Falhou');
-              }}
-            />
-            
-            <ShopifyStatus config={shopifyConfig} />
-            
-            <Card className="bg-card/50 backdrop-blur-sm border-border/40">
-              <CardHeader>
-                <CardTitle>Configuração do Shopify</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="store_url">URL da Loja (sem https://)</Label>
-                    <Input
-                      id="store_url"
-                      value={shopifyConfig.store_url}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_url: e.target.value }))}
-                      placeholder="minha-loja.myshopify.com"
-                      className="bg-background/50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="storefront_access_token">Storefront Access Token</Label>
-                    <Input
-                      id="storefront_access_token"
-                      type="password"
-                      value={shopifyConfig.storefront_access_token}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, storefront_access_token: e.target.value }))}
-                      placeholder="shpat_..."
-                      className="bg-background/50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="store_name">Nome da Loja</Label>
-                    <Input
-                      id="store_name"
-                      value={shopifyConfig.store_name}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, store_name: e.target.value }))}
-                      placeholder="Minha Loja de Bicicletas"
-                      className="bg-background/50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="currency">Moeda</Label>
-                    <Input
-                      id="currency"
-                      value={shopifyConfig.currency}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, currency: e.target.value }))}
-                      placeholder="BRL"
-                      className="bg-background/50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="domain">Domínio Personalizado</Label>
-                    <Input
-                      id="domain"
-                      value={shopifyConfig.domain}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, domain: e.target.value }))}
-                      placeholder="www.minhaloja.com.br"
-                      className="bg-background/50"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="logo_url">URL do Logo</Label>
-                    <Input
-                      id="logo_url"
-                      value={shopifyConfig.logo_url}
-                      onChange={(e) => setShopifyConfig(prev => ({ ...prev, logo_url: e.target.value }))}
-                      placeholder="https://..."
-                      className="bg-background/50"
-                    />
-                  </div>
-                </div>
-                <Button onClick={saveShopifyConfig} disabled={loading}>
-                  {loading ? 'Salvando...' : 'Salvar Configurações'}
-                </Button>
-                
-                {lastSaved && (
-                  <div className="text-sm text-muted-foreground mt-2">
-                    Última atualização: {lastSaved.toLocaleString('pt-BR')}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          <ShopifyManagement
+            config={shopifyConfig}
+            onConfigChange={setShopifyConfig}
+            onSave={saveShopifyConfig}
+            loading={loading}
+            lastSaved={lastSaved}
+          />
         );
 
       case 'products':
@@ -423,9 +340,6 @@ const Admin = () => {
 
       case 'appearance':
         return <AppearanceCustomization />;
-
-      case 'sync':
-        return <SyncManagement />;
 
       case 'debug':
         return <DebugConsole />;
