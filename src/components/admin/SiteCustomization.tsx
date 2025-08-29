@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -23,7 +23,11 @@ import {
   ArrowLeft,
   Megaphone,
   Sparkles,
-  FileText
+  FileText,
+  Home,
+  Monitor,
+  Tablet,
+  Smartphone
 } from 'lucide-react';
 import { SectionEditor } from './SectionEditor';
 import { SectionPreview } from './SectionPreview';
@@ -96,9 +100,9 @@ export const SiteCustomization = () => {
   const [sections, setSections] = useState<SiteSection[]>([]);
   const [selectedSection, setSelectedSection] = useState<SiteSection | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [activeTab, setActiveTab] = useState('overview');
   const [editMode, setEditMode] = useState<'content' | 'banner' | 'hero' | null>(null);
   const [contentData, setContentData] = useState<ContentData[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Convert new format to legacy format for ContentEditor compatibility
   const convertToLegacyFormat = (section: SiteSection): { 
@@ -350,14 +354,12 @@ export const SiteCustomization = () => {
   const handleSectionSelect = (section: SiteSection, mode: 'content' | 'banner' | 'hero') => {
     setSelectedSection(section);
     setEditMode(mode);
-    setActiveTab('editor');
   };
 
   const handleBack = () => {
     console.log('handleBack called'); // Debug log
     setSelectedSection(null);
     setEditMode(null);
-    setActiveTab('overview');
   };
 
   const previewSite = () => {
@@ -467,389 +469,493 @@ export const SiteCustomization = () => {
     return items;
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold">🎨 Personalização do Site</h2>
-          <p className="text-muted-foreground">
-            Personalize todas as seções do seu site de forma visual e intuitiva
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={previewSite}>
-            <Eye className="h-4 w-4 mr-2" />
-            Ver Site
-          </Button>
-          <Button onClick={loadSections} disabled={loading}>
-            <Save className="h-4 w-4 mr-2" />
-            {loading ? 'Carregando...' : 'Atualizar'}
+  // Breadcrumbs component
+  const renderBreadcrumbs = () => {
+    const breadcrumbs = [];
+    
+    breadcrumbs.push({
+      label: 'Personalização do Site',
+      onClick: () => handleBack(),
+      active: !selectedSection
+    });
+    
+    if (selectedSection) {
+      breadcrumbs.push({
+        label: selectedSection.section_title,
+        onClick: () => {
+          if (editMode && (selectedSection.section_key === 'header' || selectedSection.section_key === 'hero')) {
+            setEditMode(null);
+          }
+        },
+        active: !editMode || (selectedSection.section_key !== 'header' && selectedSection.section_key !== 'hero')
+      });
+      
+      if (editMode) {
+        const modeLabel = editMode === 'banner' ? 'Banner Promocional' : 
+                         editMode === 'hero' ? 'Hero Slides' : 'Conteúdo';
+        breadcrumbs.push({
+          label: modeLabel,
+          active: true
+        });
+      }
+    }
+    
+    return (
+      <nav className="flex items-center space-x-2 text-sm mb-6" aria-label="Breadcrumb">
+        <Home className="w-4 h-4 text-muted-foreground" />
+        {breadcrumbs.map((crumb, index) => (
+          <div key={index} className="flex items-center">
+            {index > 0 && <ChevronRight className="w-4 h-4 mx-2 text-muted-foreground" />}
+            {crumb.active ? (
+              <span className="text-foreground font-medium">{crumb.label}</span>
+            ) : (
+              <button 
+                onClick={crumb.onClick}
+                className="text-muted-foreground hover:text-primary transition-colors"
+              >
+                {crumb.label}
+              </button>
+            )}
+          </div>
+        ))}
+      </nav>
+    );
+  };
+
+  // Sidebar navigation component
+  const renderSidebar = () => (
+    <div className={`bg-background border-r transition-all duration-300 ${sidebarCollapsed ? 'w-16' : 'w-80'}`}>
+      <div className="p-4 border-b">
+        <div className="flex items-center justify-between">
+          {!sidebarCollapsed && (
+            <h3 className="font-semibold text-sm">Seções do Site</h3>
+          )}
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="h-8 w-8 p-0"
+          >
+            <ChevronRight className={`h-4 w-4 transition-transform ${sidebarCollapsed ? '' : 'rotate-180'}`} />
           </Button>
         </div>
       </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="editor">Editor</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-6">
-          {/* Section Cards Grid - Organized by Visual Hierarchy */}
-          <div className="space-y-8">
-            {/* Website Structure Header */}
-            <div className="text-center">
-              <h3 className="text-xl font-semibold mb-2">🏗️ Estrutura do Site</h3>
-              <p className="text-muted-foreground">Organize as seções na ordem que aparecem no site</p>
-            </div>
-
-            {/* Sections organized by hierarchy */}
-            <div className="space-y-4">
-              {sections
-                .sort((a, b) => a.sort_order - b.sort_order)
-                .map((section, index) => {
-                  const Icon = getSectionIcon(section.section_type);
-                  const status = getSectionStatus(section);
-                  const filledFields = section.content_fields?.filter(field => field.field_value && field.field_value.trim() !== '').length || 0;
-                  const totalFields = section.content_fields?.length || 0;
-                  
-                  // Create visual connection between sections
-                  const isFirst = index === 0;
-                  const isLast = index === sections.length - 1;
-
-                  return (
-                    <div key={section.id} className="relative">
-                      {/* Connection Line */}
-                      {!isLast && (
-                        <div className="absolute left-8 top-full w-px h-4 bg-border z-0"></div>
-                      )}
+      
+      <ScrollArea className="h-[calc(100vh-8rem)]">
+        <div className="p-2 space-y-1">
+          {sections
+            .sort((a, b) => a.sort_order - b.sort_order)
+            .map((section, index) => {
+              const Icon = getSectionIcon(section.section_type);
+              const status = getSectionStatus(section);
+              const isSelected = selectedSection?.id === section.id;
+              
+              return (
+                <div key={section.id}>
+                  <Button
+                    variant={isSelected ? "secondary" : "ghost"}
+                    className={`w-full justify-start h-auto p-3 ${sidebarCollapsed ? 'px-2' : ''}`}
+                    onClick={() => {
+                      if (section.section_key === 'header' || section.section_key === 'hero') {
+                        const items = getSectionContent(section.section_key);
+                        if (items.length === 1) {
+                          handleSectionSelect(section, items[0].mode);
+                        } else {
+                          setSelectedSection(section);
+                          setEditMode(null);
+                        }
+                      } else {
+                        handleSectionSelect(section, 'content');
+                      }
+                    }}
+                  >
+                    <div className="flex items-center gap-3 w-full">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center ${
+                          section.is_active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {index + 1}
+                        </span>
+                        <div className={`p-1 rounded ${isSelected ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>
+                          <Icon className="h-4 w-4" />
+                        </div>
+                      </div>
                       
-                      <Card 
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-lg relative z-10 ${
-                          selectedSection?.id === section.id ? 'ring-2 ring-primary shadow-lg' : ''
-                        } ${
-                          section.is_active ? 'bg-background' : 'bg-muted/30'
-                        }`}
-                        onClick={() => {
-                          // Handle different section types
-                          if (section.section_key === 'header' || section.section_key === 'hero') {
-                            // Show selection for multi-mode sections
-                            const items = getSectionContent(section.section_key);
-                            if (items.length === 1) {
-                              handleSectionSelect(section, items[0].mode);
-                            } else {
-                              setSelectedSection(section);
-                              setActiveTab('editor');
-                            }
-                          } else {
-                            handleSectionSelect(section, 'content');
-                          }
-                        }}
-                      >
-                        <CardContent className="p-6">
-                          <div className="flex items-center gap-4">
-                            {/* Section Number & Icon */}
-                            <div className="flex items-center gap-3">
-                              <div className={`
-                                w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm
-                                ${section.is_active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}
-                              `}>
-                                {index + 1}
-                              </div>
-                              <div className={`p-3 rounded-lg ${section.is_active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                                <Icon className="h-6 w-6" />
-                              </div>
-                            </div>
-
-                            {/* Section Info */}
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <h3 className="text-lg font-semibold">{section.section_title}</h3>
-                                <Badge variant={status.color as any} className="text-xs">
-                                  {status.text}
-                                </Badge>
-                                {section.section_key === 'hero' && (
-                                  <Badge variant="outline" className="text-xs">
-                                    Já Configurado
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-sm text-muted-foreground capitalize mb-3">
-                                {section.section_type === 'content' ? 'Conteúdo Textual' :
-                                 section.section_type === 'hero' ? 'Carrossel Principal' :
-                                 section.section_type === 'products' ? 'Seção de Produtos' :
-                                 section.section_type === 'brands' ? 'Marcas Dinâmicas' :
-                                 section.section_type === 'testimonial' ? 'Depoimento/Citação' :
-                                 section.section_type === 'newsletter' ? 'Inscrição Newsletter' :
-                                 section.section_type === 'footer' ? 'Rodapé com Links' :
-                                 section.section_type}
-                              </p>
-                              
-                              {/* Progress Bar */}
-                              <div className="flex items-center gap-3">
-                                <div className="flex-1">
-                                  <div className="flex items-center justify-between text-xs mb-1">
-                                    <span className="text-muted-foreground">Configuração</span>
-                                    <span className="font-medium">{filledFields}/{totalFields}</span>
-                                  </div>
-                                  <div className="w-full bg-muted rounded-full h-2">
-                                    <div 
-                                      className={`h-2 rounded-full transition-all ${
-                                        filledFields === totalFields ? 'bg-green-500' :
-                                        filledFields > 0 ? 'bg-yellow-500' : 'bg-red-500'
-                                      }`}
-                                      style={{ width: `${totalFields > 0 ? (filledFields / totalFields) * 100 : 0}%` }}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Actions */}
-                            <div className="flex items-center gap-2">
-                              <div className="flex flex-col gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-6 w-6 p-0"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    moveSectionUp(index);
-                                  }}
-                                  disabled={index === 0}
-                                >
-                                  <MoveUp className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-6 w-6 p-0"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    moveSectionDown(index);
-                                  }}
-                                  disabled={index === sections.length - 1}
-                                >
-                                  <MoveDown className="h-3 w-3" />
-                                </Button>
-                              </div>
-                              
-                              <Button
-                                variant={section.is_active ? "secondary" : "outline"}
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleSectionActive(section.id, !section.is_active);
-                                }}
-                              >
-                                {section.is_active ? 'Ativo' : 'Inativo'}
-                              </Button>
-                              
-                              <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </div>
+                      {!sidebarCollapsed && (
+                        <div className="flex-1 text-left">
+                          <div className="font-medium text-sm truncate">{section.section_title}</div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant={status.color as any} className="text-xs px-1 py-0">
+                              {status.text}
+                            </Badge>
+                            {!section.is_active && (
+                              <span className="text-xs text-muted-foreground">Inativo</span>
+                            )}
                           </div>
-                        </CardContent>
-                      </Card>
+                        </div>
+                      )}
                     </div>
-                  );
-                })}
-            </div>
-
-            {/* Quick Actions */}
-            <div className="border-t pt-6">
-              <div className="flex items-center justify-center gap-4">
-                <Button onClick={loadSections} disabled={loading} variant="outline">
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Atualizar Seções
-                </Button>
-                <Button onClick={previewSite} variant="outline">
-                  <Eye className="h-4 w-4 mr-2" />
-                  Ver Site Completo
-                </Button>
-              </div>
-            </div>
+                  </Button>
+                  
+                  {/* Sub-items for multi-mode sections */}
+                  {!sidebarCollapsed && isSelected && (section.section_key === 'header' || section.section_key === 'hero') && !editMode && (
+                    <div className="ml-8 mt-1 space-y-1">
+                      {getSectionContent(section.section_key).map((item) => {
+                        const ItemIcon = item.icon;
+                        return (
+                          <Button
+                            key={item.key}
+                            variant="ghost"
+                            size="sm"
+                            className="w-full justify-start text-xs h-8"
+                            onClick={() => handleSectionSelect(section, item.mode)}
+                          >
+                            <ItemIcon className="w-3 h-3 mr-2" />
+                            {item.label}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+        </div>
+      </ScrollArea>
+      
+      {!sidebarCollapsed && (
+        <div className="p-4 border-t">
+          <div className="space-y-2">
+            <Button onClick={loadSections} disabled={loading} variant="outline" size="sm" className="w-full">
+              <RefreshCw className="h-3 w-3 mr-2" />
+              {loading ? 'Carregando...' : 'Atualizar'}
+            </Button>
+            <Button onClick={previewSite} variant="outline" size="sm" className="w-full">
+              <Eye className="h-3 w-3 mr-2" />
+              Ver Site
+            </Button>
           </div>
-        </TabsContent>
+        </div>
+      )}
+    </div>
+  );
 
-        <TabsContent value="editor" className="space-y-6">
+  // Preview controls component
+  const renderPreviewControls = () => (
+    <div className="flex items-center justify-between mb-4 p-4 bg-muted/30 rounded-lg">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium">Preview:</span>
+        <div className="flex border rounded-lg bg-background">
+          {[
+            { mode: 'desktop' as const, icon: Monitor, label: 'Desktop' },
+            { mode: 'tablet' as const, icon: Tablet, label: 'Tablet' },
+            { mode: 'mobile' as const, icon: Smartphone, label: 'Mobile' }
+          ].map(({ mode, icon: Icon, label }) => (
+            <Button
+              key={mode}
+              variant={previewMode === mode ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setPreviewMode(mode)}
+              className="h-8 px-3"
+            >
+              <Icon className="w-3 h-3 mr-1" />
+              <span className="text-xs">{label}</span>
+            </Button>
+          ))}
+        </div>
+      </div>
+      
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+          <span>Atualização automática</span>
+        </div>
+        
+        <Button variant="outline" size="sm" onClick={previewSite}>
+          <Eye className="w-3 h-3 mr-1" />
+          <span className="text-xs">Abrir Site</span>
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold">🎨 Personalização do Site</h1>
+              <p className="text-muted-foreground text-sm">
+                Personalize todas as seções do seu site de forma visual e intuitiva
+              </p>
+            </div>
+            
+            {selectedSection && (
+              <Button variant="outline" onClick={handleBack} className="gap-2">
+                <ArrowLeft className="w-4 h-4" />
+                Voltar à Visão Geral
+              </Button>
+            )}
+          </div>
+          
+          {renderBreadcrumbs()}
+        </div>
+      </div>
+
+      <div className="flex">
+        {/* Sidebar Navigation */}
+        {renderSidebar()}
+        
+        {/* Main Content Area */}
+        <div className="flex-1 flex flex-col">
           {selectedSection ? (
-            <div className="space-y-6">
-              {/* Back Button */}
-              <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={handleBack} className="gap-2">
-                  <ArrowLeft className="w-4 h-4" />
-                  Voltar
-                </Button>
-                <div>
-                  <h2 className="text-xl font-semibold">{selectedSection.section_title}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedSection.section_type === 'content' ? 'Conteúdo Textual' :
-                     selectedSection.section_type === 'hero' ? 'Carrossel Principal' :
-                     selectedSection.section_type === 'products' ? 'Seção de Produtos' :
-                     selectedSection.section_type === 'brands' ? 'Marcas Dinâmicas' :
-                     selectedSection.section_type === 'testimonial' ? 'Depoimento/Citação' :
-                     selectedSection.section_type === 'newsletter' ? 'Inscrição Newsletter' :
-                     selectedSection.section_type === 'footer' ? 'Rodapé com Links' :
-                     selectedSection.section_type}
-                  </p>
-                </div>
-              </div>
-
-              {/* Multi-mode sections show option selection */}
-              {(selectedSection.section_key === 'header' || selectedSection.section_key === 'hero') && !editMode ? (
-                <div className="grid gap-4">
-                  <h3 className="text-lg font-medium">Escolha o que deseja editar:</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {getSectionContent(selectedSection.section_key).map((item) => {
-                      const ItemIcon = item.icon;
-                      return (
-                        <Card 
-                          key={item.key} 
-                          className="cursor-pointer hover:shadow-lg transition-all"
-                          onClick={() => handleSectionSelect(selectedSection, item.mode)}
-                        >
-                          <CardContent className="p-6">
-                            <div className="flex items-center gap-4">
-                              <div className="p-3 rounded-lg bg-primary/10">
-                                <ItemIcon className="w-6 h-6 text-primary" />
+            <>
+              {/* Editor Section */}
+              <div className="p-6 border-b bg-muted/20">
+                {/* Multi-mode section selection */}
+                {(selectedSection.section_key === 'header' || selectedSection.section_key === 'hero') && !editMode ? (
+                  <div className="max-w-4xl">
+                    <div className="mb-6">
+                      <h2 className="text-xl font-semibold mb-2">{selectedSection.section_title}</h2>
+                      <p className="text-muted-foreground">Escolha o que deseja editar nesta seção:</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {getSectionContent(selectedSection.section_key).map((item) => {
+                        const ItemIcon = item.icon;
+                        return (
+                          <Card 
+                            key={item.key} 
+                            className="cursor-pointer hover:shadow-md hover:border-primary/50 transition-all"
+                            onClick={() => handleSectionSelect(selectedSection, item.mode)}
+                          >
+                            <CardContent className="p-6">
+                              <div className="flex items-center gap-4">
+                                <div className="p-3 rounded-lg bg-primary/10">
+                                  <ItemIcon className="w-6 h-6 text-primary" />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-medium mb-1">{item.label}</h3>
+                                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                                </div>
+                                <ChevronRight className="w-5 h-5 text-muted-foreground" />
                               </div>
-                              <div>
-                                <h4 className="font-medium">{item.label}</h4>
-                                <p className="text-sm text-muted-foreground">{item.description}</p>
-                              </div>
-                              <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto" />
-                            </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  {/* Editor Panel */}
-                  <Card className="h-fit">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Settings className="h-5 w-5" />
-                        Editar: {selectedSection.section_title}
+                ) : (
+                  /* Editor Interface */
+                  <div className="max-w-4xl">
+                    <div className="mb-6">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h2 className="text-xl font-semibold">{selectedSection.section_title}</h2>
                         {editMode && (
-                          <Badge variant="outline" className="ml-2">
-                            {editMode === 'banner' ? 'Banner' : 
+                          <Badge variant="outline">
+                            {editMode === 'banner' ? 'Banner Promocional' : 
                              editMode === 'hero' ? 'Hero Slides' : 'Conteúdo'}
                           </Badge>
                         )}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ScrollArea className="h-[700px] pr-4">
-                        {selectedSection.section_key === 'top_brands' ? (
-                          <BrandManagement />
-                        ) : (
-                          renderEditor()
-                        )}
-                      </ScrollArea>
-                    </CardContent>
-                  </Card>
-                  
-                  {/* Preview Panel */}
-                  <div className="space-y-6">
-                    {renderPreview()}
+                      </div>
+                      <p className="text-muted-foreground text-sm">
+                        {selectedSection.section_type === 'content' ? 'Edite o conteúdo textual desta seção' :
+                         selectedSection.section_type === 'hero' ? 'Configure o carrossel principal' :
+                         selectedSection.section_type === 'products' ? 'Configure a exibição de produtos' :
+                         selectedSection.section_type === 'brands' ? 'Gerencie as marcas dinâmicas' :
+                         selectedSection.section_type === 'testimonial' ? 'Configure depoimentos' :
+                         selectedSection.section_type === 'newsletter' ? 'Configure inscrição newsletter' :
+                         selectedSection.section_type === 'footer' ? 'Configure links do rodapé' :
+                         'Configure esta seção'}
+                      </p>
+                    </div>
                     
-                    {/* Quick Actions */}
                     <Card>
-                      <CardContent className="pt-6">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
-                            <span className="text-sm text-muted-foreground">
-                              Preview sincronizado
-                            </span>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={handleBack}
-                            >
-                              ← Voltar
-                            </Button>
-                            <Button 
-                              size="sm" 
-                              onClick={previewSite}
-                            >
-                              <Eye className="h-3 w-3 mr-1" />
-                              Ver Site
-                            </Button>
-                          </div>
-                        </div>
+                      <CardContent className="p-6">
+                        <ScrollArea className="h-[500px] pr-4">
+                          {selectedSection.section_key === 'top_brands' ? (
+                            <BrandManagement />
+                          ) : (
+                            renderEditor()
+                          )}
+                        </ScrollArea>
                       </CardContent>
                     </Card>
                   </div>
+                )}
+              </div>
+              
+              {/* Full-Width Preview Section */}
+              {editMode && (
+                <div className="p-6 bg-background">
+                  {renderPreviewControls()}
+                  
+                  <div className="border rounded-lg overflow-hidden bg-background">
+                    <div 
+                      className={`mx-auto transition-all duration-300 ${
+                        previewMode === 'desktop' ? 'w-full' :
+                        previewMode === 'tablet' ? 'w-[768px]' : 'w-[375px]'
+                      }`}
+                    >
+                      {renderPreview()}
+                    </div>
+                  </div>
                 </div>
               )}
-            </div>
+            </>
           ) : (
-            <Card>
-              <CardContent className="flex items-center justify-center h-64">
-                <div className="text-center">
-                  <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Selecione uma Seção</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Escolha uma seção na Visão Geral para começar a editar
-                  </p>
-                  <Button onClick={() => setActiveTab('overview')} variant="outline">
-                    Ver Todas as Seções
-                  </Button>
+            /* Overview - All Sections */
+            <div className="p-6">
+              <div className="max-w-6xl mx-auto">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-semibold mb-2">🏗️ Estrutura do Site</h2>
+                  <p className="text-muted-foreground">Organize e configure as seções na ordem que aparecem no site</p>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
 
-        <TabsContent value="preview" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                Preview do Site Completo
-                <div className="flex gap-2">
-                  {(['desktop', 'tablet', 'mobile'] as const).map((mode) => (
-                    <Button
-                      key={mode}
-                      size="sm"
-                      variant={previewMode === mode ? "default" : "outline"}
-                      onClick={() => setPreviewMode(mode)}
-                    >
-                      {mode}
-                    </Button>
-                  ))}
-                  <Button variant="outline" onClick={previewSite}>
-                    <Eye className="h-4 w-4 mr-2" />
-                    Abrir Site
-                  </Button>
+                <div className="space-y-4">
+                  {sections
+                    .sort((a, b) => a.sort_order - b.sort_order)
+                    .map((section, index) => {
+                      const Icon = getSectionIcon(section.section_type);
+                      const status = getSectionStatus(section);
+                      const filledFields = section.content_fields?.filter(field => field.field_value && field.field_value.trim() !== '').length || 0;
+                      const totalFields = section.content_fields?.length || 0;
+                      
+                      return (
+                        <div key={section.id} className="relative">
+                          {/* Connection Line */}
+                          {index < sections.length - 1 && (
+                            <div className="absolute left-8 top-full w-px h-4 bg-border z-0"></div>
+                          )}
+                          
+                          <Card 
+                            className={`cursor-pointer transition-all duration-200 hover:shadow-lg relative z-10 ${
+                              section.is_active ? 'bg-background border-border' : 'bg-muted/30 border-muted'
+                            }`}
+                            onClick={() => {
+                              if (section.section_key === 'header' || section.section_key === 'hero') {
+                                const items = getSectionContent(section.section_key);
+                                if (items.length === 1) {
+                                  handleSectionSelect(section, items[0].mode);
+                                } else {
+                                  setSelectedSection(section);
+                                }
+                              } else {
+                                handleSectionSelect(section, 'content');
+                              }
+                            }}
+                          >
+                            <CardContent className="p-6">
+                              <div className="flex items-center gap-4">
+                                {/* Section Number & Icon */}
+                                <div className="flex items-center gap-3">
+                                  <div className={`
+                                    w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm
+                                    ${section.is_active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}
+                                  `}>
+                                    {index + 1}
+                                  </div>
+                                  <div className={`p-3 rounded-lg ${section.is_active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                                    <Icon className="h-6 w-6" />
+                                  </div>
+                                </div>
+
+                                {/* Section Info */}
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-3 mb-2">
+                                    <h3 className="text-lg font-semibold">{section.section_title}</h3>
+                                    <Badge variant={status.color as any} className="text-xs">
+                                      {status.text}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm text-muted-foreground capitalize mb-3">
+                                    {section.section_type === 'content' ? 'Conteúdo Textual' :
+                                     section.section_type === 'hero' ? 'Carrossel Principal' :
+                                     section.section_type === 'products' ? 'Seção de Produtos' :
+                                     section.section_type === 'brands' ? 'Marcas Dinâmicas' :
+                                     section.section_type === 'testimonial' ? 'Depoimento/Citação' :
+                                     section.section_type === 'newsletter' ? 'Inscrição Newsletter' :
+                                     section.section_type === 'footer' ? 'Rodapé com Links' :
+                                     section.section_type}
+                                  </p>
+                                  
+                                  {/* Progress Bar */}
+                                  <div className="flex items-center gap-3">
+                                    <div className="flex-1">
+                                      <div className="flex items-center justify-between text-xs mb-1">
+                                        <span className="text-muted-foreground">Configuração</span>
+                                        <span className="font-medium">{filledFields}/{totalFields}</span>
+                                      </div>
+                                      <div className="w-full bg-muted rounded-full h-2">
+                                        <div 
+                                          className={`h-2 rounded-full transition-all ${
+                                            filledFields === totalFields ? 'bg-green-500' :
+                                            filledFields > 0 ? 'bg-yellow-500' : 'bg-red-500'
+                                          }`}
+                                          style={{ width: `${totalFields > 0 ? (filledFields / totalFields) * 100 : 0}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="flex items-center gap-2">
+                                  <div className="flex flex-col gap-1">
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-6 w-6 p-0"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        moveSectionUp(index);
+                                      }}
+                                      disabled={index === 0}
+                                    >
+                                      <MoveUp className="h-3 w-3" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-6 w-6 p-0"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        moveSectionDown(index);
+                                      }}
+                                      disabled={index === sections.length - 1}
+                                    >
+                                      <MoveDown className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                  
+                                  <Button
+                                    variant={section.is_active ? "secondary" : "outline"}
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleSectionActive(section.id, !section.is_active);
+                                    }}
+                                  >
+                                    {section.is_active ? 'Ativo' : 'Inativo'}
+                                  </Button>
+                                  
+                                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      );
+                    })}
                 </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className={`mx-auto border rounded-lg overflow-hidden ${
-                previewMode === 'desktop' ? 'max-w-full' :
-                previewMode === 'tablet' ? 'max-w-2xl' : 'max-w-sm'
-              }`}>
-                <iframe 
-                  src="/"
-                  className={`w-full border-0 ${
-                    previewMode === 'desktop' ? 'h-[800px]' :
-                    previewMode === 'tablet' ? 'h-[600px]' : 'h-[700px]'
-                  }`}
-                  title="Site Preview"
-                />
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
