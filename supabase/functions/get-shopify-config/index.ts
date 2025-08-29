@@ -18,6 +18,10 @@ serve(async (req) => {
     const storeDomain = Deno.env.get('SHOPIFY_STORE_DOMAIN');
     const storefrontAccessToken = Deno.env.get('SHOPIFY_STOREFRONT_ACCESS_TOKEN');
 
+    console.log('🔍 Secret debugging:');
+    console.log(`- SHOPIFY_STORE_DOMAIN: ${storeDomain ? `"${storeDomain}"` : 'NOT FOUND'}`);
+    console.log(`- SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${storefrontAccessToken ? `"${storefrontAccessToken.substring(0, 10)}..."` : 'NOT FOUND'}`);
+
     if (!storeDomain || !storefrontAccessToken) {
       console.error('❌ Missing Shopify configuration in secrets');
       console.error(`Store Domain: ${storeDomain ? '✅ Present' : '❌ Missing'}`);
@@ -38,6 +42,8 @@ serve(async (req) => {
 
     // Test connection to Shopify to get fresh store info
     const apiUrl = `https://${storeDomain}/api/2023-10/graphql.json`;
+    console.log(`🌐 API URL: ${apiUrl}`);
+    
     const headers = {
       'Content-Type': 'application/json',
       'X-Shopify-Storefront-Access-Token': storefrontAccessToken,
@@ -56,6 +62,8 @@ serve(async (req) => {
     `;
 
     console.log('🔍 Testing Shopify API connection...');
+    console.log('📋 GraphQL Query:', shopQuery.replace(/\s+/g, ' ').trim());
+    
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers,
@@ -64,12 +72,17 @@ serve(async (req) => {
       })
     });
 
+    console.log(`📡 Response Status: ${response.status} ${response.statusText}`);
+    
     if (!response.ok) {
       console.error(`❌ HTTP Error: ${response.status} ${response.statusText}`);
+      const responseText = await response.text();
+      console.error('❌ Response body:', responseText);
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
 
     const data = await response.json();
+    console.log('📦 Response data:', JSON.stringify(data, null, 2));
     
     if (data.errors) {
       console.error('❌ GraphQL Errors:', data.errors);
