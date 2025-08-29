@@ -14,6 +14,11 @@ import Product from "./pages/Product";
 import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
 import Search from "./pages/Search";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Support from "./pages/Support";
+import News from "./pages/News";
+import NewsArticle from "./pages/NewsArticle";
 
 
 const AppWithAutoSync = () => {
@@ -27,6 +32,11 @@ const AppWithAutoSync = () => {
       <Route path="/auth" element={<Auth />} />
       <Route path="/carrinho" element={<Cart />} />
       <Route path="/busca" element={<Search />} />
+      <Route path="/sobre" element={<About />} />
+      <Route path="/contato" element={<Contact />} />
+      <Route path="/suporte" element={<Support />} />
+      <Route path="/noticias" element={<News />} />
+      <Route path="/noticia/:slug" element={<NewsArticle />} />
       
       <Route path="*" element={<NotFound />} />
     </Routes>
