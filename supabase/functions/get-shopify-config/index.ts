@@ -20,6 +20,8 @@ serve(async (req) => {
 
     if (!storeDomain || !storefrontAccessToken) {
       console.error('❌ Missing Shopify configuration in secrets');
+      console.error(`Store Domain: ${storeDomain ? '✅ Present' : '❌ Missing'}`);
+      console.error(`Access Token: ${storefrontAccessToken ? '✅ Present' : '❌ Missing'}`);
       return new Response(
         JSON.stringify({ 
           success: false, 
@@ -31,6 +33,8 @@ serve(async (req) => {
         }
       );
     }
+
+    console.log(`✅ Configuration loaded - Store: ${storeDomain}`);
 
     // Test connection to Shopify to get fresh store info
     const apiUrl = `https://${storeDomain}/api/2023-10/graphql.json`;
@@ -51,6 +55,7 @@ serve(async (req) => {
       }
     `;
 
+    console.log('🔍 Testing Shopify API connection...');
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers,
@@ -60,18 +65,25 @@ serve(async (req) => {
     });
 
     if (!response.ok) {
+      console.error(`❌ HTTP Error: ${response.status} ${response.statusText}`);
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
 
     const data = await response.json();
     
     if (data.errors) {
+      console.error('❌ GraphQL Errors:', data.errors);
       throw new Error(`GraphQL error: ${data.errors[0]?.message}`);
     }
 
-    const shop = data.data.shop;
+    const shop = data.data?.shop;
+    
+    if (!shop) {
+      console.error('❌ No shop data returned from Shopify');
+      throw new Error('No shop data returned from Shopify API');
+    }
 
-    console.log(`✅ Retrieved fresh config for store: ${shop.name}`);
+    console.log(`✅ Successfully connected to shop: ${shop.name}`);
 
     return new Response(
       JSON.stringify({ 
@@ -80,8 +92,8 @@ serve(async (req) => {
           store_url: storeDomain,
           storefront_access_token: storefrontAccessToken,
           store_name: shop.name,
-          description: shop.description,
-          domain: shop.primaryDomain?.url,
+          description: shop.description || '',
+          domain: shop.primaryDomain?.url || `https://${storeDomain}`,
           currency: 'BRL',
           // Fresh data from Shopify API
           fresh: true,
