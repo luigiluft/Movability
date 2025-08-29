@@ -28,6 +28,7 @@ import teamBikesPhoto from "@/assets/team-bikes-photo.jpg";
 import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
+  const { sections, loadProductsForSection } = useFeaturedSections();
   const {
     products,
     loading,

@@ -12,6 +12,7 @@ import { AdminLayout } from '@/components/admin/AdminLayout';
 import { ProductsTable } from '@/components/admin/ProductsTable';
 import { CategoriesTable } from '@/components/admin/CategoriesTable';
 import { DebugConsole } from '@/components/DebugConsole';
+import { FeaturedSectionsManagement } from '@/components/admin/FeaturedSectionsManagement';
 import { ShopifyStatus } from '@/components/ShopifyStatus';
 import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
@@ -415,7 +416,9 @@ const Admin = () => {
       case 'categories':
         return <CategoriesTable shopifyConfig={shopifyConfig} />;
 
-      case 'customers':
+        case 'sections':
+          return <FeaturedSectionsManagement />;
+        case 'customers':
         return <CustomersManagement />;
 
       case 'appearance':
