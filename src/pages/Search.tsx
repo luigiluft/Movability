@@ -497,7 +497,6 @@ const SearchPage = () => {
                             ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
                             : undefined
                         }
-                        isHotDeal={Boolean(product.compare_at_price && product.compare_at_price > product.price)}
                       />
                     );
                   })}

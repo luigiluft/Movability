@@ -1,0 +1,2 @@
+-- Check if SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_ACCESS_TOKEN secrets exist
+-- First, let's check if we have these secrets stored properly

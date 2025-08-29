@@ -240,8 +240,6 @@ const Category = () => {
                   image={product.image || '/placeholder.svg'}
                   category={product.category}
                   inStock={product.inStock}
-                  isNew={product.isNew}
-                  isHotDeal={product.isHotDeal}
                   discount={product.discount}
                 />
               ))}
