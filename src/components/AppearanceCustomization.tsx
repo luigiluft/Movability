@@ -272,7 +272,7 @@ export const AppearanceCustomization = () => {
       subtitle: '',
       button_text: '',
       button_link: '',
-      collection_id: '',
+      collection_id: null,
       is_active: true,
       sort_order: heroSlides.length
     }]);
@@ -469,14 +469,14 @@ export const AppearanceCustomization = () => {
                 <div>
                   <Label>Coleção do Botão "Ver Coleção"</Label>
                   <Select
-                    value={slide.collection_id || ''}
-                    onValueChange={(value) => updateHeroSlide(index, 'collection_id', value || null)}
+                    value={slide.collection_id || 'none'}
+                    onValueChange={(value) => updateHeroSlide(index, 'collection_id', value === 'none' ? null : value)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione uma coleção (opcional)" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhuma coleção</SelectItem>
+                      <SelectItem value="none">Nenhuma coleção</SelectItem>
                       {collections.map((collection) => (
                         <SelectItem key={collection.id} value={collection.id}>
                           {collection.name}
