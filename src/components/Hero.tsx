@@ -36,7 +36,12 @@ const Hero = () => {
         ascending: true
       });
       if (data && data.length > 0) {
-        setSlides(data);
+        // Ensure all slides have the required fields
+        const slidesWithDefaults = data.map(slide => ({
+          ...slide,
+          button_collection_text: slide.button_collection_text || null
+        }));
+        setSlides(slidesWithDefaults);
       } else {
         // Fallback to default slide
         setSlides([{

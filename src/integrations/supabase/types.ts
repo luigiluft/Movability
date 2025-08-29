@@ -158,6 +158,7 @@ export type Database = {
       }
       hero_slides: {
         Row: {
+          button_collection_text: string | null
           button_link: string | null
           button_text: string | null
           collection_id: string | null
@@ -171,6 +172,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          button_collection_text?: string | null
           button_link?: string | null
           button_text?: string | null
           collection_id?: string | null
@@ -184,6 +186,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          button_collection_text?: string | null
           button_link?: string | null
           button_text?: string | null
           collection_id?: string | null
