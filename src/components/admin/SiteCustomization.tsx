@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Eye, Save, Plus, Settings, Palette, Type, Image, Users, MessageSquare, Mail, Footprints, MoveUp, MoveDown, ChevronRight } from 'lucide-react';
+import { Eye, Save, Plus, Settings, Palette, Type, Image, Users, MessageSquare, Mail, Footprints, MoveUp, MoveDown, ChevronRight, RefreshCw } from 'lucide-react';
 import { SectionEditor } from './SectionEditor';
 import { SectionPreview } from './SectionPreview';
 import { BrandManagement } from './BrandManagement';
@@ -227,111 +227,210 @@ export const SiteCustomization = () => {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
-          {/* Section Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sections.map((section, index) => {
-              const Icon = getSectionIcon(section.section_type);
-              const status = getSectionStatus(section);
-              const filledFields = section.content_fields?.filter(field => field.field_value && field.field_value.trim() !== '').length || 0;
-              const totalFields = section.content_fields?.length || 0;
+          {/* Section Cards Grid - Organized by Visual Hierarchy */}
+          <div className="space-y-8">
+            {/* Website Structure Header */}
+            <div className="text-center">
+              <h3 className="text-xl font-semibold mb-2">🏗️ Estrutura do Site</h3>
+              <p className="text-muted-foreground">Organize as seções na ordem que aparecem no site</p>
+            </div>
 
-              return (
-                <Card 
-                  key={section.id}
-                  className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${selectedSection?.id === section.id ? 'ring-2 ring-primary' : ''}`}
-                  onClick={() => {
-                    setSelectedSection(section);
-                    setActiveTab('editor');
-                  }}
-                >
-                  <CardHeader className="pb-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex flex-col gap-1">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-6 w-6 p-0"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              moveSectionUp(index);
-                            }}
-                            disabled={index === 0}
-                          >
-                            <MoveUp className="h-3 w-3" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-6 w-6 p-0"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              moveSectionDown(index);
-                            }}
-                            disabled={index === sections.length - 1}
-                          >
-                            <MoveDown className="h-3 w-3" />
-                          </Button>
-                        </div>
-                        <div className={`p-2 rounded-lg ${section.is_active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                          <Icon className="h-5 w-5" />
-                        </div>
-                      </div>
-                      <Badge variant={status.color as any}>
-                        {status.text}
-                      </Badge>
+            {/* Sections organized by hierarchy */}
+            <div className="space-y-4">
+              {sections
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map((section, index) => {
+                  const Icon = getSectionIcon(section.section_type);
+                  const status = getSectionStatus(section);
+                  const filledFields = section.content_fields?.filter(field => field.field_value && field.field_value.trim() !== '').length || 0;
+                  const totalFields = section.content_fields?.length || 0;
+                  
+                  // Create visual connection between sections
+                  const isFirst = index === 0;
+                  const isLast = index === sections.length - 1;
+
+                  return (
+                    <div key={section.id} className="relative">
+                      {/* Connection Line */}
+                      {!isLast && (
+                        <div className="absolute left-8 top-full w-px h-4 bg-border z-0"></div>
+                      )}
+                      
+                      <Card 
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-lg relative z-10 ${
+                          selectedSection?.id === section.id ? 'ring-2 ring-primary shadow-lg' : ''
+                        } ${
+                          section.is_active ? 'bg-background' : 'bg-muted/30'
+                        }`}
+                        onClick={() => {
+                          setSelectedSection(section);
+                          setActiveTab('editor');
+                        }}
+                      >
+                        <CardContent className="p-6">
+                          <div className="flex items-center gap-4">
+                            {/* Section Number & Icon */}
+                            <div className="flex items-center gap-3">
+                              <div className={`
+                                w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm
+                                ${section.is_active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}
+                              `}>
+                                {index + 1}
+                              </div>
+                              <div className={`p-3 rounded-lg ${section.is_active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                                <Icon className="h-6 w-6" />
+                              </div>
+                            </div>
+
+                            {/* Section Info */}
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-lg font-semibold">{section.section_title}</h3>
+                                <Badge variant={status.color as any} className="text-xs">
+                                  {status.text}
+                                </Badge>
+                                {section.section_key === 'hero' && (
+                                  <Badge variant="outline" className="text-xs">
+                                    Já Configurado
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-muted-foreground capitalize mb-3">
+                                {section.section_type === 'content' ? 'Conteúdo Textual' :
+                                 section.section_type === 'hero' ? 'Carrossel Principal' :
+                                 section.section_type === 'products' ? 'Seção de Produtos' :
+                                 section.section_type === 'brands' ? 'Marcas Dinâmicas' :
+                                 section.section_type === 'testimonial' ? 'Depoimento/Citação' :
+                                 section.section_type === 'newsletter' ? 'Inscrição Newsletter' :
+                                 section.section_type === 'footer' ? 'Rodapé com Links' :
+                                 section.section_type}
+                              </p>
+                              
+                              {/* Progress Bar */}
+                              <div className="flex items-center gap-3">
+                                <div className="flex-1">
+                                  <div className="flex items-center justify-between text-xs mb-1">
+                                    <span className="text-muted-foreground">Configuração</span>
+                                    <span className="font-medium">{filledFields}/{totalFields}</span>
+                                  </div>
+                                  <div className="w-full bg-muted rounded-full h-2">
+                                    <div 
+                                      className={`h-2 rounded-full transition-all ${
+                                        filledFields === totalFields ? 'bg-green-500' :
+                                        filledFields > 0 ? 'bg-yellow-500' : 'bg-red-500'
+                                      }`}
+                                      style={{ width: `${totalFields > 0 ? (filledFields / totalFields) * 100 : 0}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center gap-2">
+                              <div className="flex flex-col gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    moveSectionUp(index);
+                                  }}
+                                  disabled={index === 0}
+                                >
+                                  <MoveUp className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 p-0"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    moveSectionDown(index);
+                                  }}
+                                  disabled={index === sections.length - 1}
+                                >
+                                  <MoveDown className="h-3 w-3" />
+                                </Button>
+                              </div>
+                              
+                              <Button
+                                variant={section.is_active ? "secondary" : "outline"}
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleSectionActive(section.id, !section.is_active);
+                                }}
+                              >
+                                {section.is_active ? 'Ativo' : 'Inativo'}
+                              </Button>
+                              
+                              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
-                    <CardTitle className="text-lg flex items-center justify-between">
-                      {section.section_title}
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Campos preenchidos</span>
-                        <span className="font-semibold">{filledFields}/{totalFields}</span>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2">
-                        <div 
-                          className="bg-primary h-2 rounded-full transition-all"
-                          style={{ width: `${totalFields > 0 ? (filledFields / totalFields) * 100 : 0}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground capitalize">
-                          {section.section_type}
-                        </span>
-                        <Button
-                          size="sm"
-                          variant={section.is_active ? "secondary" : "outline"}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleSectionActive(section.id, !section.is_active);
-                          }}
-                        >
-                          {section.is_active ? 'Desativar' : 'Ativar'}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  );
+                })}
+            </div>
+
+            {/* Quick Actions */}
+            <div className="border-t pt-6">
+              <div className="flex items-center justify-center gap-4">
+                <Button onClick={loadSections} disabled={loading} variant="outline">
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Atualizar Seções
+                </Button>
+                <Button onClick={previewSite} variant="outline">
+                  <Eye className="h-4 w-4 mr-2" />
+                  Ver Site Completo
+                </Button>
+              </div>
+            </div>
           </div>
         </TabsContent>
 
         <TabsContent value="editor" className="space-y-6">
           {selectedSection ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {/* Editor Panel */}
+              <Card className="h-fit">
                 <CardHeader>
-                  <CardTitle>Editar: {selectedSection.section_title}</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="h-5 w-5" />
+                    Editar: {selectedSection.section_title}
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Tipo: {selectedSection.section_type === 'content' ? 'Conteúdo Textual' :
+                           selectedSection.section_type === 'hero' ? 'Carrossel Principal' :
+                           selectedSection.section_type === 'products' ? 'Seção de Produtos' :
+                           selectedSection.section_type === 'brands' ? 'Marcas Dinâmicas' :
+                           selectedSection.section_type === 'testimonial' ? 'Depoimento/Citação' :
+                           selectedSection.section_type === 'newsletter' ? 'Inscrição Newsletter' :
+                           selectedSection.section_type === 'footer' ? 'Rodapé com Links' :
+                           selectedSection.section_type}
+                  </p>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[600px] pr-4">
+                  <ScrollArea className="h-[700px] pr-4">
                     {selectedSection.section_key === 'top_brands' ? (
                       <BrandManagement />
+                    ) : selectedSection.section_key === 'hero' ? (
+                      <div className="text-center py-12">
+                        <div className="text-4xl mb-4">🎬</div>
+                        <h3 className="text-lg font-semibold mb-2">Hero Section</h3>
+                        <p className="text-muted-foreground mb-4">
+                          Esta seção já está configurada através do gerenciamento de slides
+                        </p>
+                        <Button 
+                          onClick={() => window.open('/admin?tab=content', '_blank')}
+                          variant="outline"
+                        >
+                          Gerenciar Slides do Hero
+                        </Button>
+                      </div>
                     ) : (
                       <SectionEditor 
                         section={selectedSection}
@@ -342,50 +441,66 @@ export const SiteCustomization = () => {
                 </CardContent>
               </Card>
               
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    Preview
-                    <div className="flex gap-2">
-                      {(['desktop', 'tablet', 'mobile'] as const).map((mode) => (
-                        <Button
-                          key={mode}
-                          size="sm"
-                          variant={previewMode === mode ? "default" : "outline"}
-                          onClick={() => setPreviewMode(mode)}
+              {/* Preview Panel */}
+              <div className="space-y-6">
+                <SectionPreview 
+                  title={selectedSection.section_title}
+                  collectionId={null}
+                  sectionName={selectedSection.section_key}
+                  visualSettings={{
+                    visual_theme: 'light',
+                    layout_style: 'grid-3x3',
+                    accent_color: '#6BA14A',
+                    spacing: 'normal',
+                    show_prices: true,
+                    show_discount: true
+                  }}
+                  isVisible={selectedSection.is_active}
+                />
+                
+                {/* Quick Actions */}
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                        <span className="text-sm text-muted-foreground">
+                          Preview sincronizado
+                        </span>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setActiveTab('overview')}
                         >
-                          {mode}
+                          ← Voltar
                         </Button>
-                      ))}
+                        <Button 
+                          size="sm" 
+                          onClick={previewSite}
+                        >
+                          <Eye className="h-3 w-3 mr-1" />
+                          Ver Site
+                        </Button>
+                      </div>
                     </div>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <SectionPreview 
-                    title={selectedSection.section_title}
-                    collectionId={null}
-                    sectionName={selectedSection.section_key}
-                    visualSettings={{
-                      visual_theme: 'light',
-                      layout_style: 'grid-3x3',
-                      accent_color: '#6BA14A',
-                      spacing: 'normal',
-                      show_prices: true,
-                      show_discount: true
-                    }}
-                    isVisible={selectedSection.is_active}
-                  />
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           ) : (
             <Card>
               <CardContent className="flex items-center justify-center h-64">
                 <div className="text-center">
                   <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">
-                    Selecione uma seção na Visão Geral para começar a editar
+                  <h3 className="text-lg font-semibold mb-2">Selecione uma Seção</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Escolha uma seção na Visão Geral para começar a editar
                   </p>
+                  <Button onClick={() => setActiveTab('overview')} variant="outline">
+                    Ver Todas as Seções
+                  </Button>
                 </div>
               </CardContent>
             </Card>
