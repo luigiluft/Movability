@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Eye, ShoppingCart, Star } from "lucide-react";
@@ -43,7 +44,9 @@ const ProductCard = ({
   const { toast } = useToast();
   const { addToCart } = useShopify();
 
-  const handleLike = () => {
+  const handleLike = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     setIsLiked(!isLiked);
     toast({
       title: isLiked ? "Removido dos favoritos" : "Adicionado aos favoritos",
@@ -52,7 +55,9 @@ const ProductCard = ({
     });
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (!inStock) return;
     
     setIsLoading(true);
@@ -118,14 +123,18 @@ const ProductCard = ({
   };
 
   return (
-    <article 
-      ref={cardRef}
-      className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col h-full focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      role="article"
-      aria-labelledby={`product-title-${productData.id}`}
+    <Link 
+      to={`/produto/${id || title.toLowerCase().replace(/\s+/g, '-')}`}
+      className="block h-full"
     >
+      <article 
+        ref={cardRef}
+        className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col h-full focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        role="article"
+        aria-labelledby={`product-title-${productData.id}`}
+      >
       {/* Product Image */}
       <div className="relative aspect-square overflow-hidden bg-muted">
         {!imageLoaded && (
@@ -205,6 +214,10 @@ const ProductCard = ({
               <Button
                 variant="ghost"
                 size="icon"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 className="min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 touch-target"
                 aria-label="Ver produto"
               >
@@ -305,6 +318,7 @@ const ProductCard = ({
         </div>
       </div>
     </article>
+    </Link>
   );
 };
 

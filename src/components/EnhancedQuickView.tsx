@@ -313,16 +313,6 @@ const EnhancedQuickView = ({ product, trigger, className }: EnhancedQuickViewPro
                   )}
                 </Button>
 
-                {/* View Full Product */}
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => {
-                    window.location.href = `/produto/${product.id}`;
-                  }}
-                >
-                  Ver Produto Completo
-                </Button>
               </div>
             </div>
           </div>
