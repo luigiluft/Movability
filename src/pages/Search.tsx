@@ -47,6 +47,7 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
   const [sortBy, setSortBy] = useState('relevance');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [categories, setCategories] = useState<{id: string, name: string}[]>([]);
+  const [currentCollection, setCurrentCollection] = useState<{id: string, name: string} | null>(null);
 
   const [priceRange, setPriceRange] = useState([0, 10000]);
   const [selectedVendor, setSelectedVendor] = useState('');
@@ -55,16 +56,22 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
   const [vendors, setVendors] = useState<string[]>([]);
   const [productTypes, setProductTypes] = useState<string[]>([]);
 
-  // Load categories and products based on search params or prop
+  // Load categories first, then products
   useEffect(() => {
     loadCategories();
-    
+  }, []);
+
+  // Handle URL changes and load products
+  useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
     const query = searchParams.get('q');
     const collection = searchParams.get('collection') || collectionName;
     
-    if (collection) {
+    if (collection && categories.length > 0) {
       setSelectedCategory(collection);
+      findCollectionByName(collection);
+    } else if (!collection) {
+      setCurrentCollection(null);
     }
     
     if (query) {
@@ -75,7 +82,7 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
     } else {
       loadAllProducts();
     }
-  }, [location.search, collectionName]);
+  }, [location.search, collectionName, categories]);
 
   useEffect(() => {
     applyFilters();
@@ -94,6 +101,13 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
     } catch (error) {
       console.error('Error loading categories:', error);
     }
+  };
+
+  const findCollectionByName = (collectionName: string) => {
+    const collection = categories.find(cat => 
+      cat.name.toLowerCase() === collectionName.toLowerCase()
+    );
+    setCurrentCollection(collection || null);
   };
 
   const loadAllProducts = async () => {
@@ -260,18 +274,21 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
   const filteredProducts = applyFilters();
   const query = searchParams.get('q') || '';
   const collection = searchParams.get('collection') || collectionName || '';
+  
+  // Get the display name for the collection
+  const collectionDisplayName = currentCollection?.name || collection;
 
   return (
     <>
       <Helmet>
         <title>
-          {collection ? `${collection} - Produtos` : query ? `Busca: ${query}` : 'Buscar Produtos'} - Bike Shop
+          {collectionDisplayName ? `${collectionDisplayName} - Produtos` : query ? `Busca: ${query}` : 'Buscar Produtos'} - Bike Shop
         </title>
         <meta 
           name="description" 
           content={
-            collection 
-              ? `Produtos da coleção ${collection}. Encontre os melhores produtos de ciclismo.`
+            collectionDisplayName 
+              ? `Produtos da coleção ${collectionDisplayName}. Encontre os melhores produtos de ciclismo.`
               : query 
                 ? `Resultados da busca por "${query}". Encontre os melhores produtos de ciclismo.`
                 : 'Busque produtos de ciclismo. Encontre bicicletas, componentes, acessórios e muito mais.'
@@ -286,8 +303,8 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
           {/* Search Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-4">
-              {collection 
-                ? `Coleção: ${collection}` 
+              {collectionDisplayName 
+                ? `Coleção: ${collectionDisplayName}` 
                 : query 
                   ? `Resultados para "${query}"` 
                   : 'Todos os Produtos'
@@ -457,9 +474,9 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
                           Busca: {query}
                         </Badge>
                       )}
-                      {collection && (
+                       {collectionDisplayName && (
                         <Badge variant="secondary">
-                          Coleção: {collection}
+                          Coleção: {collectionDisplayName}
                         </Badge>
                       )}
                     </div>
