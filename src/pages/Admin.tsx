@@ -334,9 +334,7 @@ const Admin = () => {
 
       case 'sections':
         return <FeaturedSectionsManagement />;
-      case 'content':
-        return <ContentManagement />;
-        case 'customers':
+      case 'customers':
         return <CustomersManagement />;
 
       case 'appearance':
