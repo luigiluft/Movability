@@ -90,6 +90,7 @@ interface ContentData {
 }
 
 export const SiteCustomization = () => {
+  console.log('SiteCustomization component rendering'); // Debug log
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [sections, setSections] = useState<SiteSection[]>([]);
@@ -353,6 +354,7 @@ export const SiteCustomization = () => {
   };
 
   const handleBack = () => {
+    console.log('handleBack called'); // Debug log
     setSelectedSection(null);
     setEditMode(null);
     setActiveTab('overview');
