@@ -170,7 +170,7 @@ const DynamicNavigationMenu = () => {
           const IconComponent = getIconForCollection(collection.name);
           return (
             <NavigationMenuItem key={collection.id}>
-              <Link to={`/busca?categoria=${encodeURIComponent(collection.name)}`}>
+              <Link to={`/collection/${encodeURIComponent(collection.name)}`}>
                 <Button 
                   variant="ghost" 
                   className="h-10 px-3 text-sm font-medium hover:bg-accent/50 gap-2"
@@ -201,17 +201,17 @@ const DynamicNavigationMenu = () => {
                       {collectionGroup.map((collection) => {
                         const IconComponent = getIconForCollection(collection.name);
                         return (
-                          <NavigationMenuLink key={collection.id} asChild>
+                           <NavigationMenuLink key={collection.id} asChild>
                             <Link 
-                              to={`/busca?categoria=${encodeURIComponent(collection.name)}`}
+                              to={`/collection/${encodeURIComponent(collection.name)}`}
                               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50"
                             >
-                              <span className="flex items-center gap-2">
-                                <IconComponent className="w-3 h-3 flex-shrink-0" />
-                                {collection.name}
-                              </span>
-                            </Link>
-                          </NavigationMenuLink>
+                               <span className="flex items-center gap-2">
+                                 <IconComponent className="w-3 h-3 flex-shrink-0" />
+                                 {collection.name}
+                               </span>
+                             </Link>
+                           </NavigationMenuLink>
                         );
                       })}
                     </div>
@@ -224,7 +224,7 @@ const DynamicNavigationMenu = () => {
         
         {/* Ofertas Button */}
         <NavigationMenuItem>
-          <Link to="/ofertas">
+          <Link to="/collection/outlet">
             <Button 
               variant="default" 
               size="sm" 

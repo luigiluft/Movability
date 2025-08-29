@@ -68,17 +68,25 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
     const collection = searchParams.get('collection') || collectionName;
     
     if (collection && categories.length > 0) {
-      setSelectedCategory(collection);
-      findCollectionByName(collection);
-    } else if (!collection) {
+      // Decode the collection name from URL
+      const decodedCollection = decodeURIComponent(collection);
+      setSelectedCategory(decodedCollection);
+      findCollectionByName(decodedCollection);
+    } else if (collectionName && categories.length > 0) {
+      // Handle collection from URL parameter (for /collection/:name route)
+      const decodedCollection = decodeURIComponent(collectionName);
+      setSelectedCategory(decodedCollection);
+      findCollectionByName(decodedCollection);
+    } else if (!collection && !collectionName) {
       setCurrentCollection(null);
     }
     
     if (query) {
       setSearchQuery(query);
       searchProducts(query);
-    } else if (collection) {
-      loadProductsByCategory(collection);
+    } else if (collection || collectionName) {
+      const targetCollection = collection || collectionName;
+      loadProductsByCategory(decodeURIComponent(targetCollection));
     } else {
       loadAllProducts();
     }
@@ -105,7 +113,8 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
 
   const findCollectionByName = (collectionName: string) => {
     const collection = categories.find(cat => 
-      cat.name.toLowerCase() === collectionName.toLowerCase()
+      cat.name.toLowerCase() === collectionName.toLowerCase() ||
+      cat.name.toLowerCase() === decodeURIComponent(collectionName).toLowerCase()
     );
     setCurrentCollection(collection || null);
   };
@@ -243,14 +252,13 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
   };
 
   const handleCategoryFilter = (categoryName: string) => {
-    const params = new URLSearchParams(location.search);
     if (categoryName && categoryName !== selectedCategory) {
-      params.set('collection', categoryName);
-      params.delete('q'); // Clear search when filtering by collection
+      // Navigate to collection page
+      navigate(`/collection/${encodeURIComponent(categoryName)}`, { replace: true });
     } else {
-      params.delete('collection');
+      // Navigate to general search page
+      navigate('/busca', { replace: true });
     }
-    navigate(`/busca?${params.toString()}`, { replace: true });
   };
 
   const clearFilters = () => {
