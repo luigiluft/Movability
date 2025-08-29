@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator';
 const adminItems = [
   { title: 'Shopify & Sync', value: 'shopify', icon: Settings },
   { title: 'Produtos', value: 'products', icon: Package },
-  { title: 'Seções Dinâmicas', value: 'sections', icon: Layout },
+  { title: 'Gerenciamento de Conteúdo', value: 'content', icon: Layout },
   { title: 'Compradores', value: 'customers', icon: Users },
   { title: 'Aparência', value: 'appearance', icon: Palette },
   { title: 'Debug', value: 'debug', icon: Bug },

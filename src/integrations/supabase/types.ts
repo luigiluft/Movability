@@ -614,31 +614,146 @@ export type Database = {
       }
       site_content: {
         Row: {
+          alt_text: string | null
           created_at: string
           description: string | null
+          field_key: string | null
+          field_type: string | null
           id: string
+          is_active: boolean | null
           key: string
+          link_url: string | null
+          media_url: string | null
           section: string | null
+          section_id: string | null
           updated_at: string
           value: string
         }
         Insert: {
+          alt_text?: string | null
           created_at?: string
           description?: string | null
+          field_key?: string | null
+          field_type?: string | null
           id?: string
+          is_active?: boolean | null
           key: string
+          link_url?: string | null
+          media_url?: string | null
           section?: string | null
+          section_id?: string | null
           updated_at?: string
           value: string
         }
         Update: {
+          alt_text?: string | null
           created_at?: string
           description?: string | null
+          field_key?: string | null
+          field_type?: string | null
           id?: string
+          is_active?: boolean | null
           key?: string
+          link_url?: string | null
+          media_url?: string | null
           section?: string | null
+          section_id?: string | null
           updated_at?: string
           value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_content_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "site_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_content_fields: {
+        Row: {
+          created_at: string
+          field_description: string | null
+          field_key: string
+          field_label: string
+          field_type: string
+          id: string
+          is_required: boolean
+          section_id: string
+          sort_order: number
+          updated_at: string
+          validation_rules: Json | null
+        }
+        Insert: {
+          created_at?: string
+          field_description?: string | null
+          field_key: string
+          field_label: string
+          field_type: string
+          id?: string
+          is_required?: boolean
+          section_id: string
+          sort_order?: number
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Update: {
+          created_at?: string
+          field_description?: string | null
+          field_key?: string
+          field_label?: string
+          field_type?: string
+          id?: string
+          is_required?: boolean
+          section_id?: string
+          sort_order?: number
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_content_fields_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "site_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_sections: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          parent_section: string | null
+          section_key: string
+          section_title: string
+          section_type: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_section?: string | null
+          section_key: string
+          section_title: string
+          section_type: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_section?: string | null
+          section_key?: string
+          section_title?: string
+          section_type?: string
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }

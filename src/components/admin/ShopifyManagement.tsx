@@ -149,7 +149,9 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
                 name
                 description
                 primaryDomain { host }
-                currencyCode
+                paymentSettings {
+                  enabledPresentmentCurrencies
+                }
               }
             }
           `
@@ -337,7 +339,7 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
               </div>
               <div>
                 <div className="text-sm font-medium">Moeda</div>
-                <div className="text-xs text-muted-foreground">{shopInfo.currencyCode}</div>
+                <div className="text-xs text-muted-foreground">{shopInfo.paymentSettings?.enabledPresentmentCurrencies?.[0] || 'N/A'}</div>
               </div>
               <div>
                 <div className="text-sm font-medium">Status</div>
