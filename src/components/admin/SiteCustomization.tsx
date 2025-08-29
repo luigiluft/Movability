@@ -1,4 +1,3 @@
-// Remove drag and drop import and simplify
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,10 +6,33 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Eye, Save, Plus, Settings, Palette, Type, Image, Users, MessageSquare, Mail, Footprints, MoveUp, MoveDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { 
+  Eye, 
+  Save, 
+  Settings, 
+  Type, 
+  Image, 
+  Users, 
+  MessageSquare, 
+  Mail, 
+  Footprints, 
+  MoveUp, 
+  MoveDown, 
+  ChevronRight, 
+  RefreshCw,
+  ArrowLeft,
+  Megaphone,
+  Sparkles,
+  FileText
+} from 'lucide-react';
 import { SectionEditor } from './SectionEditor';
 import { SectionPreview } from './SectionPreview';
 import { BrandManagement } from './BrandManagement';
+import { BannerEditor } from './BannerEditor';
+import { HeroSlideEditor } from './HeroSlideEditor';
+import { ContentEditor } from './ContentEditor';
+import { BannerPreview } from './BannerPreview';
+import { HeroSlidePreview } from './HeroSlidePreview';
 
 interface SiteSection {
   id: string;
@@ -33,6 +55,40 @@ interface ContentField {
   sort_order: number;
 }
 
+// Update ContentField interface to match the old ContentEditor requirements  
+interface ContentEditorField {
+  id: string;
+  section_id: string;
+  field_key: string;
+  field_type: string;
+  field_label: string;
+  field_description: string | null;
+  is_required: boolean;
+  sort_order: number;
+}
+
+interface ContentEditorData {
+  id?: string;
+  section_id: string;
+  field_key: string;
+  value: string;
+  media_url?: string;
+  alt_text?: string;
+  link_url?: string;
+  is_active: boolean;
+}
+
+interface ContentData {
+  id?: string;
+  section_key: string;
+  field_key: string;
+  field_value: string;
+  media_url?: string;
+  alt_text?: string;
+  link_url?: string;
+  is_active: boolean;
+}
+
 export const SiteCustomization = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -40,6 +96,41 @@ export const SiteCustomization = () => {
   const [selectedSection, setSelectedSection] = useState<SiteSection | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeTab, setActiveTab] = useState('overview');
+  const [editMode, setEditMode] = useState<'content' | 'banner' | 'hero' | null>(null);
+  const [contentData, setContentData] = useState<ContentData[]>([]);
+
+  // Convert new format to legacy format for ContentEditor compatibility
+  const convertToLegacyFormat = (section: SiteSection): { 
+    section: any,
+    fields: ContentEditorField[], 
+    contentData: ContentEditorData[] 
+  } => {
+    const legacySection = {
+      ...section,
+      parent_section: null, // Add required field
+    };
+    
+    const legacyFields: ContentEditorField[] = (section.content_fields || []).map(field => ({
+      id: field.id || '',
+      section_id: section.id,
+      field_key: field.field_key,
+      field_type: field.field_type,
+      field_label: field.field_label,
+      field_description: field.field_description || null,
+      is_required: field.is_required,
+      sort_order: field.sort_order
+    }));
+
+    const legacyContentData: ContentEditorData[] = (section.content_fields || []).map(field => ({
+      id: field.id,
+      section_id: section.id,
+      field_key: field.field_key,
+      value: field.field_value,
+      is_active: true
+    }));
+
+    return { section: legacySection, fields: legacyFields, contentData: legacyContentData };
+  };
 
   useEffect(() => {
     loadSections();
@@ -56,7 +147,7 @@ export const SiteCustomization = () => {
 
       if (sectionsError) throw sectionsError;
 
-      // Load content fields for each section
+      // Load content fields for each section from new unified table
       const sectionsWithContent = await Promise.all(
         (sectionsData || []).map(async (section) => {
           const { data: contentData } = await supabase
@@ -73,6 +164,18 @@ export const SiteCustomization = () => {
       );
 
       setSections(sectionsWithContent);
+      
+      // Also save content data for other uses - map to ContentData interface
+      const allContentData: ContentData[] = (sectionsData || []).flatMap(section => 
+        (sectionsWithContent.find(s => s.section_key === section.section_key)?.content_fields || []).map(field => ({
+          id: field.id,
+          section_key: field.section_key || section.section_key,
+          field_key: field.field_key,
+          field_value: field.field_value,
+          is_active: true // Default to active since it's required
+        }))
+      );
+      setContentData(allContentData);
     } catch (error) {
       console.error('Error loading sections:', error);
       toast({
@@ -193,8 +296,173 @@ export const SiteCustomization = () => {
     }
   };
 
+  const handleSaveContent = async (sectionKey: string, fieldKey: string, data: Partial<ContentData>) => {
+    try {
+      const existingContent = contentData.find(content => 
+        content.section_key === sectionKey && content.field_key === fieldKey
+      );
+      
+      if (existingContent) {
+        // Update existing content in new unified table
+        const { error } = await supabase
+          .from('site_content_new')
+          .update({ field_value: data.field_value || '', ...data })
+          .eq('section_key', sectionKey)
+          .eq('field_key', fieldKey);
+
+        if (error) throw error;
+      } else {
+        // Insert new content in new unified table
+        const { error } = await supabase
+          .from('site_content_new')
+          .insert({
+            section_key: sectionKey,
+            field_key: fieldKey,
+            field_type: 'text',
+            field_label: fieldKey,
+            field_value: data.field_value || '',
+            is_required: false,
+            sort_order: 0,
+            ...data
+          });
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Sucesso",
+        description: "Conteúdo salvo com sucesso",
+      });
+
+      // Reload content data
+      loadSections();
+    } catch (error) {
+      console.error('Error saving content:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar o conteúdo",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSectionSelect = (section: SiteSection, mode: 'content' | 'banner' | 'hero') => {
+    setSelectedSection(section);
+    setEditMode(mode);
+    setActiveTab('editor');
+  };
+
+  const handleBack = () => {
+    setSelectedSection(null);
+    setEditMode(null);
+    setActiveTab('overview');
+  };
+
   const previewSite = () => {
     window.open('/', '_blank');
+  };
+
+  const renderEditor = () => {
+    if (!selectedSection || !editMode) return null;
+
+    switch (editMode) {
+      case 'banner':
+        return <BannerEditor onClose={handleBack} showPreview={false} />;
+      case 'hero':
+        return <HeroSlideEditor onClose={handleBack} showPreview={false} />;
+      case 'content':
+        const legacyFormat = convertToLegacyFormat(selectedSection);
+        return (
+          <ContentEditor
+            section={legacyFormat.section}
+            fields={legacyFormat.fields}
+            contentData={legacyFormat.contentData}
+            onSave={handleSaveContent}
+            onClose={handleBack}
+          />
+        );
+      default:
+        return (
+          <SectionEditor 
+            section={selectedSection}
+            onUpdate={() => loadSections()}
+          />
+        );
+    }
+  };
+
+  const renderPreview = () => {
+    if (!selectedSection || !editMode) return null;
+
+    switch (editMode) {
+      case 'banner':
+        return <BannerPreview banners={[]} />;
+      case 'hero':
+        return <HeroSlidePreview slides={[]} />;
+      default:
+        return (
+          <SectionPreview 
+            title={selectedSection.section_title}
+            collectionId={null}
+            sectionName={selectedSection.section_key}
+            visualSettings={{
+              visual_theme: 'light',
+              layout_style: 'grid-3x3',
+              accent_color: '#6BA14A',
+              spacing: 'normal',
+              show_prices: true,
+              show_discount: true
+            }}
+            isVisible={selectedSection.is_active}
+          />
+        );
+    }
+  };
+
+  const getSectionContent = (sectionKey: string) => {
+    const items = [];
+    
+    if (sectionKey === 'header') {
+      items.push({
+        key: 'banner',
+        label: 'Banner Promocional',
+        icon: Megaphone,
+        mode: 'banner' as const,
+        description: 'Editar banners promocionais'
+      });
+      items.push({
+        key: 'content',
+        label: 'Navegação & Logo',
+        icon: Type,
+        mode: 'content' as const,
+        description: 'Configurações do header'
+      });
+    } else if (sectionKey === 'hero') {
+      items.push({
+        key: 'hero',
+        label: 'Slides Hero',
+        icon: Image,
+        mode: 'hero' as const,
+        description: 'Editar slides principais'
+      });
+      items.push({
+        key: 'content',
+        label: 'Configurações',
+        icon: Settings,
+        mode: 'content' as const,
+        description: 'Configurações da seção'
+      });
+    } else {
+      items.push({
+        key: 'content',
+        label: 'Conteúdo',
+        icon: Type,
+        mode: 'content' as const,
+        description: 'Editar textos e conteúdo'
+      });
+    }
+    
+    return items;
   };
 
   return (
@@ -263,8 +531,19 @@ export const SiteCustomization = () => {
                           section.is_active ? 'bg-background' : 'bg-muted/30'
                         }`}
                         onClick={() => {
-                          setSelectedSection(section);
-                          setActiveTab('editor');
+                          // Handle different section types
+                          if (section.section_key === 'header' || section.section_key === 'hero') {
+                            // Show selection for multi-mode sections
+                            const items = getSectionContent(section.section_key);
+                            if (items.length === 1) {
+                              handleSectionSelect(section, items[0].mode);
+                            } else {
+                              setSelectedSection(section);
+                              setActiveTab('editor');
+                            }
+                          } else {
+                            handleSectionSelect(section, 'content');
+                          }
                         }}
                       >
                         <CardContent className="p-6">
@@ -394,100 +673,121 @@ export const SiteCustomization = () => {
 
         <TabsContent value="editor" className="space-y-6">
           {selectedSection ? (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Editor Panel */}
-              <Card className="h-fit">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Settings className="h-5 w-5" />
-                    Editar: {selectedSection.section_title}
-                  </CardTitle>
+            <div className="space-y-6">
+              {/* Back Button */}
+              <div className="flex items-center gap-4">
+                <Button variant="outline" onClick={handleBack} className="gap-2">
+                  <ArrowLeft className="w-4 h-4" />
+                  Voltar
+                </Button>
+                <div>
+                  <h2 className="text-xl font-semibold">{selectedSection.section_title}</h2>
                   <p className="text-sm text-muted-foreground">
-                    Tipo: {selectedSection.section_type === 'content' ? 'Conteúdo Textual' :
-                           selectedSection.section_type === 'hero' ? 'Carrossel Principal' :
-                           selectedSection.section_type === 'products' ? 'Seção de Produtos' :
-                           selectedSection.section_type === 'brands' ? 'Marcas Dinâmicas' :
-                           selectedSection.section_type === 'testimonial' ? 'Depoimento/Citação' :
-                           selectedSection.section_type === 'newsletter' ? 'Inscrição Newsletter' :
-                           selectedSection.section_type === 'footer' ? 'Rodapé com Links' :
-                           selectedSection.section_type}
+                    {selectedSection.section_type === 'content' ? 'Conteúdo Textual' :
+                     selectedSection.section_type === 'hero' ? 'Carrossel Principal' :
+                     selectedSection.section_type === 'products' ? 'Seção de Produtos' :
+                     selectedSection.section_type === 'brands' ? 'Marcas Dinâmicas' :
+                     selectedSection.section_type === 'testimonial' ? 'Depoimento/Citação' :
+                     selectedSection.section_type === 'newsletter' ? 'Inscrição Newsletter' :
+                     selectedSection.section_type === 'footer' ? 'Rodapé com Links' :
+                     selectedSection.section_type}
                   </p>
-                </CardHeader>
-                <CardContent>
-                  <ScrollArea className="h-[700px] pr-4">
-                    {selectedSection.section_key === 'top_brands' ? (
-                      <BrandManagement />
-                    ) : selectedSection.section_key === 'hero' ? (
-                      <div className="text-center py-12">
-                        <div className="text-4xl mb-4">🎬</div>
-                        <h3 className="text-lg font-semibold mb-2">Hero Section</h3>
-                        <p className="text-muted-foreground mb-4">
-                          Esta seção já está configurada através do gerenciamento de slides
-                        </p>
-                        <Button 
-                          onClick={() => window.open('/admin?tab=content', '_blank')}
-                          variant="outline"
-                        >
-                          Gerenciar Slides do Hero
-                        </Button>
-                      </div>
-                    ) : (
-                      <SectionEditor 
-                        section={selectedSection}
-                        onUpdate={() => loadSections()}
-                      />
-                    )}
-                  </ScrollArea>
-                </CardContent>
-              </Card>
-              
-              {/* Preview Panel */}
-              <div className="space-y-6">
-                <SectionPreview 
-                  title={selectedSection.section_title}
-                  collectionId={null}
-                  sectionName={selectedSection.section_key}
-                  visualSettings={{
-                    visual_theme: 'light',
-                    layout_style: 'grid-3x3',
-                    accent_color: '#6BA14A',
-                    spacing: 'normal',
-                    show_prices: true,
-                    show_discount: true
-                  }}
-                  isVisible={selectedSection.is_active}
-                />
-                
-                {/* Quick Actions */}
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
-                        <span className="text-sm text-muted-foreground">
-                          Preview sincronizado
-                        </span>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => setActiveTab('overview')}
-                        >
-                          ← Voltar
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          onClick={previewSite}
-                        >
-                          <Eye className="h-3 w-3 mr-1" />
-                          Ver Site
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                </div>
               </div>
+
+              {/* Multi-mode sections show option selection */}
+              {(selectedSection.section_key === 'header' || selectedSection.section_key === 'hero') && !editMode ? (
+                <div className="grid gap-4">
+                  <h3 className="text-lg font-medium">Escolha o que deseja editar:</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {getSectionContent(selectedSection.section_key).map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <Card 
+                          key={item.key} 
+                          className="cursor-pointer hover:shadow-lg transition-all"
+                          onClick={() => handleSectionSelect(selectedSection, item.mode)}
+                        >
+                          <CardContent className="p-6">
+                            <div className="flex items-center gap-4">
+                              <div className="p-3 rounded-lg bg-primary/10">
+                                <ItemIcon className="w-6 h-6 text-primary" />
+                              </div>
+                              <div>
+                                <h4 className="font-medium">{item.label}</h4>
+                                <p className="text-sm text-muted-foreground">{item.description}</p>
+                              </div>
+                              <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  {/* Editor Panel */}
+                  <Card className="h-fit">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Settings className="h-5 w-5" />
+                        Editar: {selectedSection.section_title}
+                        {editMode && (
+                          <Badge variant="outline" className="ml-2">
+                            {editMode === 'banner' ? 'Banner' : 
+                             editMode === 'hero' ? 'Hero Slides' : 'Conteúdo'}
+                          </Badge>
+                        )}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[700px] pr-4">
+                        {selectedSection.section_key === 'top_brands' ? (
+                          <BrandManagement />
+                        ) : (
+                          renderEditor()
+                        )}
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* Preview Panel */}
+                  <div className="space-y-6">
+                    {renderPreview()}
+                    
+                    {/* Quick Actions */}
+                    <Card>
+                      <CardContent className="pt-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                            <span className="text-sm text-muted-foreground">
+                              Preview sincronizado
+                            </span>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={handleBack}
+                            >
+                              ← Voltar
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              onClick={previewSite}
+                            >
+                              <Eye className="h-3 w-3 mr-1" />
+                              Ver Site
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <Card>
