@@ -42,6 +42,7 @@ interface HeroSlide {
   button_text: string;
   button_link: string;
   collection_id?: string;
+  button_collection_text?: string;
   is_active: boolean;
   sort_order: number;
 }
@@ -273,6 +274,7 @@ export const AppearanceCustomization = () => {
       button_text: '',
       button_link: '',
       collection_id: null,
+      button_collection_text: '',
       is_active: true,
       sort_order: heroSlides.length
     }]);
@@ -449,41 +451,32 @@ export const AppearanceCustomization = () => {
                 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <Label>Texto do Botão</Label>
-                    <Input
-                      value={slide.button_text}
-                      onChange={(e) => updateHeroSlide(index, 'button_text', e.target.value)}
-                      placeholder="Texto do botão"
-                    />
+                    <Label>Coleção do Botão</Label>
+                    <Select
+                      value={slide.collection_id || 'none'}
+                      onValueChange={(value) => updateHeroSlide(index, 'collection_id', value === 'none' ? null : value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione uma coleção" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Nenhuma coleção</SelectItem>
+                        {collections.map((collection) => (
+                          <SelectItem key={collection.id} value={collection.id}>
+                            {collection.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div>
-                    <Label>Link do Botão</Label>
+                    <Label>Texto do Botão da Coleção</Label>
                     <Input
-                      value={slide.button_link}
-                      onChange={(e) => updateHeroSlide(index, 'button_link', e.target.value)}
-                      placeholder="/categoria/... (opcional)"
+                      value={slide.button_collection_text || ''}
+                      onChange={(e) => updateHeroSlide(index, 'button_collection_text', e.target.value)}
+                      placeholder="Ex: Ver Ofertas, Explorar, etc."
                     />
                   </div>
-                </div>
-                
-                <div>
-                  <Label>Coleção do Botão "Ver Coleção"</Label>
-                  <Select
-                    value={slide.collection_id || 'none'}
-                    onValueChange={(value) => updateHeroSlide(index, 'collection_id', value === 'none' ? null : value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione uma coleção (opcional)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Nenhuma coleção</SelectItem>
-                      {collections.map((collection) => (
-                        <SelectItem key={collection.id} value={collection.id}>
-                          {collection.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
                 
                 <div className="flex items-center space-x-2">
