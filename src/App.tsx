@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useParams } from "react-router-dom";
 import { ShopifyProvider } from "./contexts/ShopifyContext";
 import { useAutoSync } from "./hooks/useAutoSync";
 import Index from "./pages/Index";
@@ -19,13 +19,6 @@ import Support from "./pages/Support";
 import News from "./pages/News";
 import NewsArticle from "./pages/NewsArticle";
 
-
-// Redirect component to handle old category URLs to new collection URLs
-const CategoryToCollectionRedirect = () => {
-  const { category } = useParams();
-  return <Navigate to={`/collection/${encodeURIComponent(category || 'produtos')}`} replace />;
-};
-
 // Component to render collection page using Search with collection filter
 const CollectionPage = () => {
   const { name } = useParams();
@@ -38,11 +31,7 @@ const AppWithAutoSync = () => {
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/admin" element={<Admin />} />
-      {/* New collection routes */}
       <Route path="/collection/:name" element={<CollectionPage />} />
-      {/* Redirects from old URLs to new collection URLs */}
-      <Route path="/categoria/:category" element={<CategoryToCollectionRedirect />} />
-      <Route path="/category/:category" element={<CategoryToCollectionRedirect />} />
       <Route path="/produto/:id" element={<Product />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/carrinho" element={<Cart />} />
