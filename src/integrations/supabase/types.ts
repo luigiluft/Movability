@@ -38,6 +38,42 @@ export type Database = {
         }
         Relationships: []
       }
+      brand_management: {
+        Row: {
+          brand_name: string
+          created_at: string
+          custom_logo_url: string | null
+          id: string
+          is_active: boolean
+          logo_url: string | null
+          sort_order: number
+          updated_at: string
+          vendor_name: string | null
+        }
+        Insert: {
+          brand_name: string
+          created_at?: string
+          custom_logo_url?: string | null
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Update: {
+          brand_name?: string
+          created_at?: string
+          custom_logo_url?: string | null
+          id?: string
+          is_active?: boolean
+          logo_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Relationships: []
+      }
       carts: {
         Row: {
           created_at: string
@@ -721,7 +757,88 @@ export type Database = {
           },
         ]
       }
+      site_content_new: {
+        Row: {
+          created_at: string
+          field_description: string | null
+          field_key: string
+          field_label: string
+          field_type: string
+          field_value: string | null
+          id: string
+          is_required: boolean
+          section_key: string
+          sort_order: number
+          updated_at: string
+          validation_rules: Json | null
+        }
+        Insert: {
+          created_at?: string
+          field_description?: string | null
+          field_key: string
+          field_label: string
+          field_type?: string
+          field_value?: string | null
+          id?: string
+          is_required?: boolean
+          section_key: string
+          sort_order?: number
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Update: {
+          created_at?: string
+          field_description?: string | null
+          field_key?: string
+          field_label?: string
+          field_type?: string
+          field_value?: string | null
+          id?: string
+          is_required?: boolean
+          section_key?: string
+          sort_order?: number
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Relationships: []
+      }
       site_sections: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          parent_section: string | null
+          section_key: string
+          section_title: string
+          section_type: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_section?: string | null
+          section_key: string
+          section_title: string
+          section_type: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_section?: string | null
+          section_key?: string
+          section_title?: string
+          section_type?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_sections_new: {
         Row: {
           created_at: string
           id: string
