@@ -1,0 +1,111 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    console.log('🔧 Getting Shopify configuration from secrets...');
+    
+    // Get configuration from Supabase secrets
+    const storeDomain = Deno.env.get('SHOPIFY_STORE_DOMAIN');
+    const storefrontAccessToken = Deno.env.get('SHOPIFY_STOREFRONT_ACCESS_TOKEN');
+
+    if (!storeDomain || !storefrontAccessToken) {
+      console.error('❌ Missing Shopify configuration in secrets');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'Shopify configuration not found in secrets. Please configure SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_ACCESS_TOKEN.' 
+        }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
+    // Test connection to Shopify to get fresh store info
+    const apiUrl = `https://${storeDomain}/api/2023-10/graphql.json`;
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Shopify-Storefront-Access-Token': storefrontAccessToken,
+    };
+
+    const shopQuery = `
+      query getShop {
+        shop {
+          name
+          description
+          primaryDomain {
+            url
+          }
+          currencyCode
+        }
+      }
+    `;
+
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        query: shopQuery
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    
+    if (data.errors) {
+      throw new Error(`GraphQL error: ${data.errors[0]?.message}`);
+    }
+
+    const shop = data.data.shop;
+
+    console.log(`✅ Retrieved fresh config for store: ${shop.name}`);
+
+    return new Response(
+      JSON.stringify({ 
+        success: true,
+        config: {
+          store_url: storeDomain,
+          storefront_access_token: storefrontAccessToken,
+          store_name: shop.name,
+          description: shop.description,
+          domain: shop.primaryDomain?.url,
+          currency: shop.currencyCode || 'BRL',
+          // Fresh data from Shopify API
+          fresh: true,
+          updated_at: new Date().toISOString()
+        }
+      }),
+      { 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      }
+    );
+
+  } catch (error) {
+    console.error('❌ Failed to get Shopify config:', error);
+    
+    return new Response(
+      JSON.stringify({ 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Unknown error occurred' 
+      }),
+      { 
+        status: 500, 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      }
+    );
+  }
+});

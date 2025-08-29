@@ -21,19 +21,17 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     );
 
-    // Get Shopify configuration
-    console.log('🔧 Loading Shopify configuration...');
-    const { data: config, error: configError } = await supabase
-      .from('shopify_config')
-      .select('store_url, storefront_access_token')
-      .single();
+    // Get Shopify configuration from secrets
+    console.log('🔧 Loading Shopify configuration from secrets...');
+    const storeDomain = Deno.env.get('SHOPIFY_STORE_DOMAIN');
+    const storefrontAccessToken = Deno.env.get('SHOPIFY_STOREFRONT_ACCESS_TOKEN');
 
-    if (configError || !config) {
-      console.error('❌ No Shopify configuration found:', configError);
+    if (!storeDomain || !storefrontAccessToken) {
+      console.error('❌ Missing Shopify configuration in secrets');
       return new Response(
         JSON.stringify({ 
           success: false, 
-          error: 'Shopify configuration not found. Please configure in admin panel.' 
+          error: 'Shopify configuration not found in secrets. Please configure SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_ACCESS_TOKEN.' 
         }),
         { 
           status: 400, 
@@ -42,21 +40,7 @@ serve(async (req) => {
       );
     }
 
-    if (!config.store_url || !config.storefront_access_token) {
-      console.error('❌ Incomplete Shopify configuration');
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: 'Incomplete Shopify configuration. Please check store URL and access token.' 
-        }),
-        { 
-          status: 400, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      );
-    }
-
-    console.log(`✅ Using store: ${config.store_url}`);
+    console.log(`✅ Using store: ${storeDomain}`);
 
     // GraphQL queries
     const collectionsQuery = `
@@ -140,10 +124,10 @@ serve(async (req) => {
       }
     `;
 
-    const apiUrl = `https://${config.store_url}/api/2023-10/graphql.json`;
+    const apiUrl = `https://${storeDomain}/api/2023-10/graphql.json`;
     const headers = {
       'Content-Type': 'application/json',
-      'X-Shopify-Storefront-Access-Token': config.storefront_access_token,
+      'X-Shopify-Storefront-Access-Token': storefrontAccessToken,
     };
 
     // Fetch all collections first

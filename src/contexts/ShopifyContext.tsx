@@ -45,26 +45,26 @@ export const ShopifyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const loadShopifyConfig = async () => {
     try {
-      console.log('📡 Carregando configuração Shopify...');
+      console.log('📡 Carregando configuração Shopify via Edge Function...');
       
-      const { data, error } = await supabase
-        .from('shopify_config')
-        .select('*')
-        .single();
+      const { data, error } = await supabase.functions.invoke('get-shopify-config', {
+        body: {}
+      });
 
-      if (error || !data) {
-        console.warn('Shopify not configured yet');
+      if (error || !data?.success) {
+        console.warn('Shopify not configured yet:', error || data?.error);
         setLoading(false);
         return;
       }
 
+      const config = data.config;
       const shopifyClient = createShopifyClient({
-        domain: data.store_url,
-        storefrontAccessToken: data.storefront_access_token,
+        domain: config.store_url,
+        storefrontAccessToken: config.storefront_access_token,
       });
 
       setClient(shopifyClient);
-      setConfig(data);
+      setConfig(config);
       
       // Initialize cart with detailed logging
       console.log('🛒 Inicializando carrinho...');
@@ -113,21 +113,21 @@ export const ShopifyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const testConnection = async (): Promise<boolean> => {
     try {
-      console.log('🔍 Testando conexão com Shopify...');
+      console.log('🔍 Testando conexão com Shopify via Edge Function...');
       
-      const { data } = await supabase
-        .from('shopify_config')
-        .select('*')
-        .single();
+      const { data, error } = await supabase.functions.invoke('get-shopify-config', {
+        body: {}
+      });
 
-      if (!data?.store_url || !data?.storefront_access_token) {
-        console.log('❌ Configuração incompleta');
+      if (error || !data?.success) {
+        console.log('❌ Configuração não encontrada:', error || data?.error);
         return false;
       }
 
+      const config = data.config;
       const testClient = createShopifyClient({
-        domain: data.store_url,
-        storefrontAccessToken: data.storefront_access_token,
+        domain: config.store_url,
+        storefrontAccessToken: config.storefront_access_token,
       });
 
       const shop = await testClient.shop.fetchInfo();

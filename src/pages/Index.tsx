@@ -9,7 +9,7 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
-import SyncDebugger from "@/components/SyncDebugger";
+
 
 import { CollectionNav } from "@/components/CollectionNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
@@ -208,8 +208,6 @@ const Index = () => {
       {/* Used Bikes Section - Seminova Collection */}
       <SeminovasSection />
 
-      {/* Sync Debugger - Temporary for testing */}
-      <SyncDebugger />
 
       {/* Testimonial */}
       <section className="py-16 bg-background">
