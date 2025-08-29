@@ -94,7 +94,7 @@ interface ContentData {
 }
 
 export const SiteCustomization = () => {
-  console.log('SiteCustomization component rendering'); // Debug log
+  console.log('SiteCustomization component rendering - NEW VERSION WITHOUT TABS'); // Debug log to verify version
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [sections, setSections] = useState<SiteSection[]>([]);
