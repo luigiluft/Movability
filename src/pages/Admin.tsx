@@ -13,8 +13,6 @@ import { ProductsTable } from '@/components/admin/ProductsTable';
 import { CategoriesTable } from '@/components/admin/CategoriesTable';
 import { DebugConsole } from '@/components/DebugConsole';
 import { FeaturedSectionsManagement } from '@/components/admin/FeaturedSectionsManagement';
-import { ShopifyStatus } from '@/components/ShopifyStatus';
-import { ConfigurationStatus } from '@/components/ConfigurationStatus';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
 import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
