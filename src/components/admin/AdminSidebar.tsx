@@ -18,7 +18,7 @@ const adminItems = [
   { title: 'Produtos', value: 'products', icon: Package },
   { title: 'Gerenciamento de Conteúdo', value: 'content', icon: Layout },
   { title: 'Compradores', value: 'customers', icon: Users },
-  { title: 'Aparência', value: 'appearance', icon: Palette },
+  { title: 'Configurações Visuais', value: 'appearance', icon: Palette },
   { title: 'Debug', value: 'debug', icon: Bug },
 ];
 
