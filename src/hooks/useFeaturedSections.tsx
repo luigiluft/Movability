@@ -20,12 +20,13 @@ interface Product {
   title: string;
   price: number;
   compare_at_price?: number;
-  images?: any[];
+  images?: any;
   available: boolean;
   vendor?: string;
   tags?: string[];
-  variants?: any[];
+  variants?: any;
   description?: string;
+  product_type?: string;
 }
 
 export const useFeaturedSections = () => {

@@ -14,6 +14,7 @@ interface Product {
   tags?: string[];
   variants?: any[];
   description?: string;
+  product_type?: string;
 }
 
 interface DynamicFeaturedSectionProps {
@@ -37,11 +38,13 @@ export const DynamicFeaturedSection = ({
     return products.map(product => ({
       ...product,
       image: product.images && product.images.length > 0 ? product.images[0] : '/placeholder.svg',
+      description: product.description || 'Produto de alta qualidade',
       originalPrice: product.compare_at_price || undefined,
       discount: product.compare_at_price 
         ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
         : undefined,
-      isNew: false // Could be enhanced with date logic
+      isNew: false, // Could be enhanced with date logic
+      category: product.product_type || product.vendor || 'Produto'
     }));
   };
 

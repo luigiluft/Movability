@@ -9,10 +9,10 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
-
-
 import { CollectionNav } from "@/components/CollectionNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
+import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
+import { useFeaturedSections } from '@/hooks/useFeaturedSections';
 import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
@@ -169,8 +169,19 @@ const Index = () => {
 
 
 
-      {/* Used Bikes Section - Seminova Collection */}
-      <SeminovasSection />
+      {/* Dynamic Featured Sections */}
+      {sections.map((section) => (
+        <DynamicFeaturedSection
+          key={section.id}
+          title={section.title}
+          collectionId={section.collection_id!}
+          sectionName={section.section_name}
+          loadProductsForSection={loadProductsForSection}
+        />
+      ))}
+
+      {/* Fallback to SeminovasSection if no dynamic sections */}
+      {sections.length === 0 && <SeminovasSection />}
 
 
       {/* Testimonial */}
