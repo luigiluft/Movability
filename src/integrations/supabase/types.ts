@@ -156,6 +156,47 @@ export type Database = {
           },
         ]
       }
+      featured_sections: {
+        Row: {
+          collection_id: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          section_name: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          collection_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          section_name: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          collection_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          section_name?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "featured_sections_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hero_slides: {
         Row: {
           button_collection_text: string | null
