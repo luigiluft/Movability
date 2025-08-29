@@ -184,7 +184,11 @@ export const DynamicFeaturedSection = ({
             // Display real products from collection
             formattedProducts.slice(0, layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6).map((product) => (
               <div key={product.id} className="relative">
-                <ProductCard {...product} />
+                <ProductCard 
+                  {...product} 
+                  showPrices={showPrices}
+                  showDiscount={showDiscount}
+                />
                 {/* Add collection badge overlay if needed */}
                 {sectionName === 'seminova' && (
                   <div className="absolute top-4 left-4 z-10">

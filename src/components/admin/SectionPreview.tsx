@@ -40,7 +40,7 @@ export const SectionPreview = ({
   visualSettings,
   isVisible
 }: SectionPreviewProps) => {
-  const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [viewMode, setViewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Mock function to load products for preview
@@ -130,6 +130,8 @@ export const SectionPreview = ({
             <div className="p-2 rounded-lg bg-secondary/50">
               {viewMode === 'desktop' ? (
                 <Monitor className="w-4 h-4 text-secondary-foreground" />
+              ) : viewMode === 'tablet' ? (
+                <Monitor className="w-4 h-4 text-secondary-foreground scale-75" />
               ) : (
                 <Smartphone className="w-4 h-4 text-secondary-foreground" />
               )}
@@ -155,6 +157,16 @@ export const SectionPreview = ({
                 className="h-7 px-2 text-xs"
               >
                 <Monitor className="w-3 h-3" />
+                <span className="ml-1 hidden sm:inline">Desktop</span>
+              </Button>
+              <Button
+                variant={viewMode === 'tablet' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('tablet')}
+                className="h-7 px-2 text-xs"
+              >
+                <Monitor className="w-3 h-3 scale-75" />
+                <span className="ml-1 hidden lg:inline">Tablet</span>
               </Button>
               <Button
                 variant={viewMode === 'mobile' ? 'default' : 'ghost'}
@@ -163,6 +175,7 @@ export const SectionPreview = ({
                 className="h-7 px-2 text-xs"
               >
                 <Smartphone className="w-3 h-3" />
+                <span className="ml-1 hidden sm:inline">Mobile</span>
               </Button>
             </div>
 
@@ -190,11 +203,13 @@ export const SectionPreview = ({
       <CardContent className="p-0">
         <div 
           className={`
-            preview-container overflow-auto rounded-lg border bg-background transition-all duration-300
-            ${viewMode === 'desktop' ? 'w-full' : 'w-96 mx-auto'}
+            preview-container overflow-auto rounded-lg border bg-background transition-all duration-300 mx-auto
+            ${viewMode === 'desktop' ? 'w-full max-w-none' : 
+              viewMode === 'tablet' ? 'w-[768px] max-w-[768px]' : 
+              'w-[375px] max-w-[375px]'}
           `}
           style={{
-            minHeight: viewMode === 'desktop' ? '500px' : '600px'
+            minHeight: viewMode === 'desktop' ? '600px' : viewMode === 'tablet' ? '650px' : '700px'
           }}
         >
           <div className="preview-content">
@@ -212,7 +227,12 @@ export const SectionPreview = ({
         <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <div className="w-2 h-2 rounded-full bg-green-500"></div>
-            Preview atualizado automaticamente
+            <span>Preview atualizado automaticamente</span>
+            <Badge variant="outline" className="text-xs ml-2">
+              {viewMode === 'desktop' ? 'Desktop (>1024px)' : 
+               viewMode === 'tablet' ? 'Tablet (768px)' : 
+               'Mobile (375px)'}
+            </Badge>
           </div>
           
           <Button

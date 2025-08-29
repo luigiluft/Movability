@@ -18,9 +18,10 @@ interface ProductCardProps {
   originalPrice?: number;
   discount?: number;
   isNew?: boolean;
-  
   category: string;
   inStock?: boolean;
+  showPrices?: boolean;
+  showDiscount?: boolean;
 }
 
 const ProductCard = ({ 
@@ -34,7 +35,9 @@ const ProductCard = ({
   discount, 
   isNew, 
   category,
-  inStock = true
+  inStock = true,
+  showPrices = true,
+  showDiscount = true
 }: ProductCardProps) => {
   const [isLiked, setIsLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -167,7 +170,7 @@ const ProductCard = ({
               <span className="sm:hidden">Novo</span>
             </Badge>
           )}
-          {discount && discount > 0 && (
+          {showDiscount && discount && discount > 0 && (
             <Badge variant="destructive" className="text-xs font-bold px-2 py-1 shadow-sm">
               -{discount}%
             </Badge>
@@ -263,23 +266,25 @@ const ProductCard = ({
           )}
           
           {/* Mobile-Optimized Price Section */}
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex flex-col gap-1">
-              {originalPrice && originalPrice > price && (
-                <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                  R$ {originalPrice.toLocaleString('pt-BR')}
+          {showPrices && (
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex flex-col gap-1">
+                {showDiscount && originalPrice && originalPrice > price && (
+                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                    R$ {originalPrice.toLocaleString('pt-BR')}
+                  </span>
+                )}
+                <span className="text-base sm:text-lg md:text-xl font-bold text-foreground">
+                  R$ {price.toLocaleString('pt-BR')}
                 </span>
-              )}
-              <span className="text-base sm:text-lg md:text-xl font-bold text-foreground">
-                R$ {price.toLocaleString('pt-BR')}
-              </span>
-              {originalPrice && originalPrice > price && (
-                <span className="text-xs sm:text-sm text-green-600 font-medium">
-                  Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
-                </span>
-              )}
+                {showDiscount && originalPrice && originalPrice > price && (
+                  <span className="text-xs sm:text-sm text-green-600 font-medium">
+                    Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
         
         {/* Mobile-First Add to Cart Button */}
