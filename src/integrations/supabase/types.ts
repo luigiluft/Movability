@@ -158,34 +158,52 @@ export type Database = {
       }
       featured_sections: {
         Row: {
+          accent_color: string | null
           collection_id: string | null
           created_at: string
           id: string
           is_active: boolean
+          layout_style: string | null
           section_name: string
+          show_discount: boolean | null
+          show_prices: boolean | null
           sort_order: number
+          spacing: string | null
           title: string
           updated_at: string
+          visual_theme: string | null
         }
         Insert: {
+          accent_color?: string | null
           collection_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
+          layout_style?: string | null
           section_name: string
+          show_discount?: boolean | null
+          show_prices?: boolean | null
           sort_order?: number
+          spacing?: string | null
           title: string
           updated_at?: string
+          visual_theme?: string | null
         }
         Update: {
+          accent_color?: string | null
           collection_id?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
+          layout_style?: string | null
           section_name?: string
+          show_discount?: boolean | null
+          show_prices?: boolean | null
           sort_order?: number
+          spacing?: string | null
           title?: string
           updated_at?: string
+          visual_theme?: string | null
         }
         Relationships: [
           {

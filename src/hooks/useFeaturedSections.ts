@@ -9,6 +9,12 @@ interface FeaturedSection {
   collection_id: string | null;
   is_active: boolean;
   sort_order: number;
+  visual_theme?: string;
+  layout_style?: string;
+  accent_color?: string;
+  spacing?: string;
+  show_prices?: boolean;
+  show_discount?: boolean;
   collections?: {
     id: string;
     name: string;

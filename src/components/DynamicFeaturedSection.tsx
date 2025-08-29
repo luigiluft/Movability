@@ -21,6 +21,14 @@ interface DynamicFeaturedSectionProps {
   title: string;
   collectionId: string;
   sectionName: string;
+  visualSettings?: {
+    visual_theme?: string;
+    layout_style?: string;
+    accent_color?: string;
+    spacing?: string;
+    show_prices?: boolean;
+    show_discount?: boolean;
+  };
   loadProductsForSection: (collectionId: string) => Promise<Product[]>;
 }
 
@@ -28,6 +36,7 @@ export const DynamicFeaturedSection = ({
   title, 
   collectionId, 
   sectionName,
+  visualSettings = {},
   loadProductsForSection 
 }: DynamicFeaturedSectionProps) => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -52,6 +61,58 @@ export const DynamicFeaturedSection = ({
     }));
   };
 
+  // Get layout and theme configurations
+  const layoutStyle = visualSettings.layout_style || 'grid-3x3';
+  const visualTheme = visualSettings.visual_theme || 'light';
+  const spacing = visualSettings.spacing || 'normal';
+  const accentColor = visualSettings.accent_color || '#6BA14A';
+  const showPrices = visualSettings.show_prices ?? true;
+  const showDiscount = visualSettings.show_discount ?? true;
+
+  // Dynamic grid classes based on layout
+  const getGridClasses = () => {
+    switch (layoutStyle) {
+      case 'grid-2x2':
+        return 'grid-cols-1 md:grid-cols-2';
+      case 'grid-3x3':
+        return 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+      case 'grid-4x4':
+        return 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4';
+      case 'carousel':
+        return 'flex overflow-x-auto gap-6 pb-4';
+      case 'list':
+        return 'grid-cols-1';
+      default:
+        return 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+    }
+  };
+
+  // Dynamic spacing classes
+  const getSpacingClasses = () => {
+    switch (spacing) {
+      case 'compact':
+        return 'py-8 gap-4';
+      case 'normal':
+        return 'py-16 gap-6';
+      case 'spacious':
+        return 'py-24 gap-8';
+      default:
+        return 'py-16 gap-6';
+    }
+  };
+
+  // Theme-based background
+  const getThemeClasses = () => {
+    switch (visualTheme) {
+      case 'dark':
+        return 'bg-slate-900 text-white';
+      case 'colorful':
+        return 'bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20';
+      default:
+        return 'bg-muted/30';
+    }
+  };
+
   const formattedProducts = formatProducts(products);
 
   useEffect(() => {
@@ -73,16 +134,30 @@ export const DynamicFeaturedSection = ({
   }, [collectionId, loadProductsForSection]);
 
   return (
-    <section className="py-16 bg-muted/30" aria-labelledby={`${sectionName}-heading`}>
+    <section 
+      className={`${getSpacingClasses()} ${getThemeClasses()}`}
+      aria-labelledby={`${sectionName}-heading`}
+      style={{ '--accent-color': accentColor } as React.CSSProperties}
+    >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
-          <h2 id={`${sectionName}-heading`} className="text-3xl font-bold">{title}</h2>
+          <h2 
+            id={`${sectionName}-heading`} 
+            className="text-3xl font-bold"
+            style={{ color: visualTheme === 'colorful' ? accentColor : undefined }}
+          >
+            {title}
+          </h2>
           <div className="flex items-center gap-4">
             {products.length > 0 && (
               <Button 
                 variant="ghost" 
                 className="text-primary font-semibold hover:text-primary/80"
                 aria-label={`Ver toda ${title.toLowerCase()}`}
+                style={{ 
+                  color: visualTheme === 'colorful' ? accentColor : undefined,
+                  borderColor: visualTheme === 'colorful' ? accentColor : undefined
+                }}
               >
                 Ver Todas ({products.length}) →
               </Button>
@@ -91,21 +166,29 @@ export const DynamicFeaturedSection = ({
         </div>
         
         {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 mb-8">
+        <div className={`${layoutStyle === 'carousel' ? getGridClasses() : `grid ${getGridClasses()}`} ${getSpacingClasses()}`}>
           {loading ? (
             // Loading skeletons
-            Array.from({ length: 6 }).map((_, index) => (
+            Array.from({ length: layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6 }).map((_, index) => (
               <SkeletonCard key={`${sectionName}-skeleton-${index}`} />
             ))
           ) : formattedProducts.length > 0 ? (
             // Display real products from collection
-            formattedProducts.slice(0, 6).map((product) => (
+            formattedProducts.slice(0, layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6).map((product) => (
               <div key={product.id} className="relative">
-                <ProductCard {...product} />
+                <ProductCard 
+                  {...product}
+                />
                 {/* Add collection badge overlay if needed */}
                 {sectionName === 'seminova' && (
                   <div className="absolute top-4 left-4 z-10">
-                    <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
+                    <span 
+                      className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium"
+                      style={{ 
+                        backgroundColor: visualTheme === 'colorful' ? accentColor : undefined,
+                        color: visualTheme === 'colorful' ? '#fff' : undefined
+                      }}
+                    >
                       Seminova
                     </span>
                   </div>
@@ -132,10 +215,13 @@ export const DynamicFeaturedSection = ({
 
         {/* Benefits Section for Seminova */}
         {sectionName === 'seminova' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
             <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div 
+                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -144,8 +230,11 @@ export const DynamicFeaturedSection = ({
             </div>
             
             <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div 
+                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>
@@ -154,8 +243,11 @@ export const DynamicFeaturedSection = ({
             </div>
             
             <div className="text-center p-6 bg-card rounded-lg">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div 
+                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
               </div>
