@@ -50,7 +50,7 @@ const Hero = () => {
           title: 'Experiência Premium de Ciclismo',
           subtitle: 'Descubra bikes e equipamentos de nível profissional. Junte-se à elite do ciclismo com bikes autênticas das equipes do World Tour.',
           button_text: 'Comprar Agora',
-          button_link: '/busca?collection=Triathlon',
+          button_link: '/collection/Triathlon',
           collection_id: null,
           button_collection_text: null,
           is_active: true,
@@ -66,7 +66,7 @@ const Hero = () => {
         title: 'Experiência Premium de Ciclismo',
         subtitle: 'Descubra bikes e equipamentos de nível profissional. Junte-se à elite do ciclismo com bikes autênticas das equipes do World Tour.',
         button_text: 'Comprar Agora',
-        button_link: '/busca?collection=Triathlon',
+        button_link: '/collection/Triathlon',
         collection_id: null,
         button_collection_text: null,
         is_active: true,
@@ -105,7 +105,7 @@ const Hero = () => {
   
   // Generate collection URL
   const getCollectionUrl = (collection: Collection) => {
-    return `/busca?collection=${encodeURIComponent(collection.name)}`;
+    return `/collection/${encodeURIComponent(collection.name)}`;
   };
 
   // Determine button text and URL
@@ -126,7 +126,7 @@ const Hero = () => {
     } else {
       return {
         text: 'Ver Produtos',
-        url: '/busca?collection=Triathlon',
+        url: '/collection/Triathlon',
         isPrimary: false
       };
     }

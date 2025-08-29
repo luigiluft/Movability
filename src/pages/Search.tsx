@@ -31,7 +31,11 @@ interface Product {
   default_variant_id?: string;
 }
 
-const SearchPage = () => {
+interface SearchPageProps {
+  collectionName?: string;
+}
+
+const SearchPage = ({ collectionName }: SearchPageProps) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,13 +55,13 @@ const SearchPage = () => {
   const [vendors, setVendors] = useState<string[]>([]);
   const [productTypes, setProductTypes] = useState<string[]>([]);
 
-  // Load categories and products based on search params
+  // Load categories and products based on search params or prop
   useEffect(() => {
     loadCategories();
     
     const searchParams = new URLSearchParams(location.search);
     const query = searchParams.get('q');
-    const collection = searchParams.get('collection');
+    const collection = searchParams.get('collection') || collectionName;
     
     if (collection) {
       setSelectedCategory(collection);
@@ -71,7 +75,7 @@ const SearchPage = () => {
     } else {
       loadAllProducts();
     }
-  }, [location.search]);
+  }, [location.search, collectionName]);
 
   useEffect(() => {
     applyFilters();
@@ -255,7 +259,7 @@ const SearchPage = () => {
 
   const filteredProducts = applyFilters();
   const query = searchParams.get('q') || '';
-  const collection = searchParams.get('collection') || '';
+  const collection = searchParams.get('collection') || collectionName || '';
 
   return (
     <>

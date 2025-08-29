@@ -20,10 +20,16 @@ import News from "./pages/News";
 import NewsArticle from "./pages/NewsArticle";
 
 
-// Redirect component to handle category parameter
-const CategoryRedirect = () => {
+// Redirect component to handle old category URLs to new collection URLs
+const CategoryToCollectionRedirect = () => {
   const { category } = useParams();
-  return <Navigate to={`/busca?collection=${encodeURIComponent(category || 'produtos')}`} replace />;
+  return <Navigate to={`/collection/${encodeURIComponent(category || 'produtos')}`} replace />;
+};
+
+// Component to render collection page using Search with collection filter
+const CollectionPage = () => {
+  const { name } = useParams();
+  return <Search collectionName={name} />;
 };
 
 const AppWithAutoSync = () => {
@@ -32,9 +38,11 @@ const AppWithAutoSync = () => {
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/admin" element={<Admin />} />
-      {/* Redirects from old category URLs to new search URLs */}
-      <Route path="/categoria/:category" element={<CategoryRedirect />} />
-      <Route path="/category/:category" element={<CategoryRedirect />} />
+      {/* New collection routes */}
+      <Route path="/collection/:name" element={<CollectionPage />} />
+      {/* Redirects from old URLs to new collection URLs */}
+      <Route path="/categoria/:category" element={<CategoryToCollectionRedirect />} />
+      <Route path="/category/:category" element={<CategoryToCollectionRedirect />} />
       <Route path="/produto/:id" element={<Product />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/carrinho" element={<Cart />} />

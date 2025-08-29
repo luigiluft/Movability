@@ -103,7 +103,7 @@ const MobileMenu = () => {
 
   const handleCollectionClick = (collection: Collection) => {
     if (collection.shopify_collection_id) {
-      navigate(`/busca?collection=${encodeURIComponent(collection.name)}`);
+      navigate(`/collection/${encodeURIComponent(collection.name)}`);
     }
     setIsOpen(false);
   };
@@ -190,7 +190,7 @@ const MobileMenu = () => {
 
               {/* Ofertas Button */}
               <Link
-                to="/busca?collection=Outlet"
+                to="/collection/Outlet"
                 className="flex items-center px-4 py-3 mt-4 bg-gradient-to-r from-destructive to-destructive/80 hover:from-destructive/90 hover:to-destructive/70 text-destructive-foreground rounded-md transition-all duration-200 min-h-[48px]"
                 onClick={() => setIsOpen(false)}
               >
