@@ -127,7 +127,7 @@ const AdvancedNavigation = () => {
                     {item.categories.map((category, index) => (
                       <NavigationMenuLink key={category} asChild>
                         <Link 
-                          to={`/category/${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                          to={`/busca?collection=${encodeURIComponent(category)}`}
                           className="group flex items-center gap-3 p-3 text-sm text-muted-foreground hover:text-foreground transition-all duration-200 rounded-lg hover:bg-accent/50 hover:shadow-sm border border-transparent hover:border-border/30"
                         >
                           <span className="flex items-center gap-3 w-full">
@@ -167,7 +167,7 @@ const AdvancedNavigation = () => {
                           asChild
                         >
                           <Link 
-                            to={`/category/${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                            to={`/busca?collection=${encodeURIComponent(cat)}`}
                             className="block text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50 hover:shadow-sm"
                           >
                             {cat}
@@ -184,7 +184,7 @@ const AdvancedNavigation = () => {
         
         {/* Ofertas Button */}
         <NavigationMenuItem>
-          <Link to="/category/outlet">
+          <Link to="/busca?collection=Outlet">
             <Button 
               variant="default" 
               size="sm" 

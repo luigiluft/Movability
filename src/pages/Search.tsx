@@ -57,17 +57,17 @@ const SearchPage = () => {
     
     const searchParams = new URLSearchParams(location.search);
     const query = searchParams.get('q');
-    const categoria = searchParams.get('categoria');
+    const collection = searchParams.get('collection');
     
-    if (categoria) {
-      setSelectedCategory(categoria);
+    if (collection) {
+      setSelectedCategory(collection);
     }
     
     if (query) {
       setSearchQuery(query);
       searchProducts(query);
-    } else if (categoria) {
-      loadProductsByCategory(categoria);
+    } else if (collection) {
+      loadProductsByCategory(collection);
     } else {
       loadAllProducts();
     }
@@ -219,18 +219,18 @@ const SearchPage = () => {
     } else {
       params.delete('q');
     }
-    // Clear category when searching
-    params.delete('categoria');
+    // Clear collection when searching
+    params.delete('collection');
     navigate(`/busca?${params.toString()}`, { replace: true });
   };
 
   const handleCategoryFilter = (categoryName: string) => {
     const params = new URLSearchParams(location.search);
     if (categoryName && categoryName !== selectedCategory) {
-      params.set('categoria', categoryName);
-      params.delete('q'); // Clear search when filtering by category
+      params.set('collection', categoryName);
+      params.delete('q'); // Clear search when filtering by collection
     } else {
-      params.delete('categoria');
+      params.delete('collection');
     }
     navigate(`/busca?${params.toString()}`, { replace: true });
   };
@@ -255,19 +255,19 @@ const SearchPage = () => {
 
   const filteredProducts = applyFilters();
   const query = searchParams.get('q') || '';
-  const categoria = searchParams.get('categoria') || '';
+  const collection = searchParams.get('collection') || '';
 
   return (
     <>
       <Helmet>
         <title>
-          {categoria ? `${categoria} - Produtos` : query ? `Busca: ${query}` : 'Buscar Produtos'} - Bike Shop
+          {collection ? `${collection} - Produtos` : query ? `Busca: ${query}` : 'Buscar Produtos'} - Bike Shop
         </title>
         <meta 
           name="description" 
           content={
-            categoria 
-              ? `Produtos da categoria ${categoria}. Encontre os melhores produtos de ciclismo.`
+            collection 
+              ? `Produtos da coleção ${collection}. Encontre os melhores produtos de ciclismo.`
               : query 
                 ? `Resultados da busca por "${query}". Encontre os melhores produtos de ciclismo.`
                 : 'Busque produtos de ciclismo. Encontre bicicletas, componentes, acessórios e muito mais.'
@@ -282,8 +282,8 @@ const SearchPage = () => {
           {/* Search Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-4">
-              {categoria 
-                ? `Categoria: ${categoria}` 
+              {collection 
+                ? `Coleção: ${collection}` 
                 : query 
                   ? `Resultados para "${query}"` 
                   : 'Todos os Produtos'
@@ -330,7 +330,7 @@ const SearchPage = () => {
                   {/* Category Filter */}
                   {categories.length > 0 && (
                     <div className="space-y-3 pb-6 border-b">
-                      <Label className="text-sm font-medium">Categoria</Label>
+                      <Label className="text-sm font-medium">Coleção</Label>
                       <div className="space-y-2">
                         <Button
                           variant={!selectedCategory ? "default" : "outline"}
@@ -338,7 +338,7 @@ const SearchPage = () => {
                           onClick={() => handleCategoryFilter('')}
                           className="w-full justify-start text-left"
                         >
-                          Todas as categorias
+                          Todas as coleções
                         </Button>
                         {categories.map((category) => (
                           <Button
@@ -446,16 +446,16 @@ const SearchPage = () => {
                   <p className="text-muted-foreground">
                     {loading ? 'Buscando...' : `${filteredProducts.length} produtos encontrados`}
                   </p>
-                  {(query || categoria) && !loading && (
+                  {(query || collection) && !loading && (
                     <div className="flex gap-2 mt-2">
                       {query && (
                         <Badge variant="secondary">
                           Busca: {query}
                         </Badge>
                       )}
-                      {categoria && (
+                      {collection && (
                         <Badge variant="secondary">
-                          Categoria: {categoria}
+                          Coleção: {collection}
                         </Badge>
                       )}
                     </div>
@@ -510,8 +510,8 @@ const SearchPage = () => {
                     Nenhum produto encontrado
                   </h3>
                   <p className="text-muted-foreground mb-4">
-                    {categoria 
-                      ? `Nenhum produto encontrado na categoria "${categoria}"`
+                    {collection 
+                      ? `Nenhum produto encontrado na coleção "${collection}"`
                       : 'Tente ajustar os filtros ou usar termos diferentes'
                     }
                   </p>

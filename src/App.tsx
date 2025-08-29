@@ -3,13 +3,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { ShopifyProvider } from "./contexts/ShopifyContext";
 import { useAutoSync } from "./hooks/useAutoSync";
 import Index from "./pages/Index";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
-import Category from "./pages/Category";
 import Product from "./pages/Product";
 import Auth from "./pages/Auth";
 import Cart from "./pages/Cart";
@@ -21,13 +20,21 @@ import News from "./pages/News";
 import NewsArticle from "./pages/NewsArticle";
 
 
+// Redirect component to handle category parameter
+const CategoryRedirect = () => {
+  const { category } = useParams();
+  return <Navigate to={`/busca?collection=${encodeURIComponent(category || 'produtos')}`} replace />;
+};
+
 const AppWithAutoSync = () => {
   useAutoSync();
   return (
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/admin" element={<Admin />} />
-      <Route path="/categoria/:category" element={<Category />} />
+      {/* Redirects from old category URLs to new search URLs */}
+      <Route path="/categoria/:category" element={<CategoryRedirect />} />
+      <Route path="/category/:category" element={<CategoryRedirect />} />
       <Route path="/produto/:id" element={<Product />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/carrinho" element={<Cart />} />
