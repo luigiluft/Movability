@@ -160,6 +160,7 @@ export type Database = {
         Row: {
           button_link: string | null
           button_text: string | null
+          collection_id: string | null
           created_at: string
           id: string
           image_url: string
@@ -172,6 +173,7 @@ export type Database = {
         Insert: {
           button_link?: string | null
           button_text?: string | null
+          collection_id?: string | null
           created_at?: string
           id?: string
           image_url: string
@@ -184,6 +186,7 @@ export type Database = {
         Update: {
           button_link?: string | null
           button_text?: string | null
+          collection_id?: string | null
           created_at?: string
           id?: string
           image_url?: string
@@ -193,7 +196,15 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "hero_slides_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orders: {
         Row: {

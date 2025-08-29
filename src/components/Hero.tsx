@@ -10,14 +10,22 @@ interface HeroSlide {
   subtitle: string | null;
   button_text: string | null;
   button_link: string | null;
+  collection_id: string | null;
   is_active: boolean;
   sort_order: number;
+}
+
+interface Collection {
+  id: string;
+  name: string;
 }
 const Hero = () => {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [collections, setCollections] = useState<Collection[]>([]);
   useEffect(() => {
     loadSlides();
+    loadCollections();
   }, []);
   const loadSlides = async () => {
     try {
@@ -37,6 +45,7 @@ const Hero = () => {
           subtitle: 'Descubra bikes e equipamentos de nível profissional. Junte-se à elite do ciclismo com bikes autênticas das equipes do World Tour.',
           button_text: 'Comprar Agora',
           button_link: '/categoria/triathlon',
+          collection_id: null,
           is_active: true,
           sort_order: 0
         }]);
@@ -51,9 +60,25 @@ const Hero = () => {
         subtitle: 'Descubra bikes e equipamentos de nível profissional. Junte-se à elite do ciclismo com bikes autênticas das equipes do World Tour.',
         button_text: 'Comprar Agora',
         button_link: '/categoria/triathlon',
+        collection_id: null,
         is_active: true,
         sort_order: 0
       }]);
+    }
+  };
+
+  const loadCollections = async () => {
+    try {
+      const { data } = await supabase
+        .from('collections')
+        .select('id, name')
+        .order('name', { ascending: true });
+      
+      if (data) {
+        setCollections(data);
+      }
+    } catch (error) {
+      console.error('Error loading collections:', error);
     }
   };
   const nextSlide = () => {
@@ -64,6 +89,16 @@ const Hero = () => {
   };
   if (slides.length === 0) return null;
   const slide = slides[currentSlide];
+  
+  // Get collection info for the current slide
+  const slideCollection = slide.collection_id 
+    ? collections.find(c => c.id === slide.collection_id)
+    : null;
+  
+  // Generate collection URL
+  const getCollectionUrl = (collection: Collection) => {
+    return `/categoria/${collection.name.toLowerCase().replace(/\s+/g, '-')}`;
+  };
   return <section className="relative h-[500px] sm:h-[600px] lg:h-[700px] overflow-hidden bg-gradient-subtle">
       {/* Light Black Overlay */}
       <div className="absolute inset-0 bg-black/15 z-10"></div>
@@ -102,17 +137,57 @@ const Hero = () => {
             </div>
             
             {/* Mobile-First Action Buttons */}
-            {slide.button_text && <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
-                <Button size="lg" className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold bg-white text-primary hover:bg-white/95 transition-all duration-300 group touch-target" onClick={() => slide.button_link && (window.location.href = slide.button_link)}>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
+              {/* Primary CTA Button */}
+              {slide.button_text && slide.button_link && (
+                <Button 
+                  size="lg" 
+                  className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold bg-white text-primary hover:bg-white/95 transition-all duration-300 group touch-target" 
+                  onClick={() => window.location.href = slide.button_link!}
+                >
                   <span>{slide.button_text}</span>
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                
-                <Button size="lg" variant="outline" className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold border-2 border-white/40 text-white bg-white/10 backdrop-blur-sm hover:bg-white hover:text-primary transition-all duration-300 group touch-target">
+              )}
+              
+              {/* Collection CTA Button */}
+              {slideCollection ? (
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold border-2 border-white/40 text-white bg-white/10 backdrop-blur-sm hover:bg-white hover:text-primary transition-all duration-300 group touch-target"
+                  onClick={() => window.location.href = getCollectionUrl(slideCollection)}
+                >
                   <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                  Ver Coleção
+                  Ver {slideCollection.name}
                 </Button>
-              </div>}
+              ) : (
+                // Fallback button when no collection is set but no primary button exists
+                !slide.button_text && (
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold border-2 border-white/40 text-white bg-white/10 backdrop-blur-sm hover:bg-white hover:text-primary transition-all duration-300 group touch-target"
+                    onClick={() => window.location.href = '/categoria/triathlon'}
+                  >
+                    <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+                    Ver Produtos
+                  </Button>
+                )
+              )}
+              
+              {/* If no primary button and no collection, show primary as collection button */}
+              {!slide.button_text && slideCollection && (
+                <Button 
+                  size="lg" 
+                  className="min-h-[48px] sm:h-14 px-6 sm:px-8 text-base sm:text-lg font-semibold bg-white text-primary hover:bg-white/95 transition-all duration-300 group touch-target" 
+                  onClick={() => window.location.href = getCollectionUrl(slideCollection)}
+                >
+                  <span>Ver {slideCollection.name}</span>
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              )}
+            </div>
             
             {/* Responsive Trust Indicators */}
             

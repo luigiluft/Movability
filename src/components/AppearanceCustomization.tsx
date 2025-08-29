@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Palette, Type, Save, Eye, Megaphone, Image, Plus, Trash2 } from 'lucide-react';
@@ -40,8 +41,14 @@ interface HeroSlide {
   subtitle: string;
   button_text: string;
   button_link: string;
+  collection_id?: string;
   is_active: boolean;
   sort_order: number;
+}
+
+interface Collection {
+  id: string;
+  name: string;
 }
 
 export const AppearanceCustomization = () => {
@@ -56,6 +63,7 @@ export const AppearanceCustomization = () => {
   });
   const [banners, setBanners] = useState<PromotionalBanner[]>([]);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
 
   useEffect(() => {
     loadData();
@@ -88,6 +96,12 @@ export const AppearanceCustomization = () => {
         .select('*')
         .order('sort_order', { ascending: true });
 
+      // Load collections
+      const { data: collectionsData } = await supabase
+        .from('collections')
+        .select('id, name')
+        .order('name', { ascending: true });
+
       if (contentData) {
         const contentMap = contentData.reduce((acc, item) => {
           acc[item.key] = item.value;
@@ -106,6 +120,10 @@ export const AppearanceCustomization = () => {
 
       if (slideData) {
         setHeroSlides(slideData);
+      }
+
+      if (collectionsData) {
+        setCollections(collectionsData);
       }
     } catch (error) {
       console.error('Error loading appearance data:', error);
@@ -254,6 +272,7 @@ export const AppearanceCustomization = () => {
       subtitle: '',
       button_text: '',
       button_link: '',
+      collection_id: '',
       is_active: true,
       sort_order: heroSlides.length
     }]);
@@ -442,9 +461,29 @@ export const AppearanceCustomization = () => {
                     <Input
                       value={slide.button_link}
                       onChange={(e) => updateHeroSlide(index, 'button_link', e.target.value)}
-                      placeholder="/categoria/..."
+                      placeholder="/categoria/... (opcional)"
                     />
                   </div>
+                </div>
+                
+                <div>
+                  <Label>Coleção do Botão "Ver Coleção"</Label>
+                  <Select
+                    value={slide.collection_id || ''}
+                    onValueChange={(value) => updateHeroSlide(index, 'collection_id', value || null)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma coleção (opcional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Nenhuma coleção</SelectItem>
+                      {collections.map((collection) => (
+                        <SelectItem key={collection.id} value={collection.id}>
+                          {collection.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 
                 <div className="flex items-center space-x-2">
