@@ -37,7 +37,11 @@ export const DynamicFeaturedSection = ({
   const formatProducts = (products: Product[]) => {
     return products.map(product => ({
       ...product,
-      image: product.images && product.images.length > 0 ? product.images[0] : '/placeholder.svg',
+      image: product.images && product.images.length > 0 
+        ? (typeof product.images[0] === 'object' && product.images[0]?.src 
+           ? product.images[0].src 
+           : product.images[0])
+        : '/placeholder.svg',
       description: product.description || 'Produto de alta qualidade',
       originalPrice: product.compare_at_price || undefined,
       discount: product.compare_at_price 
