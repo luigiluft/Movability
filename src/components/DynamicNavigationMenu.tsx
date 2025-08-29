@@ -73,7 +73,7 @@ const DynamicNavigationMenu = () => {
       setError(null);
       
       const { data, error } = await supabase
-        .from('categories')
+        .from('collections')
         .select('*')
         .not('shopify_collection_id', 'is', null)
         .order('sort_order', { ascending: true })

@@ -22,7 +22,7 @@ interface Product {
 export const useProductFilter = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
@@ -137,7 +137,7 @@ export const useProductFilter = () => {
       
       filtered = filtered.filter(product => {
         const hasCategory = product.product_collections?.some((pc: any) => 
-          pc.categories?.shopify_collection_id === selectedCategory
+          pc.collections?.shopify_collection_id === selectedCollection
         );
         
         if (hasCategory) {

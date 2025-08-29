@@ -226,7 +226,7 @@ serve(async (req) => {
     // Upsert collections
     if (collectionsToUpsert.length > 0) {
       const { error: collectionsError } = await supabase
-        .from('categories')
+        .from('collections')
         .upsert(collectionsToUpsert, { 
           onConflict: 'shopify_collection_id' 
         });
@@ -306,15 +306,15 @@ serve(async (req) => {
       console.log(`✅ Synced ${processedProducts.length} products`);
     }
 
-    // Get category mapping
+    // Get collection mapping
     console.log('🔗 Setting up product-collection relationships...');
-    const { data: categories } = await supabase
-      .from('categories')
+    const { data: collections } = await supabase
+      .from('collections')
       .select('id, name, shopify_collection_id');
 
-    const categoryMap = new Map();
-    categories?.forEach(cat => {
-      categoryMap.set(cat.shopify_collection_id, cat.id);
+    const collectionMap = new Map();
+    collections?.forEach(col => {
+      collectionMap.set(col.shopify_collection_id, col.id);
     });
 
     // Clear existing relationships for updated products
@@ -329,20 +329,20 @@ serve(async (req) => {
     // Create new relationships
     const relationships: any[] = [];
     
-    // Debug: Log category mapping with focus on problematic collections
-    console.log('📋 Available categories in mapping:');
-    const seminovasCategory = categories?.find(c => c.name?.toLowerCase().includes('seminova'));
-    const componentesCategory = categories?.find(c => c.name?.toLowerCase().includes('componente'));
+    // Debug: Log collection mapping with focus on problematic collections
+    console.log('📋 Available collections in mapping:');
+    const seminovasCollection = collections?.find(c => c.name?.toLowerCase().includes('seminova'));
+    const componentesCollection = collections?.find(c => c.name?.toLowerCase().includes('componente'));
     
-    categories?.forEach(cat => {
-      console.log(`  - "${cat.name}" (${cat.shopify_collection_id}) -> ${cat.id}`);
+    collections?.forEach(col => {
+      console.log(`  - "${col.name}" (${col.shopify_collection_id}) -> ${col.id}`);
     });
     
-    if (seminovasCategory) {
-      console.log(`🔍 FOCUS: Seminovas category found: ${seminovasCategory.shopify_collection_id} -> ${seminovasCategory.id}`);
+    if (seminovasCollection) {
+      console.log(`🔍 FOCUS: Seminovas collection found: ${seminovasCollection.shopify_collection_id} -> ${seminovasCollection.id}`);
     }
-    if (componentesCategory) {
-      console.log(`🔍 FOCUS: Componentes category found: ${componentesCategory.shopify_collection_id} -> ${componentesCategory.id}`);
+    if (componentesCollection) {
+      console.log(`🔍 FOCUS: Componentes collection found: ${componentesCollection.shopify_collection_id} -> ${componentesCollection.id}`);
     }
     
     // Track products for specific collections
@@ -355,10 +355,10 @@ serve(async (req) => {
       
       // Check if this product belongs to Seminovas or Componentes
       const belongsToSeminovas = productCollections.some(({ node: collection }: any) => 
-        collection.title.toLowerCase().includes('seminova') || collection.id === seminovasCategory?.shopify_collection_id
+        collection.title.toLowerCase().includes('seminova') || collection.id === seminovasCollection?.shopify_collection_id
       );
       const belongsToComponentes = productCollections.some(({ node: collection }: any) => 
-        collection.title.toLowerCase().includes('componente') || collection.id === componentesCategory?.shopify_collection_id
+        collection.title.toLowerCase().includes('componente') || collection.id === componentesCollection?.shopify_collection_id
       );
       
       if (belongsToSeminovas) {
@@ -378,19 +378,19 @@ serve(async (req) => {
       }
       
       productCollections.forEach(({ node: collection }: any) => {
-        const categoryId = categoryMap.get(collection.id);
-        if (categoryId && productId) {
+        const collectionId = collectionMap.get(collection.id);
+        if (collectionId && productId) {
           relationships.push({
             product_id: productId,
-            category_id: categoryId,
+            collection_id: collectionId,
           });
-        } else if (!categoryId) {
+        } else if (!collectionId) {
           // Log unmapped collections for debugging, especially for problematic collections
           const isProblematic = collection.title.toLowerCase().includes('seminova') || 
                                collection.title.toLowerCase().includes('componente');
           if (isProblematic) {
             console.log(`❌ CRITICAL: Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
-            console.log(`   Available category IDs:`, Array.from(categoryMap.keys()));
+            console.log(`   Available collection IDs:`, Array.from(collectionMap.keys()));
           } else {
             console.log(`⚠️ Unmapped collection: "${collection.title}" (${collection.id}) for product "${product.title}"`);
           }
@@ -420,21 +420,21 @@ serve(async (req) => {
       .from('products')
       .select('*', { count: 'exact', head: true });
 
-    const { count: finalCategoryCount } = await supabase
-      .from('categories')
+    const { count: finalCollectionCount } = await supabase
+      .from('collections')
       .select('*', { count: 'exact', head: true });
 
     const { count: relationshipsCount } = await supabase
       .from('product_collections')
       .select('*', { count: 'exact', head: true });
 
-    console.log(`📊 Sync completed: ${finalProductCount} products, ${finalCategoryCount} categories, ${relationshipsCount} relationships`);
+    console.log(`📊 Sync completed: ${finalProductCount} products, ${finalCollectionCount} collections, ${relationshipsCount} relationships`);
 
     return new Response(
       JSON.stringify({ 
         success: true, 
         validProducts: finalProductCount,
-        collectionsCount: finalCategoryCount,
+        collectionsCount: finalCollectionCount,
         relationshipsCount: relationshipsCount,
         message: 'Sync completed successfully!' 
       }),

@@ -83,7 +83,45 @@ export type Database = {
         }
         Relationships: []
       }
-      categories: {
+      category_settings: {
+        Row: {
+          collection_id: string
+          created_at: string
+          featured: boolean
+          id: string
+          sort_priority: number
+          updated_at: string
+          visible: boolean
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string
+          featured?: boolean
+          id?: string
+          sort_priority?: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          featured?: boolean
+          id?: string
+          sort_priority?: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_settings_category_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: true
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collections: {
         Row: {
           created_at: string
           id: string
@@ -113,45 +151,7 @@ export type Database = {
             foreignKeyName: "categories_parent_id_fkey"
             columns: ["parent_id"]
             isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      category_settings: {
-        Row: {
-          category_id: string
-          created_at: string
-          featured: boolean
-          id: string
-          sort_priority: number
-          updated_at: string
-          visible: boolean
-        }
-        Insert: {
-          category_id: string
-          created_at?: string
-          featured?: boolean
-          id?: string
-          sort_priority?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Update: {
-          category_id?: string
-          created_at?: string
-          featured?: boolean
-          id?: string
-          sort_priority?: number
-          updated_at?: string
-          visible?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "category_settings_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: true
-            referencedRelation: "categories"
+            referencedRelation: "collections"
             referencedColumns: ["id"]
           },
         ]
@@ -257,19 +257,19 @@ export type Database = {
       }
       product_collections: {
         Row: {
-          category_id: string
+          collection_id: string
           created_at: string
           id: string
           product_id: string
         }
         Insert: {
-          category_id: string
+          collection_id: string
           created_at?: string
           id?: string
           product_id: string
         }
         Update: {
-          category_id?: string
+          collection_id?: string
           created_at?: string
           id?: string
           product_id?: string
@@ -277,9 +277,9 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "product_collections_category_id_fkey"
-            columns: ["category_id"]
+            columns: ["collection_id"]
             isOneToOne: false
-            referencedRelation: "categories"
+            referencedRelation: "collections"
             referencedColumns: ["id"]
           },
         ]

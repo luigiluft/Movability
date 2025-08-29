@@ -10,7 +10,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 
-import { CategoryNav } from "@/components/CategoryNav";
+import { CollectionNav } from "@/components/CollectionNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
 import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
