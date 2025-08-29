@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,9 +31,10 @@ interface PromotionalBanner {
 
 interface BannerEditorProps {
   onClose: () => void;
+  showPreview?: boolean;
 }
 
-export const BannerEditor = ({ onClose }: BannerEditorProps) => {
+export const BannerEditor = ({ onClose, showPreview = true }: BannerEditorProps) => {
   const { toast } = useToast();
   const [banners, setBanners] = useState<PromotionalBanner[]>([]);
   const [loading, setLoading] = useState(false);
@@ -177,140 +178,109 @@ export const BannerEditor = ({ onClose }: BannerEditorProps) => {
       {/* Content */}
       <CardContent className="flex-1 p-6">
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
-          {/* Editor Panel */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-medium">Configuração dos Banners</h3>
-              <Button onClick={addBanner} size="sm" className="gap-2">
-                <Plus className="w-4 h-4" />
-                Adicionar Banner
-              </Button>
-            </div>
+        {/* Editor Panel */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold">
+              Editor de Banners ({banners.length})
+            </h3>
+            <Button onClick={addBanner} size="sm" className="gap-2">
+              <Plus className="w-4 h-4" />
+              Novo Banner
+            </Button>
+          </div>
 
-            <ScrollArea className="h-[calc(100vh-350px)]">
-              <div className="space-y-4 pr-4">
-                {banners.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Megaphone className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <h4 className="text-lg font-medium mb-2">Nenhum banner configurado</h4>
-                    <p className="text-muted-foreground mb-4">
-                      Crie seu primeiro banner promocional para aparecer no topo do site.
-                    </p>
-                    <Button onClick={addBanner} className="gap-2">
-                      <Plus className="w-4 h-4" />
-                      Criar Primeiro Banner
+          <ScrollArea className="h-[500px]">
+            <div className="space-y-4 pr-4">
+              {banners.map((banner, index) => (
+                <Card key={index} className="p-4 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium">Banner {index + 1}</h4>
+                    <Button
+                      onClick={() => removeBanner(index)}
+                      variant="outline"
+                      size="sm"
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
-                ) : (
-                  banners.map((banner, index) => (
-                    <div key={index} className="border rounded-lg p-4 space-y-4 bg-card">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="text-xs">
-                            Banner {index + 1}
-                          </Badge>
-                          <div className="flex items-center gap-1">
-                            {banner.is_active ? (
-                              <>
-                                <Eye className="w-3 h-3 text-green-600" />
-                                <span className="text-xs text-green-600">Ativo</span>
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="w-3 h-3 text-muted-foreground" />
-                                <span className="text-xs text-muted-foreground">Inativo</span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeBanner(index)}
-                          className="text-destructive hover:text-destructive h-8 w-8 p-0"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      
-                      <div className="space-y-3">
-                        <div>
-                          <Label htmlFor={`banner-title-${index}`} className="text-sm font-medium">
-                            Texto do Banner
-                          </Label>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    <div>
+                      <Label htmlFor={`title-${index}`}>Título</Label>
+                      <Input
+                        id={`title-${index}`}
+                        value={banner.title}
+                        onChange={(e) => updateBanner(index, 'title', e.target.value)}
+                        placeholder="Texto do banner"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor={`bg-color-${index}`}>Cor de Fundo</Label>
+                        <div className="flex gap-2">
                           <Input
-                            id={`banner-title-${index}`}
-                            value={banner.title}
-                            onChange={(e) => updateBanner(index, 'title', e.target.value)}
-                            placeholder="Digite o texto promocional..."
-                            className="mt-1"
+                            id={`bg-color-${index}`}
+                            type="color"
+                            value={banner.background_color}
+                            onChange={(e) => updateBanner(index, 'background_color', e.target.value)}
+                            className="w-16 h-10 p-1 border"
+                          />
+                          <Input
+                            value={banner.background_color}
+                            onChange={(e) => updateBanner(index, 'background_color', e.target.value)}
+                            placeholder="#000000"
+                            className="flex-1"
                           />
                         </div>
-                        
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <Label className="text-sm font-medium flex items-center gap-2">
-                              <Palette className="w-3 h-3" />
-                              Cor de Fundo
-                            </Label>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Input
-                                type="color"
-                                value={banner.background_color}
-                                onChange={(e) => updateBanner(index, 'background_color', e.target.value)}
-                                className="w-12 h-9 p-1 border rounded"
-                              />
-                              <Input
-                                value={banner.background_color}
-                                onChange={(e) => updateBanner(index, 'background_color', e.target.value)}
-                                className="flex-1 text-xs font-mono"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <Label className="text-sm font-medium flex items-center gap-2">
-                              <Palette className="w-3 h-3" />
-                              Cor do Texto
-                            </Label>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Input
-                                type="color"
-                                value={banner.text_color}
-                                onChange={(e) => updateBanner(index, 'text_color', e.target.value)}
-                                className="w-12 h-9 p-1 border rounded"
-                              />
-                              <Input
-                                value={banner.text_color}
-                                onChange={(e) => updateBanner(index, 'text_color', e.target.value)}
-                                className="flex-1 text-xs font-mono"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center space-x-2">
-                          <Switch
-                            id={`banner-active-${index}`}
-                            checked={banner.is_active}
-                            onCheckedChange={(checked) => updateBanner(index, 'is_active', checked)}
+                      </div>
+
+                      <div>
+                        <Label htmlFor={`text-color-${index}`}>Cor do Texto</Label>
+                        <div className="flex gap-2">
+                          <Input
+                            id={`text-color-${index}`}
+                            type="color"
+                            value={banner.text_color}
+                            onChange={(e) => updateBanner(index, 'text_color', e.target.value)}
+                            className="w-16 h-10 p-1 border"
                           />
-                          <Label htmlFor={`banner-active-${index}`} className="text-sm">
-                            Banner ativo (visível no site)
-                          </Label>
+                          <Input
+                            value={banner.text_color}
+                            onChange={(e) => updateBanner(index, 'text_color', e.target.value)}
+                            placeholder="#ffffff"
+                            className="flex-1"
+                          />
                         </div>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </ScrollArea>
-          </div>
 
-          {/* Preview Panel */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-medium">Preview em Tempo Real</h3>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id={`active-${index}`}
+                        checked={banner.is_active}
+                        onCheckedChange={(checked) => updateBanner(index, 'is_active', checked)}
+                      />
+                      <Label htmlFor={`active-${index}`}>
+                        Banner ativo
+                      </Label>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
+
+        {/* Preview Panel - Only show if showPreview is true */}
+        {showPreview && (
+          <div className="space-y-6 mt-6">
+            <h3 className="text-lg font-semibold">Preview</h3>
             <BannerPreview banners={banners.filter(b => b.is_active)} />
           </div>
+        )}
         </div>
       </CardContent>
     </div>

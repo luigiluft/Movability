@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -44,9 +44,10 @@ interface Collection {
 
 interface HeroSlideEditorProps {
   onClose: () => void;
+  showPreview?: boolean;
 }
 
-export const HeroSlideEditor = ({ onClose }: HeroSlideEditorProps) => {
+export const HeroSlideEditor = ({ onClose, showPreview = true }: HeroSlideEditorProps) => {
   const { toast } = useToast();
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -207,7 +208,7 @@ export const HeroSlideEditor = ({ onClose }: HeroSlideEditorProps) => {
       <CardContent className="flex-1 p-6">
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
           {/* Editor Panel */}
-          <div className="space-y-4">
+          <div className={showPreview ? 'space-y-4' : 'space-y-4 col-span-2'}>
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-medium">Configuração dos Slides</h3>
               <Button onClick={addSlide} size="sm" className="gap-2">
@@ -352,11 +353,13 @@ export const HeroSlideEditor = ({ onClose }: HeroSlideEditorProps) => {
             </ScrollArea>
           </div>
 
-          {/* Preview Panel */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-medium">Preview em Tempo Real</h3>
-            <HeroSlidePreview slides={slides.filter(s => s.is_active)} />
-          </div>
+          {/* Preview Panel - Only show if showPreview is true */}
+          {showPreview && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Preview em Tempo Real</h3>
+              <HeroSlidePreview slides={slides.filter(s => s.is_active)} />
+            </div>
+          )}
         </div>
       </CardContent>
     </div>

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { ContentSidebar } from './ContentSidebar';
 import { BannerEditor } from './BannerEditor';
+import { BannerPreview } from './BannerPreview';
 import { HeroSlideEditor } from './HeroSlideEditor';
+import { HeroSlidePreview } from './HeroSlidePreview';
 import { ContentEditor } from './ContentEditor';
 import { Globe, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,9 +45,9 @@ export const ContentManagementLayout = ({
 
     switch (editMode) {
       case 'banner':
-        return <BannerEditor onClose={handleBack} />;
+        return <BannerEditor onClose={handleBack} showPreview={false} />;
       case 'hero':
-        return <HeroSlideEditor onClose={handleBack} />;
+        return <HeroSlideEditor onClose={handleBack} showPreview={false} />;
       case 'content':
         const sectionFields = fields.filter(f => f.section_id === section.id);
         return (
@@ -59,6 +61,23 @@ export const ContentManagementLayout = ({
         );
       default:
         return null;
+    }
+  };
+
+  const renderPreview = () => {
+    if (!selectedSection || !editMode) return null;
+
+    switch (editMode) {
+      case 'banner':
+        return <BannerPreview banners={[]} />;
+      case 'hero':
+        return <HeroSlidePreview slides={[]} />;
+      default:
+        return (
+          <div className="flex items-center justify-center p-8 text-muted-foreground">
+            Preview disponível para banners e slides hero
+          </div>
+        );
     }
   };
 
@@ -90,11 +109,12 @@ export const ContentManagementLayout = ({
       </div>
 
       {/* Main Layout */}
-      <div className="container max-w-7xl mx-auto p-6">
-        <div className="grid grid-cols-12 gap-6 min-h-[calc(100vh-200px)]">
+      <div className="container max-w-7xl mx-auto p-6 space-y-6">
+        {/* Top Section: Sidebar + Editor */}
+        <div className="grid grid-cols-12 gap-6">
           {/* Sidebar */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3">
-            <Card className="h-full overflow-hidden bg-card/50 backdrop-blur-sm border-border/40">
+            <Card className="overflow-hidden bg-card/50 backdrop-blur-sm border-border/40">
               <ContentSidebar
                 sections={sections}
                 selectedSection={selectedSection}
@@ -106,13 +126,13 @@ export const ContentManagementLayout = ({
 
           {/* Editor Area */}
           <div className="col-span-12 lg:col-span-8 xl:col-span-9">
-            <Card className="h-full bg-card/50 backdrop-blur-sm border-border/40">
+            <Card className="bg-card/50 backdrop-blur-sm border-border/40">
               {selectedSection ? (
-                <div className="h-full">
+                <div className="p-6">
                   {renderEditor()}
                 </div>
               ) : (
-                <div className="flex items-center justify-center h-full p-8">
+                <div className="flex items-center justify-center p-8">
                   <div className="text-center max-w-md">
                     <div className="p-4 rounded-full bg-muted/50 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                       <Globe className="w-8 h-8 text-muted-foreground" />
@@ -128,6 +148,31 @@ export const ContentManagementLayout = ({
             </Card>
           </div>
         </div>
+
+        {/* Bottom Section: Full Width Preview */}
+        {selectedSection && editMode && (
+          <Card className="bg-card/50 backdrop-blur-sm border-border/40">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">Preview - Visualização Real</h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.open('/', '_blank')}
+                  className="gap-2"
+                >
+                  <Globe className="w-4 h-4" />
+                  Ver no Site
+                </Button>
+              </div>
+              <div className="border border-border/20 rounded-lg overflow-hidden bg-background">
+                <div className="w-full min-h-[400px]">
+                  {renderPreview()}
+                </div>
+              </div>
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );
