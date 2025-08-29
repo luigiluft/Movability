@@ -93,7 +93,16 @@ interface ContentData {
   is_active: boolean;
 }
 
+// Import the new component
+import { MinimalistSiteCustomization } from './MinimalistSiteCustomization';
+
 export const SiteCustomization = () => {
+  // Import and use the new minimalist component
+  return <MinimalistSiteCustomization />;
+};
+
+// Keep the old component as backup (commented out)
+const SiteCustomizationOld = () => {
   console.log('SiteCustomization component rendering - NEW VERSION WITHOUT TABS'); // Debug log to verify version
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
