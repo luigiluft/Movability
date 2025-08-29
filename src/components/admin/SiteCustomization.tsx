@@ -365,7 +365,14 @@ export const SiteCustomization = () => {
                     title={selectedSection.section_title}
                     collectionId={null}
                     sectionName={selectedSection.section_key}
-                    visualSettings={{}}
+                    visualSettings={{
+                      visual_theme: 'light',
+                      layout_style: 'grid-3x3',
+                      accent_color: '#6BA14A',
+                      spacing: 'normal',
+                      show_prices: true,
+                      show_discount: true
+                    }}
                     isVisible={selectedSection.is_active}
                   />
                 </CardContent>
