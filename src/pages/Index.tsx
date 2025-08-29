@@ -24,7 +24,7 @@ import pinarelloLogo from "/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea
 import scottLogo from "/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png";
 import giantLogo from "/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png";
 import teamBikesPhoto from "@/assets/team-bikes-photo.jpg";
-import hotDealsPhoto from "@/assets/hot-deals-photo.jpg";
+
 import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
@@ -65,7 +65,7 @@ const Index = () => {
       isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
       inStock: product.available !== false,
       hasPrice: productPrice !== null && productPrice !== undefined,
-      isHotDeal: discountPercent && discountPercent > 15,
+      
       tags: product.tags || [],
       vendor: product.vendor
     };
@@ -166,43 +166,6 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Hot Deals Section */}
-        <section className="py-16" aria-labelledby="hot-deals-heading">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-              <h2 id="hot-deals-heading" className="text-3xl font-bold">Ofertas Quentes</h2>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {loading ? (
-                Array.from({ length: 3 }).map((_, index) => (
-                  <SkeletonCard key={`hot-deal-${index}`} />
-                ))
-              ) : (() => {
-                const hotDeals = formattedProducts.filter(p => p.isHotDeal || (p.originalPrice && p.discount && p.discount > 10));
-                return hotDeals.length > 0 ? (
-                  hotDeals.slice(0, 3).map((bike, index) => (
-                    <ProductCard key={`hot-deal-${bike.id || index}`} {...bike} />
-                  ))
-                ) : (
-                  <div className="col-span-full text-center py-12">
-                    <div className="max-w-md mx-auto">
-                      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold mb-2">Nenhuma oferta disponível</h3>
-                      <p className="text-muted-foreground">
-                        Não há produtos com desconto no momento.
-                      </p>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-        </section>
 
 
       {/* Used Bikes Section - Seminova Collection */}

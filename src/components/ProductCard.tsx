@@ -18,7 +18,7 @@ interface ProductCardProps {
   originalPrice?: number;
   discount?: number;
   isNew?: boolean;
-  isHotDeal?: boolean;
+  
   category: string;
   inStock?: boolean;
 }
@@ -33,7 +33,6 @@ const ProductCard = ({
   originalPrice, 
   discount, 
   isNew, 
-  isHotDeal,
   category,
   inStock = true
 }: ProductCardProps) => {
@@ -111,7 +110,7 @@ const ProductCard = ({
     originalPrice,
     discount,
     isNew,
-    isHotDeal,
+    
     category,
     inStock,
     features: [
@@ -166,12 +165,6 @@ const ProductCard = ({
             <Badge className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 border border-primary/20 shadow-sm">
               <span className="hidden sm:inline">✨ Novo</span>
               <span className="sm:hidden">Novo</span>
-            </Badge>
-          )}
-          {isHotDeal && (
-            <Badge className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-xs font-bold px-2 py-1 border border-accent/20 shadow-sm">
-              <span className="hidden sm:inline">🔥 Hot Deal</span>
-              <span className="sm:hidden">Hot</span>
             </Badge>
           )}
           {discount && discount > 0 && (
