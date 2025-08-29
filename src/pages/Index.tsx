@@ -30,8 +30,8 @@ const Index = () => {
   const {
     products,
     loading,
-    selectedCategory,
-    handleCategoryChange,
+    selectedCollection,
+    handleCollectionChange,
     productCount
   } = useProductFilter();
 
@@ -163,11 +163,11 @@ const Index = () => {
               </Button>
             </div>
 
-            {/* Category Navigation */}
+            {/* Collection Navigation */}
             <div className="mb-6">
-              <CategoryNav 
-                selectedCategory={selectedCategory}
-                onCategoryChange={handleCategoryChange}
+              <CollectionNav 
+                selectedCollection={selectedCollection}
+                onCollectionChange={handleCollectionChange}
                 productCount={productCount}
               />
             </div>

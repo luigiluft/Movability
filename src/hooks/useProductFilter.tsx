@@ -97,8 +97,8 @@ export const useProductFilter = () => {
         .from('product_collections')
         .select(`
           product_id,
-          category_id,
-          categories!inner(
+          collection_id,
+          collections!inner(
             shopify_collection_id,
             name
           )
@@ -126,9 +126,9 @@ export const useProductFilter = () => {
   const filteredProducts = useMemo(() => {
     let filtered = products;
 
-    // Filter by category
-    if (selectedCategory) {
-      console.log('🔍 Filtering by category:', selectedCategory);
+    // Filter by collection
+    if (selectedCollection) {
+      console.log('🔍 Filtering by collection:', selectedCollection);
       console.log('📦 Total products before filter:', products.length);
       console.log('🔗 Sample product collections:', products.slice(0, 3).map(p => ({
         title: p.title,
@@ -136,28 +136,28 @@ export const useProductFilter = () => {
       })));
       
       filtered = filtered.filter(product => {
-        const hasCategory = product.product_collections?.some((pc: any) => 
+        const hasCollection = product.product_collections?.some((pc: any) => 
           pc.collections?.shopify_collection_id === selectedCollection
         );
         
-        if (hasCategory) {
-          console.log('✅ Product matches category:', product.title);
+        if (hasCollection) {
+          console.log('✅ Product matches collection:', product.title);
         }
         
-        return hasCategory;
+        return hasCollection;
       });
       
-      console.log('🔍 Filtered by category:', selectedCategory, 'found:', filtered.length);
+      console.log('🔍 Filtered by collection:', selectedCollection, 'found:', filtered.length);
       
-      // Debug: Show what categories each product has
+      // Debug: Show what collections each product has
       if (filtered.length === 0) {
         console.log('⚠️ No products found. Debug info:');
         console.log('Available products with collections:', products.slice(0, 5).map(p => ({
           title: p.title,
           collections: p.product_collections?.map((pc: any) => ({
-            category_id: pc.category_id,
-            shopify_id: pc.categories?.shopify_collection_id,
-            name: pc.categories?.name
+            collection_id: pc.collection_id,
+            shopify_id: pc.collections?.shopify_collection_id,
+            name: pc.collections?.name
           }))
         })));
       }
@@ -176,11 +176,11 @@ export const useProductFilter = () => {
     }
 
     return filtered;
-  }, [products, selectedCategory, searchTerm]);
+  }, [products, selectedCollection, searchTerm]);
 
-  const handleCategoryChange = (categoryId: string | null) => {
-    console.log('🏷️ Category filter changed:', categoryId);
-    setSelectedCategory(categoryId);
+  const handleCollectionChange = (collectionId: string | null) => {
+    console.log('🏷️ Collection filter changed:', collectionId);
+    setSelectedCollection(collectionId);
   };
 
   const handleSearchChange = (term: string) => {
@@ -192,9 +192,9 @@ export const useProductFilter = () => {
     products: filteredProducts,
     allProducts: products,
     loading,
-    selectedCategory,
+    selectedCollection,
     searchTerm,
-    handleCategoryChange,
+    handleCollectionChange,
     handleSearchChange,
     productCount: filteredProducts.length,
     totalProductCount: products.length

@@ -55,9 +55,9 @@ export const ProductManagement = () => {
         .select('*')
         .order('updated_at', { ascending: false });
 
-      // Load categories with product counts
-      const { data: categoriesData } = await supabase
-        .from('categories')
+      // Load collections with product counts
+      const { data: collectionsData } = await supabase
+        .from('collections')
         .select(`
           *,
           product_collections(count)
@@ -72,7 +72,7 @@ export const ProductManagement = () => {
         .single();
 
       setProducts((productsData || []) as Product[]);
-      setCategories(categoriesData?.map(cat => ({
+      setCategories(collectionsData?.map(cat => ({
         ...cat,
         product_count: Array.isArray(cat.product_collections) ? cat.product_collections.length : 0
       })) || []);

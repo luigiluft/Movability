@@ -34,8 +34,8 @@ export const SyncTrigger = () => {
           { duration: 5000 }
         );
         
-        // Trigger a custom event to update categories dynamically
-        window.dispatchEvent(new CustomEvent('categoriesUpdated'));
+        // Dispatch a collectionsUpdated event
+        window.dispatchEvent(new CustomEvent('collectionsUpdated'));
       } else {
         throw new Error(data.error || 'Erro desconhecido na sincronização');
       }

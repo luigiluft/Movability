@@ -24,96 +24,98 @@ export const useSeminovasProducts = () => {
   const [error, setError] = useState<string | null>(null);
 
   const loadSeminovasProducts = async () => {
+    setLoading(true);
+    setError(null);
+    
     try {
-      setLoading(true);
-      setError(null);
+      console.log('🔍 Loading seminovas products...');
       
-      console.log('🔍 Loading SEMINOVAS products...');
-      
-      // First, find the SEMINOVAS category (case insensitive)
-      const { data: seminovasCategory, error: categoryError } = await supabase
-        .from('categories')
+      // First, find the seminovas collection
+      const { data: seminovasCollection, error: collectionError } = await supabase
+        .from('collections')
         .select('id, name, shopify_collection_id')
-        .or('name.ilike.%seminova%,name.ilike.%SEMINOVA%')
-        .limit(1)
+        .ilike('name', '%seminova%')
         .single();
 
-      if (categoryError) {
-        console.warn('⚠️ SEMINOVAS category not found:', categoryError);
-        
-        // Fallback: try to find any category with "seminova" in the name
-        const { data: categories, error: categoriesError } = await supabase
-          .from('categories')
-          .select('id, name, shopify_collection_id')
-          .or('name.ilike.%seminova%,name.ilike.%SEMINOVA%');
-
-        if (categoriesError || !categories || categories.length === 0) {
-          console.log('📝 No SEMINOVAS category found, using empty products list');
-          setProducts([]);
-          setLoading(false);
-          return;
-        }
-        
-        // Use the first match
-        const category = categories[0];
-        console.log('✅ Found SEMINOVAS category:', category);
-        
-        return loadProductsFromCategory(category.id);
+      if (collectionError && collectionError.code !== 'PGRST116') {
+        console.error('Error loading seminovas collection:', collectionError);
+        throw collectionError;
       }
 
-      console.log('✅ Found SEMINOVAS category:', seminovasCategory);
-      return loadProductsFromCategory(seminovasCategory.id);
+      let collectionId = seminovasCollection?.id;
+      console.log('📂 Found seminovas collection:', seminovasCollection);
+
+      // If no seminovas collection found, try "Componentes" as fallback
+      if (!collectionId) {
+        console.log('🔍 No seminovas collection found, trying Componentes...');
+        const { data: componentesCollection, error: componentesError } = await supabase
+          .from('collections')
+          .select('id, name, shopify_collection_id')
+          .ilike('name', '%componente%')
+          .single();
+
+        if (componentesError && componentesError.code !== 'PGRST116') {
+          throw componentesError;
+        }
+
+        collectionId = componentesCollection?.id;
+        console.log('📂 Found componentes collection:', componentesCollection);
+      }
+
+      if (!collectionId) {
+        console.warn('⚠️ No seminovas or componentes collection found');
+        setProducts([]);
+        return;
+      }
+
+      // Load products from this collection
+      const productsData = await loadProductsFromCollection(collectionId);
+      setProducts(productsData);
       
+      console.log(`✅ Loaded ${productsData.length} seminovas products`);
     } catch (error) {
-      console.error('❌ Error loading SEMINOVAS products:', error);
-      setError('Erro ao carregar produtos seminovas');
-      setProducts([]);
+      console.error('❌ Error loading seminovas products:', error);
+      setError(error instanceof Error ? error.message : 'Erro ao carregar produtos');
     } finally {
       setLoading(false);
     }
   };
 
-  const loadProductsFromCategory = async (categoryId: string) => {
+  const loadProductsFromCollection = async (collectionId: string) => {
     try {
-      // Get products in the SEMINOVAS category
+      // First get product IDs from product_collections
       const { data: productCollections, error: pcError } = await supabase
         .from('product_collections')
         .select('product_id')
-        .eq('category_id', categoryId);
+        .eq('collection_id', collectionId);
 
       if (pcError) {
-        console.error('❌ Error loading product collections:', pcError);
+        console.error('Error loading product collections:', pcError);
         throw pcError;
       }
 
       if (!productCollections || productCollections.length === 0) {
-        console.log('📝 No products found in SEMINOVAS category');
-        setProducts([]);
-        return;
+        console.log('📦 No products found in collection');
+        return [];
       }
 
-      console.log(`🔍 Found ${productCollections.length} products in SEMINOVAS category`);
-
-      // Get the actual products
+      // Then get the actual products
       const productIds = productCollections.map(pc => pc.product_id);
-      
       const { data: productsData, error: productsError } = await supabase
         .from('products')
         .select('*')
         .in('id', productIds)
-        .eq('available', true)
-        .order('updated_at', { ascending: false });
+        .eq('available', true);
 
       if (productsError) {
-        console.error('❌ Error loading products:', productsError);
+        console.error('Error loading products:', productsError);
         throw productsError;
       }
 
-      console.log(`✅ Loaded ${productsData?.length || 0} SEMINOVAS products`);
-      setProducts(productsData || []);
-      
+      console.log(`📦 Found ${productsData?.length || 0} products in collection ${collectionId}`);
+      return productsData || [];
     } catch (error) {
-      console.error('❌ Error in loadProductsFromCategory:', error);
+      console.error('Error in loadProductsFromCollection:', error);
       throw error;
     }
   };
@@ -127,17 +129,17 @@ export const useSeminovasProducts = () => {
       loadSeminovasProducts();
     };
 
-    const handleCategoriesUpdate = () => {
-      console.log('🔄 Categories updated, reloading SEMINOVAS...');
+    const handleCollectionsUpdate = () => {
+      console.log('🔄 Collections updated, reloading SEMINOVAS...');
       loadSeminovasProducts();
     };
 
     window.addEventListener('productsUpdated', handleProductsUpdate);
-    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    window.addEventListener('collectionsUpdated', handleCollectionsUpdate);
     
     return () => {
       window.removeEventListener('productsUpdated', handleProductsUpdate);
-      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+      window.removeEventListener('collectionsUpdated', handleCollectionsUpdate);
     };
   }, []);
 

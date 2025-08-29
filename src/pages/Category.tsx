@@ -25,7 +25,7 @@ const Category = () => {
       
       // First try to match by shopify_collection_id (Shopify GID)
       let { data, error } = await supabase
-        .from('categories')
+        .from('collections')
         .select('*')
         .eq('shopify_collection_id', category)
         .maybeSingle();
@@ -33,7 +33,7 @@ const Category = () => {
       // If not found, try by name (fallback)
       if (!data && !error) {
         const { data: nameData, error: nameError } = await supabase
-          .from('categories')
+          .from('collections')
           .select('*')
           .ilike('name', `%${category}%`)
           .maybeSingle();
@@ -59,7 +59,7 @@ const Category = () => {
         const { data: productCollections } = await supabase
           .from('product_collections')
           .select('product_id')
-          .eq('category_id', categoryData.id);
+          .eq('collection_id', categoryData.id);
         
         productIds = productCollections?.map(pc => pc.product_id) || [];
       }

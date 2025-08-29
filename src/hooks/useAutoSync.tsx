@@ -18,7 +18,7 @@ export const useAutoSync = () => {
       
       // Check if we have categories with valid shopify_collection_id
       const { data: categories, error: categoryError } = await supabase
-        .from('categories')
+        .from('collections')
         .select('shopify_collection_id')
         .not('shopify_collection_id', 'is', null)
         .limit(1);
@@ -61,8 +61,8 @@ export const useAutoSync = () => {
         console.log('✅ Auto-sync completed successfully!');
         toast.success(`🔄 Sincronização automática concluída! ${data.validProducts} produtos e ${data.collectionsCount} collections`);
         
-        // Trigger categories updated event
-        window.dispatchEvent(new CustomEvent('categoriesUpdated'));
+        // Trigger collections updated event
+        window.dispatchEvent(new CustomEvent('collectionsUpdated'));
       } else {
         console.error('Auto-sync failed:', data?.error);
         toast.error('Erro na sincronização automática: ' + (data?.error || 'Erro desconhecido'));

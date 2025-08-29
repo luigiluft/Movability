@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useShopify } from "@/contexts/ShopifyContext";
 import { toast } from "sonner";
 
-interface Category {
+interface Collection {
   id: string;
   name: string;
   shopify_collection_id: string | null;
@@ -36,8 +36,8 @@ const iconMap: Record<string, any> = {
   'default': Package
 };
 
-const getIconForCategory = (categoryName: string) => {
-  const lowerName = categoryName.toLowerCase();
+const getIconForCollection = (collectionName: string) => {
+  const lowerName = collectionName.toLowerCase();
   for (const [key, icon] of Object.entries(iconMap)) {
     if (lowerName.includes(key)) {
       return icon;
@@ -48,7 +48,7 @@ const getIconForCategory = (categoryName: string) => {
 
 const MobileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -56,37 +56,37 @@ const MobileMenu = () => {
   const { cartCount } = useShopify();
 
   useEffect(() => {
-    loadCategories();
+    loadCollections();
     
-    // Listen for category updates
-    const handleCategoriesUpdate = () => {
-      loadCategories();
+    // Listen for collection updates
+    const handleCollectionsUpdate = () => {
+      loadCollections();
     };
 
-    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    window.addEventListener('collectionsUpdated', handleCollectionsUpdate);
     
     return () => {
-      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+      window.removeEventListener('collectionsUpdated', handleCollectionsUpdate);
     };
   }, []);
 
-  const loadCategories = async () => {
+  const loadCollections = async () => {
     try {
       setLoading(true);
       setError(null);
       
       const { data, error } = await supabase
-        .from('categories')
+        .from('collections')
         .select('*')
         .not('shopify_collection_id', 'is', null)
         .order('sort_order', { ascending: true });
 
       if (error) throw error;
       
-      setCategories(data || []);
+      setCollections(data || []);
     } catch (error) {
-      console.error('Error loading categories:', error);
-      setError('Erro ao carregar categorias');
+      console.error('Error loading collections:', error);
+      setError('Erro ao carregar coleções');
     } finally {
       setLoading(false);
     }
@@ -101,9 +101,9 @@ const MobileMenu = () => {
     }
   };
 
-  const handleCategoryClick = (category: Category) => {
-    if (category.shopify_collection_id) {
-      navigate(`/category/${category.shopify_collection_id}`);
+  const handleCollectionClick = (collection: Collection) => {
+    if (collection.shopify_collection_id) {
+      navigate(`/category/${collection.shopify_collection_id}`);
     }
     setIsOpen(false);
   };
@@ -168,21 +168,21 @@ const MobileMenu = () => {
                 <div className="px-4 py-3 text-sm text-muted-foreground">
                   {error}
                 </div>
-              ) : categories.length === 0 ? (
+              ) : collections.length === 0 ? (
                 <div className="px-4 py-3 text-sm text-muted-foreground">
-                  Nenhuma categoria encontrada. Execute um sync.
+                  Nenhuma coleção encontrada. Execute um sync.
                 </div>
               ) : (
-                categories.map((category) => {
-                  const IconComponent = getIconForCategory(category.name);
+                collections.map((collection) => {
+                  const IconComponent = getIconForCollection(collection.name);
                   return (
                     <button
-                      key={category.id}
-                      onClick={() => handleCategoryClick(category)}
+                      key={collection.id}
+                      onClick={() => handleCollectionClick(collection)}
                       className="flex items-center w-full px-4 py-3 text-base font-medium hover:bg-primary/10 hover:text-primary rounded-md transition-colors text-left min-h-[48px]"
                     >
                       <IconComponent className="h-5 w-5 mr-3 flex-shrink-0" />
-                      <span className="truncate">{category.name}</span>
+                      <span className="truncate">{collection.name}</span>
                     </button>
                   );
                 })

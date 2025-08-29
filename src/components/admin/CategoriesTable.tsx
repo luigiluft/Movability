@@ -58,8 +58,8 @@ export const CategoriesTable = ({ shopifyConfig }: CategoriesTableProps) => {
   const loadCategories = async () => {
     setLoading(true);
     try {
-      const { data: categoriesData } = await supabase
-        .from('categories')
+      const { data: collectionsData } = await supabase
+        .from('collections')
         .select(`
           *,
           product_collections(count)
@@ -67,7 +67,7 @@ export const CategoriesTable = ({ shopifyConfig }: CategoriesTableProps) => {
         .not('shopify_collection_id', 'is', null)
         .order('sort_order', { ascending: true });
 
-      setCategories(categoriesData?.map(cat => ({
+      setCategories(collectionsData?.map(cat => ({
         ...cat,
         product_count: Array.isArray(cat.product_collections) ? cat.product_collections.length : 0
       })) || []);

@@ -80,7 +80,7 @@ const SearchPage = () => {
   const loadCategories = async () => {
     try {
       const { data, error } = await supabase
-        .from('categories')
+        .from('collections')
         .select('id, name')
         .not('shopify_collection_id', 'is', null)
         .order('name');
@@ -123,11 +123,11 @@ const SearchPage = () => {
         .select(`
           *,
           product_collections!inner(
-            categories!inner(name)
+            collections!inner(name)
           )
         `)
         .eq('available', true)
-        .eq('product_collections.categories.name', categoryName)
+        .eq('product_collections.collections.name', categoryName)
         .order('title');
 
       if (error) throw error;

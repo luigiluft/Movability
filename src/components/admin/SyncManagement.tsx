@@ -41,14 +41,14 @@ export const SyncManagement = () => {
         .from('products')
         .select('*', { count: 'exact', head: true });
 
-      // Get categories count
-      const { count: categoriesCount } = await supabase
-        .from('categories')
+      // Get collections count
+      const { count: collectionsCount } = await supabase
+        .from('collections')
         .select('*', { count: 'exact', head: true });
 
-      // Get categories with product counts
-      const { data: categoriesWithCounts } = await supabase
-        .from('categories')
+      // Get collections with product counts
+      const { data: collectionsWithCounts } = await supabase
+        .from('collections')
         .select(`
           name,
           shopify_collection_id,
@@ -57,15 +57,15 @@ export const SyncManagement = () => {
           )
         `);
 
-      // Group and count products per category
-      const categoryStats = categoriesWithCounts?.reduce((acc: any[], category: any) => {
-        const existing = acc.find(c => c.name === category.name);
+      // Group and count products per collection
+      const collectionStats = collectionsWithCounts?.reduce((acc: any[], collection: any) => {
+        const existing = acc.find(c => c.name === collection.name);
         if (existing) {
           existing.count++;
         } else {
           acc.push({
-            name: category.name,
-            shopify_collection_id: category.shopify_collection_id,
+            name: collection.name,
+            shopify_collection_id: collection.shopify_collection_id,
             count: 1
           });
         }
@@ -76,14 +76,14 @@ export const SyncManagement = () => {
       const { count: seminovasCount } = await supabase
         .from('product_collections')
         .select('*', { count: 'exact', head: true })
-        .eq('categories.name', 'SEMINOVAS');
+        .eq('collections.name', 'SEMINOVAS');
 
       setSyncStats({
         totalProducts: productsCount || 0,
-        totalCategories: categoriesCount || 0,
+        totalCategories: collectionsCount || 0,
         lastSync: null, // We'll implement this later
         productsInSeminovas: seminovasCount || 0,
-        categoriesWithProducts: categoryStats
+        categoriesWithProducts: collectionStats
       });
 
     } catch (error) {
