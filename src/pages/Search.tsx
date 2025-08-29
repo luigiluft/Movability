@@ -145,20 +145,50 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
   const loadProductsByCategory = async (categoryName: string) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      // First, find the collection by name
+      const { data: collections, error: collectionsError } = await supabase
+        .from('collections')
+        .select('id, name')
+        .ilike('name', categoryName)
+        .limit(1);
+
+      if (collectionsError) throw collectionsError;
+      
+      if (!collections || collections.length === 0) {
+        console.log('Collection not found:', categoryName);
+        setProducts([]);
+        return;
+      }
+
+      const collectionId = collections[0].id;
+      
+      // Then, get product IDs from product_collections
+      const { data: productCollections, error: productCollectionsError } = await supabase
+        .from('product_collections')
+        .select('product_id')
+        .eq('collection_id', collectionId);
+
+      if (productCollectionsError) throw productCollectionsError;
+      
+      if (!productCollections || productCollections.length === 0) {
+        console.log('No products found for collection:', categoryName);
+        setProducts([]);
+        return;
+      }
+
+      const productIds = productCollections.map(pc => pc.product_id);
+      
+      // Finally, get the products
+      const { data: products, error: productsError } = await supabase
         .from('products')
-        .select(`
-          *,
-          product_collections!inner(
-            collections!inner(name)
-          )
-        `)
+        .select('*')
+        .in('id', productIds)
         .eq('available', true)
-        .eq('product_collections.collections.name', categoryName)
         .order('title');
 
-      if (error) throw error;
-      setProducts(data || []);
+      if (productsError) throw productsError;
+      setProducts(products || []);
+      
     } catch (error) {
       console.error('Error loading products by category:', error);
       toast({
