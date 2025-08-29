@@ -42,6 +42,14 @@ export const DynamicFeaturedSection = ({
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Get layout and theme configurations
+  const layoutStyle = visualSettings.layout_style || 'grid-3x3';
+  const visualTheme = visualSettings.visual_theme || 'light';
+  const spacing = visualSettings.spacing || 'normal';
+  const accentColor = visualSettings.accent_color || '#6BA14A';
+  const showPrices = visualSettings.show_prices ?? true;
+  const showDiscount = visualSettings.show_discount ?? true;
+
   // Format products for display
   const formatProducts = (products: Product[]) => {
     return products.map(product => ({
@@ -56,18 +64,10 @@ export const DynamicFeaturedSection = ({
       discount: product.compare_at_price 
         ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
         : undefined,
-      isNew: false, // Could be enhanced with date logic
+      isNew: false,
       category: product.product_type || product.vendor || 'Produto'
     }));
   };
-
-  // Get layout and theme configurations
-  const layoutStyle = visualSettings.layout_style || 'grid-3x3';
-  const visualTheme = visualSettings.visual_theme || 'light';
-  const spacing = visualSettings.spacing || 'normal';
-  const accentColor = visualSettings.accent_color || '#6BA14A';
-  const showPrices = visualSettings.show_prices ?? true;
-  const showDiscount = visualSettings.show_discount ?? true;
 
   // Dynamic grid classes based on layout
   const getGridClasses = () => {
@@ -101,7 +101,7 @@ export const DynamicFeaturedSection = ({
     }
   };
 
-  // Theme-based background
+  // Theme-based background classes
   const getThemeClasses = () => {
     switch (visualTheme) {
       case 'dark':
@@ -133,9 +133,15 @@ export const DynamicFeaturedSection = ({
     loadProducts();
   }, [collectionId, loadProductsForSection]);
 
+  // Build dynamic classes
+  const sectionClasses = `${getSpacingClasses()} ${getThemeClasses()}`;
+  const gridClasses = layoutStyle === 'carousel' 
+    ? getGridClasses() 
+    : `grid ${getGridClasses()} ${getSpacingClasses()}`;
+
   return (
     <section 
-      className={`${getSpacingClasses()} ${getThemeClasses()}`}
+      className={sectionClasses}
       aria-labelledby={`${sectionName}-heading`}
       style={{ '--accent-color': accentColor } as React.CSSProperties}
     >
@@ -166,19 +172,19 @@ export const DynamicFeaturedSection = ({
         </div>
         
         {/* Products Grid */}
-        <div className={`${layoutStyle === 'carousel' ? getGridClasses() : `grid ${getGridClasses()}`} ${getSpacingClasses()}`}>
+        <div className={gridClasses}>
           {loading ? (
             // Loading skeletons
-            Array.from({ length: layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6 }).map((_, index) => (
+            Array.from({ 
+              length: layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6 
+            }).map((_, index) => (
               <SkeletonCard key={`${sectionName}-skeleton-${index}`} />
             ))
           ) : formattedProducts.length > 0 ? (
             // Display real products from collection
             formattedProducts.slice(0, layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6).map((product) => (
               <div key={product.id} className="relative">
-                <ProductCard 
-                  {...product}
-                />
+                <ProductCard {...product} />
                 {/* Add collection badge overlay if needed */}
                 {sectionName === 'seminova' && (
                   <div className="absolute top-4 left-4 z-10">
