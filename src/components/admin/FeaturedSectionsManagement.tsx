@@ -11,6 +11,7 @@ import { Plus, Settings, Sparkles, X } from 'lucide-react';
 import { DragDropSectionTable } from './DragDropSectionTable';
 import { SectionCustomization } from './SectionCustomization';
 import { OrderingField } from './OrderingField';
+import { SectionPreview } from './SectionPreview';
 
 interface FeaturedSection {
   id: string;
@@ -342,8 +343,12 @@ export const FeaturedSectionsManagement = () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Basic Configuration */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Preview and Configuration Layout */}
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                {/* Configuration Panel - Left */}
+                <div className="xl:col-span-2 space-y-6">
+                  {/* Basic Configuration */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="section_name" className="text-sm font-medium">
@@ -411,18 +416,38 @@ export const FeaturedSectionsManagement = () => {
                   </div>
                 </div>
 
-                {/* Visual Customization */}
-                <SectionCustomization
-                  formData={{
-                    visual_theme: formData.visual_theme,
-                    layout_style: formData.layout_style,
-                    accent_color: formData.accent_color,
-                    spacing: formData.spacing,
-                    show_prices: formData.show_prices,
-                    show_discount: formData.show_discount
-                  }}
-                  onUpdate={(field, value) => setFormData({ ...formData, [field]: value })}
-                />
+                    {/* Visual Customization */}
+                    <SectionCustomization
+                      formData={{
+                        visual_theme: formData.visual_theme,
+                        layout_style: formData.layout_style,
+                        accent_color: formData.accent_color,
+                        spacing: formData.spacing,
+                        show_prices: formData.show_prices,
+                        show_discount: formData.show_discount
+                      }}
+                      onUpdate={(field, value) => setFormData({ ...formData, [field]: value })}
+                    />
+                  </div>
+                </div>
+
+                {/* Preview Panel - Right */}
+                <div className="xl:col-span-1">
+                  <SectionPreview
+                    title={formData.title}
+                    collectionId={formData.collection_id}
+                    sectionName={formData.section_name}
+                    visualSettings={{
+                      visual_theme: formData.visual_theme,
+                      layout_style: formData.layout_style,
+                      accent_color: formData.accent_color,
+                      spacing: formData.spacing,
+                      show_prices: formData.show_prices,
+                      show_discount: formData.show_discount
+                    }}
+                    isVisible={true}
+                  />
+                </div>
               </div>
 
               {/* Action Buttons */}

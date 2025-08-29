@@ -177,6 +177,7 @@ const Index = () => {
           title={section.title}
           collectionId={section.collection_id!}
           sectionName={section.section_name}
+          visualSettings={section}
           loadProductsForSection={loadProductsForSection}
         />
       ))}
