@@ -17,7 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from "@/components/ui/skeleton";
 import SyncButton from './SyncButton';
 
-interface Category {
+interface Collection {
   id: string;
   name: string;
   shopify_collection_id: string;
@@ -37,8 +37,8 @@ const iconMap: Record<string, any> = {
   'default': Grid3X3
 };
 
-const getIconForCategory = (categoryName: string) => {
-  const name = categoryName.toLowerCase();
+const getIconForCollection = (collectionName: string) => {
+  const name = collectionName.toLowerCase();
   for (const [key, icon] of Object.entries(iconMap)) {
     if (name.includes(key)) {
       return icon;
@@ -48,26 +48,26 @@ const getIconForCategory = (categoryName: string) => {
 };
 
 const DynamicNavigationMenu = () => {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadCategories();
+    loadCollections();
 
-    // Listen for category updates from sync button
-    const handleCategoriesUpdate = () => {
-      loadCategories();
+    // Listen for collection updates from sync button
+    const handleCollectionsUpdate = () => {
+      loadCollections();
     };
 
-    window.addEventListener('categoriesUpdated', handleCategoriesUpdate);
+    window.addEventListener('collectionsUpdated', handleCollectionsUpdate);
     
     return () => {
-      window.removeEventListener('categoriesUpdated', handleCategoriesUpdate);
+      window.removeEventListener('collectionsUpdated', handleCollectionsUpdate);
     };
   }, []);
 
-  const loadCategories = async () => {
+  const loadCollections = async () => {
     try {
       setLoading(true);
       setError(null);
@@ -80,31 +80,31 @@ const DynamicNavigationMenu = () => {
         .order('name', { ascending: true });
 
       if (error) {
-        console.error('Error loading categories:', error);
-        setError('Erro ao carregar categorias');
+        console.error('Error loading collections:', error);
+        setError('Erro ao carregar coleções');
         return;
       }
 
-      const validCategories = (data || []).filter(cat => cat.shopify_collection_id);
-      console.log('Loaded categories with Shopify IDs:', validCategories);
-      setCategories(validCategories);
+      const validCollections = (data || []).filter(col => col.shopify_collection_id);
+      console.log('Loaded collections with Shopify IDs:', validCollections);
+      setCollections(validCollections);
     } catch (error) {
-      console.error('Failed to load categories:', error);
-      setError('Falha ao carregar categorias');
+      console.error('Failed to load collections:', error);
+      setError('Falha ao carregar coleções');
     } finally {
       setLoading(false);
     }
   };
 
-  // Group categories for better navigation
-  const groupedCategories = categories.reduce((acc, category) => {
-    const firstLetter = category.name.charAt(0).toUpperCase();
+  // Group collections for better navigation
+  const groupedCollections = collections.reduce((acc, collection) => {
+    const firstLetter = collection.name.charAt(0).toUpperCase();
     if (!acc[firstLetter]) {
       acc[firstLetter] = [];
     }
-    acc[firstLetter].push(category);
+    acc[firstLetter].push(collection);
     return acc;
-  }, {} as Record<string, Category[]>);
+  }, {} as Record<string, Collection[]>);
 
   if (loading) {
     return (
@@ -140,14 +140,14 @@ const DynamicNavigationMenu = () => {
     );
   }
 
-  if (categories.length === 0) {
+  if (collections.length === 0) {
     return (
       <NavigationMenu className="hidden lg:block">
         <NavigationMenuList className="space-x-1">
           <NavigationMenuItem>
             <NavigationMenuTrigger className="h-10 px-3 text-sm font-medium text-muted-foreground">
               <Grid3X3 className="w-4 h-4 mr-2" />
-              Sincronize as categorias
+              Sincronize as coleções
             </NavigationMenuTrigger>
           </NavigationMenuItem>
           <NavigationMenuItem>
@@ -158,57 +158,57 @@ const DynamicNavigationMenu = () => {
     );
   }
 
-  // Get main categories (limit to avoid overcrowding)
-  const mainCategories = categories.slice(0, 6);
-  const additionalCategories = categories.slice(6);
+  // Get main collections (limit to avoid overcrowding)
+  const mainCollections = collections.slice(0, 6);
+  const additionalCollections = collections.slice(6);
 
   return (
     <NavigationMenu className="hidden lg:block">
       <NavigationMenuList className="space-x-1">
-        {/* Main Categories */}
-        {mainCategories.map((category) => {
-          const IconComponent = getIconForCategory(category.name);
+        {/* Main Collections */}
+        {mainCollections.map((collection) => {
+          const IconComponent = getIconForCollection(collection.name);
           return (
-            <NavigationMenuItem key={category.id}>
-              <Link to={`/busca?categoria=${encodeURIComponent(category.name)}`}>
+            <NavigationMenuItem key={collection.id}>
+              <Link to={`/busca?categoria=${encodeURIComponent(collection.name)}`}>
                 <Button 
                   variant="ghost" 
                   className="h-10 px-3 text-sm font-medium hover:bg-accent/50 gap-2"
                 >
                   <IconComponent className="w-4 h-4" />
-                  {category.name}
+                  {collection.name}
                 </Button>
               </Link>
             </NavigationMenuItem>
           );
         })}
 
-        {/* Additional Categories Dropdown */}
-        {additionalCategories.length > 0 && (
+        {/* Additional Collections Dropdown */}
+        {additionalCollections.length > 0 && (
           <NavigationMenuItem>
             <NavigationMenuTrigger className="h-10 px-3 text-sm font-medium hover:bg-accent/50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 gap-2">
               <Grid3X3 className="w-4 h-4" />
-              Mais Categorias
+              Mais Coleções
             </NavigationMenuTrigger>
             <NavigationMenuContent className="p-6 w-[500px] bg-background/95 backdrop-blur-sm border border-border shadow-xl rounded-lg z-[9999]">
               <div className="grid grid-cols-2 gap-6 max-h-80 overflow-y-auto">
-                {Object.entries(groupedCategories).map(([letter, categoryGroup]) => (
+                {Object.entries(groupedCollections).map(([letter, collectionGroup]) => (
                   <div key={letter} className="space-y-3">
                     <div className="font-semibold text-sm text-foreground border-b border-border pb-2">
                       {letter}
                     </div>
                     <div className="space-y-1">
-                      {categoryGroup.map((category) => {
-                        const IconComponent = getIconForCategory(category.name);
+                      {collectionGroup.map((collection) => {
+                        const IconComponent = getIconForCollection(collection.name);
                         return (
-                          <NavigationMenuLink key={category.id} asChild>
+                          <NavigationMenuLink key={collection.id} asChild>
                             <Link 
-                              to={`/busca?categoria=${encodeURIComponent(category.name)}`}
+                              to={`/busca?categoria=${encodeURIComponent(collection.name)}`}
                               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded hover:bg-accent/50"
                             >
                               <span className="flex items-center gap-2">
                                 <IconComponent className="w-3 h-3 flex-shrink-0" />
-                                {category.name}
+                                {collection.name}
                               </span>
                             </Link>
                           </NavigationMenuLink>
