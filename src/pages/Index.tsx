@@ -12,6 +12,7 @@ import SkeletonCard from "@/components/SkeletonCard";
 import { CollectionNav } from "@/components/CollectionNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
 import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
+// Import the featured sections hook
 import { useFeaturedSections } from '@/hooks/useFeaturedSections';
 import { useProductFilter } from "@/hooks/useProductFilter";
 import bikeCard1 from "@/assets/bike-card-1.jpg";
