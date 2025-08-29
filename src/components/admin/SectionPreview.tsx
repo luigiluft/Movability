@@ -187,28 +187,17 @@ export const SectionPreview = ({
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-0">
         <div 
           className={`
-            preview-container overflow-hidden rounded-lg border bg-background transition-all duration-300
-            ${viewMode === 'desktop' ? 'w-full' : 'w-80 mx-auto'}
+            preview-container overflow-auto rounded-lg border bg-background transition-all duration-300
+            ${viewMode === 'desktop' ? 'w-full' : 'w-96 mx-auto'}
           `}
           style={{
-            minHeight: viewMode === 'desktop' ? '400px' : '500px',
-            maxHeight: '600px'
+            minHeight: viewMode === 'desktop' ? '500px' : '600px'
           }}
         >
-          <div 
-            className={`
-              preview-content transition-all duration-300 overflow-y-auto
-              ${viewMode === 'mobile' ? 'text-sm' : ''}
-            `}
-            style={{
-              transform: viewMode === 'mobile' ? 'scale(0.85)' : 'scale(1)',
-              transformOrigin: 'top center',
-              width: viewMode === 'mobile' ? '118%' : '100%'
-            }}
-          >
+          <div className="preview-content">
             <DynamicFeaturedSection
               key={`preview-${refreshKey}`}
               title={title || 'Preview da Seção'}
