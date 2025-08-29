@@ -47,7 +47,6 @@ serve(async (req) => {
           primaryDomain {
             url
           }
-          currencyCode
         }
       }
     `;
@@ -83,7 +82,7 @@ serve(async (req) => {
           store_name: shop.name,
           description: shop.description,
           domain: shop.primaryDomain?.url,
-          currency: shop.currencyCode || 'BRL',
+          currency: 'BRL',
           // Fresh data from Shopify API
           fresh: true,
           updated_at: new Date().toISOString()
