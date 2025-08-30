@@ -99,23 +99,28 @@ export const ImageUpload = ({ value, onChange, label = 'Imagem', placeholder = '
       
       {/* Image Preview */}
       {value && (
-        <div className="relative inline-block">
-          <img 
-            src={value} 
-            alt="Preview" 
-            className="w-full max-w-sm h-32 object-cover rounded-lg border"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-          />
-          <Button
-            variant="destructive"
-            size="sm"
-            className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0"
-            onClick={clearImage}
-          >
-            <X className="h-3 w-3" />
-          </Button>
+        <div className="relative inline-block w-full">
+          <div className="relative w-full max-w-md mx-auto">
+            <img 
+              src={value} 
+              alt="Preview" 
+              className="w-full h-48 object-cover rounded-lg border shadow-sm"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+            <Button
+              variant="destructive"
+              size="sm"
+              className="absolute -top-2 -right-2 h-8 w-8 rounded-full p-0 shadow-lg"
+              onClick={clearImage}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground text-center mt-2">
+            Preview da imagem selecionada
+          </p>
         </div>
       )}
 

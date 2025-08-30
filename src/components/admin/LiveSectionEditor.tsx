@@ -5,6 +5,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { HeroSectionEditor } from './specialized/HeroSectionEditor';
+import { ProductsSectionEditor } from './specialized/ProductsSectionEditor';
+import { ContentSectionEditor } from './specialized/ContentSectionEditor';
 import { 
   Type, 
   Image, 
@@ -43,6 +46,22 @@ interface LiveSectionEditorProps {
 }
 
 export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorProps) => {
+  // Check if we should use specialized editor
+  const sectionType = section.section_type?.toLowerCase();
+  
+  if (sectionType === 'hero') {
+    return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+  }
+  
+  if (sectionType === 'products' || sectionType === 'featured_products') {
+    return <ProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+  }
+  
+  if (sectionType === 'content' || sectionType === 'about' || sectionType === 'text') {
+    return <ContentSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+  }
+
+  // Fallback to generic editor for other section types
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() => {
     const initialValues: Record<string, string> = {};
     section.content_fields?.forEach(field => {

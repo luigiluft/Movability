@@ -181,7 +181,7 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       {/* Editor Area - Fixed height for sidebar + editor */}
-      <div className="flex h-[500px] border-b">
+      <div className="flex h-[350px] border-b">
         {/* Section Manager Sidebar */}
         <SectionManager
           sections={sections}
@@ -215,7 +215,7 @@ export const MinimalistSiteCustomization = () => {
             </div>
           </div>
           
-          <ScrollArea className="h-[calc(500px-80px)]">
+          <ScrollArea className="h-[calc(350px-60px)]">
             <div className="p-4">
               {selectedSection ? (
                 <LiveSectionEditor
@@ -239,8 +239,8 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       {/* Preview Area - Independent full-width section */}
-      <div className="h-[calc(100vh-580px)] bg-muted/30">
-        <div className="p-3 border-b bg-card">
+      <div className="h-[calc(100vh-430px)] bg-muted/30">
+        <div className="p-4 border-b bg-card">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-semibold">Preview em Tempo Real</h3>
@@ -286,7 +286,7 @@ export const MinimalistSiteCustomization = () => {
         </div>
         
         {/* Preview Container - Full remaining height and width */}
-        <div className="h-[calc(100%-60px)] overflow-auto">
+        <div className="h-[calc(100%-70px)] overflow-auto">
           <div className="h-full p-4">
             <div className={`h-full mx-auto transition-all duration-300 ${getPreviewWidth()}`}>
               <div className="h-full overflow-auto rounded-lg border bg-background">
