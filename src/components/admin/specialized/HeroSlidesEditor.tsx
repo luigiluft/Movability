@@ -374,14 +374,14 @@ export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorPro
                     <div className="space-y-2">
                       <Label htmlFor={`collection-${index}`}>Ou Selecionar Coleção</Label>
                       <Select
-                        value={slide.collection_id || ''}
-                        onValueChange={(value) => updateSlide(index, 'collection_id', value)}
+                        value={slide.collection_id || 'none'}
+                        onValueChange={(value) => updateSlide(index, 'collection_id', value === 'none' ? '' : value)}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Selecionar coleção" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Nenhuma coleção</SelectItem>
+                          <SelectItem value="none">Nenhuma coleção</SelectItem>
                           {collections.map((collection) => (
                             <SelectItem key={collection.id} value={collection.id}>
                               {collection.name}
