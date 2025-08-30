@@ -233,7 +233,7 @@ export const SectionManager = ({
   return (
     <div className={`${sidebarCollapsed ? 'w-16' : 'w-[400px]'} border-r bg-card transition-all duration-300 flex flex-col`}>
       {/* Header */}
-      <div className="p-6 border-b">
+      <div className="p-4 border-b">
         <div className="flex items-center justify-between">
           {!sidebarCollapsed && (
             <div>
@@ -255,7 +255,7 @@ export const SectionManager = ({
 
       {/* Add Section Button */}
       {!sidebarCollapsed && (
-        <div className="p-6 border-b">
+        <div className="p-4 border-b">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="w-full" size="sm">
@@ -283,14 +283,14 @@ export const SectionManager = ({
 
       {/* Sections List */}
       <ScrollArea className="flex-1">
-        <div className="p-4 space-y-4">
+        <div className="p-3 space-y-2">
           {sections.map((section) => {
             const Icon = getSectionIcon(section.section_type);
             const isSelected = selectedSection?.id === section.id;
             
             return (
               <Card key={section.id} className={`${isSelected ? 'ring-2 ring-primary' : ''}`}>
-                <CardContent className="p-5">
+                <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     {!sidebarCollapsed && <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />}
                     <Icon className="w-4 h-4 text-muted-foreground" />
