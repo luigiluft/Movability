@@ -12,7 +12,6 @@ import {
   RefreshCw,
   ExternalLink,
   Type,
-  Palette,
   Image
 } from 'lucide-react';
 import { RealSitePreview } from './RealSitePreview';
@@ -142,9 +141,8 @@ export const MinimalistSiteCustomization = () => {
   const getSectionIcon = (sectionType: string) => {
     switch (sectionType) {
       case 'hero': return Image;
-      case 'content': return Type;
-      case 'styles': return Palette;
-      default: return Settings;
+      case 'products': return Settings;
+      default: return Type;
     }
   };
 

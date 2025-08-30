@@ -13,7 +13,6 @@ import {
   Settings,
   Type,
   Image,
-  Palette,
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
@@ -66,9 +65,8 @@ export const SectionManager = ({
   const getSectionIcon = (sectionType: string) => {
     switch (sectionType) {
       case 'hero': return Image;
-      case 'content': return Type;
-      case 'styles': return Palette;
-      default: return Settings;
+      case 'products': return Settings;
+      default: return Type;
     }
   };
 
@@ -191,12 +189,9 @@ export const SectionManager = ({
   };
 
   const availableSections = [
-    { key: 'header', title: 'Cabeçalho', type: 'content' },
     { key: 'hero', title: 'Banner Principal', type: 'hero' },
-    { key: 'featured_products', title: 'Produtos em Destaque', type: 'content' },
-    { key: 'about', title: 'Sobre Nós', type: 'content' },
-    { key: 'testimonials', title: 'Depoimentos', type: 'content' },
-    { key: 'contact', title: 'Contato', type: 'content' },
+    { key: 'most_requested', title: 'Produtos Mais Solicitados', type: 'products' },
+    { key: 'seminovas', title: 'Coleção Seminovas', type: 'products' },
   ];
 
   const addSection = async (sectionTemplate: any) => {
