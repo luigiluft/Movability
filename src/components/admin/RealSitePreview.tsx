@@ -43,9 +43,10 @@ interface RealSitePreviewProps {
   sections: SiteSection[];
   selectedSection: SiteSection | null;
   refreshKey: number;
+  previewMode?: 'desktop' | 'tablet' | 'mobile';
 }
 
-export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealSitePreviewProps) => {
+export const RealSitePreview = ({ sections, selectedSection, refreshKey, previewMode = 'desktop' }: RealSitePreviewProps) => {
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const { products, loading: productsLoading } = useProductFilter();
   const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
@@ -147,8 +148,26 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
     );
   };
 
+  const getResponsiveGridClass = (defaultClass: string) => {
+    if (previewMode === 'mobile') {
+      return 'grid grid-cols-1 gap-6';
+    } else if (previewMode === 'tablet') {
+      return 'grid grid-cols-1 md:grid-cols-2 gap-6';
+    }
+    return defaultClass;
+  };
+
+  const getBrandsGridClass = () => {
+    if (previewMode === 'mobile') {
+      return 'grid grid-cols-2 gap-4';
+    } else if (previewMode === 'tablet') {
+      return 'grid grid-cols-3 gap-4';
+    }
+    return 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4';
+  };
+
   return (
-    <div className="relative bg-background rounded-lg border overflow-hidden">
+    <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
       {/* Header - Now includes promotional banners */}
       <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
@@ -174,7 +193,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
             </Button>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={getResponsiveGridClass('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6')}>
             {productsLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
                 <Card key={index} className="animate-pulse">
@@ -222,7 +241,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
               </Button>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={getResponsiveGridClass('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6')}>
               {seminovasLoading ? (
                 Array.from({ length: 6 }).map((_, index) => (
                   <Card key={index} className="animate-pulse">
@@ -272,7 +291,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
             {getFieldValue('top_brands', 'title', 'Top Marcas')}
           </h2>
           
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className={getBrandsGridClass()}>
             {topBrands.map((brand, index) => (
               <BrandCard key={index} {...brand} />
             ))}

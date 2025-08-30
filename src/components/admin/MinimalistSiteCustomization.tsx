@@ -290,11 +290,12 @@ export const MinimalistSiteCustomization = () => {
           <div className="h-full p-4">
             <div className={`h-full mx-auto transition-all duration-300 ${getPreviewWidth()}`}>
               <div className="h-full overflow-auto rounded-lg border bg-background">
-                <RealSitePreview 
-                  sections={sections}
-                  selectedSection={selectedSection}
-                  refreshKey={refreshKey}
-                />
+            <RealSitePreview
+              sections={sections}
+              selectedSection={selectedSection}
+              refreshKey={refreshKey}
+              previewMode={previewMode}
+            />
               </div>
             </div>
           </div>
