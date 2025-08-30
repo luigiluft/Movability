@@ -191,10 +191,10 @@ export const MinimalistSiteCustomization = () => {
           onSidebarToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         />
 
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col">
-          {/* Editor - Smaller height for better hierarchy */}
-          <div className="h-1/4 border-b bg-card min-h-[200px]">
+        {/* Main Content - Full vertical layout */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Editor - Compact top section */}
+          <div className="flex-shrink-0 border-b bg-card" style={{ height: '280px' }}>
             <div className="p-4 border-b">
               <div className="flex items-center justify-between">
                 <div>
@@ -216,7 +216,7 @@ export const MinimalistSiteCustomization = () => {
               </div>
             </div>
             
-            <ScrollArea className="h-[calc(100%-80px)]">
+            <ScrollArea className="h-full">
               <div className="p-4">
                 {selectedSection ? (
                   <LiveSectionEditor
@@ -224,13 +224,13 @@ export const MinimalistSiteCustomization = () => {
                     onFieldUpdate={handleSectionUpdate}
                   />
                 ) : (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Settings className="w-8 h-8 text-muted-foreground" />
+                  <div className="text-center py-8">
+                    <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Settings className="w-6 h-6 text-muted-foreground" />
                     </div>
-                    <h3 className="text-lg font-semibold mb-2">Nenhuma seção selecionada</h3>
-                    <p className="text-muted-foreground">
-                      Selecione uma seção no menu lateral para começar a personalizar seu site.
+                    <h3 className="text-base font-semibold mb-2">Nenhuma seção selecionada</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Selecione uma seção no menu lateral para começar a personalizar.
                     </p>
                   </div>
                 )}
@@ -238,14 +238,14 @@ export const MinimalistSiteCustomization = () => {
             </ScrollArea>
           </div>
 
-          {/* Preview - Takes remaining space */}
-          <div className="flex-1 bg-muted/30 min-h-0">
-            <div className="p-4 border-b bg-card">
+          {/* Preview - Takes all remaining space */}
+          <div className="flex-1 bg-muted/30 min-h-0 overflow-hidden">
+            <div className="p-3 border-b bg-card">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold">Preview em Tempo Real</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Visualização ao vivo do seu site com as alterações aplicadas
+                  <h3 className="text-base font-semibold">Preview em Tempo Real</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Visualização ao vivo do seu site
                   </p>
                 </div>
                 
@@ -255,43 +255,48 @@ export const MinimalistSiteCustomization = () => {
                       variant={previewMode === 'desktop' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewMode('desktop')}
-                      className="h-8 px-3"
+                      className="h-7 px-2"
                     >
-                      <Monitor className="w-4 h-4" />
+                      <Monitor className="w-3 h-3" />
                     </Button>
                     <Button
                       variant={previewMode === 'tablet' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewMode('tablet')}
-                      className="h-8 px-3"
+                      className="h-7 px-2"
                     >
-                      <Tablet className="w-4 h-4" />
+                      <Tablet className="w-3 h-3" />
                     </Button>
                     <Button
                       variant={previewMode === 'mobile' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setPreviewMode('mobile')}
-                      className="h-8 px-3"
+                      className="h-7 px-2"
                     >
-                      <Smartphone className="w-4 h-4" />
+                      <Smartphone className="w-3 h-3" />
                     </Button>
                   </div>
                   
                   <Badge variant="outline" className="text-xs">
-                    <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                    Atualizado automaticamente
+                    <div className="w-2 h-2 rounded-full bg-green-500 mr-1"></div>
+                    Atualizado
                   </Badge>
                 </div>
               </div>
             </div>
             
-            <div className="flex-1 p-4 overflow-auto">
-              <div className={`mx-auto transition-all duration-300 ${getPreviewWidth()}`}>
-                <RealSitePreview 
-                  sections={sections}
-                  selectedSection={selectedSection}
-                  refreshKey={refreshKey}
-                />
+            {/* Preview Container - Full remaining height */}
+            <div className="flex-1 overflow-auto">
+              <div className="h-full p-4">
+                <div className={`h-full mx-auto transition-all duration-300 ${getPreviewWidth()}`}>
+                  <div className="h-full overflow-auto rounded-lg border bg-background">
+                    <RealSitePreview 
+                      sections={sections}
+                      selectedSection={selectedSection}
+                      refreshKey={refreshKey}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
