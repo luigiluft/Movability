@@ -225,93 +225,108 @@ export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorPro
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header with actions */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold">Hero Slides</h3>
-          <p className="text-sm text-muted-foreground">
-            {slides.length} slide{slides.length !== 1 ? 's' : ''} • {slides.filter(s => s.is_active).length} ativo{slides.filter(s => s.is_active).length !== 1 ? 's' : ''}
-          </p>
+    <div className="space-y-4">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+            <Play className="w-4 h-4 text-primary" />
+          </div>
+          <div>
+            <h3 className="font-semibold">Hero Slides</h3>
+            <p className="text-xs text-muted-foreground">
+              {slides.length} total • {slides.filter(s => s.is_active).length} ativos
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={addSlide} size="sm">
+          <Button onClick={addSlide} size="sm" variant="outline">
             <Plus className="w-4 h-4 mr-2" />
-            Adicionar Slide
+            Adicionar
           </Button>
           <Button 
             onClick={saveSlides} 
             disabled={saving}
-            className="min-w-[100px]"
+            size="sm"
           >
             <Save className="w-4 h-4 mr-2" />
-            {saving ? 'Salvando...' : 'Salvar Todos'}
+            {saving ? 'Salvando...' : 'Salvar'}
           </Button>
         </div>
       </div>
 
-      {/* Slides List */}
-      <ScrollArea className="max-h-[400px]">
-        <div className="space-y-4">
+      {/* Enhanced Slides List */}
+      <ScrollArea className="max-h-[600px] pr-4">
+        <div className="space-y-3">
           {slides.map((slide, index) => (
-            <Card key={index} className={`${!slide.is_active ? 'opacity-60' : ''}`}>
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />
-                    <div className="flex items-center gap-2">
-                      <Badge variant={slide.is_active ? 'default' : 'secondary'}>
-                        Slide {index + 1}
-                      </Badge>
-                      <div className="flex items-center gap-1">
-                        <Switch
-                          checked={slide.is_active}
-                          onCheckedChange={(checked) => updateSlide(index, 'is_active', checked)}
-                          className="scale-75"
-                        />
-                        {slide.is_active ? (
-                          <Eye className="w-3 h-3 text-green-600" />
-                        ) : (
-                          <EyeOff className="w-3 h-3 text-muted-foreground" />
-                        )}
-                      </div>
-                    </div>
-                  </div>
+            <Card 
+              key={index} 
+              className={`transition-all duration-200 ${
+                !slide.is_active ? 'opacity-50 border-dashed' : 'border-solid'
+              } hover:shadow-md`}
+            >
+              {/* Compact Header */}
+              <div className="flex items-center justify-between p-3 border-b">
+                <div className="flex items-center gap-2">
+                  <GripVertical className="w-3 h-3 text-muted-foreground cursor-grab" />
+                  <Badge 
+                    variant={slide.is_active ? 'default' : 'outline'}
+                    className="text-xs"
+                  >
+                    {index + 1}
+                  </Badge>
                   <div className="flex items-center gap-1">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => moveSlide(index, 'up')}
-                      disabled={index === 0}
-                    >
-                      <ArrowUp className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => moveSlide(index, 'down')}
-                      disabled={index === slides.length - 1}
-                    >
-                      <ArrowDown className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => removeSlide(index)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    <Switch
+                      checked={slide.is_active}
+                      onCheckedChange={(checked) => updateSlide(index, 'is_active', checked)}
+                    />
+                    {slide.is_active ? (
+                      <Eye className="w-3 h-3 text-green-500" />
+                    ) : (
+                      <EyeOff className="w-3 h-3 text-muted-foreground" />
+                    )}
                   </div>
+                  <span className="text-sm font-medium truncate max-w-[120px]">
+                    {slide.title || 'Sem título'}
+                  </span>
                 </div>
-              </CardHeader>
+                
+                <div className="flex items-center">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => moveSlide(index, 'up')}
+                    disabled={index === 0}
+                    className="p-1 h-7 w-7"
+                  >
+                    <ArrowUp className="w-3 h-3" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => moveSlide(index, 'down')}
+                    disabled={index === slides.length - 1}
+                    className="p-1 h-7 w-7"
+                  >
+                    <ArrowDown className="w-3 h-3" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => removeSlide(index)}
+                    className="p-1 h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
               
-              <CardContent className="space-y-4">
-                {/* Media Upload */}
+              <CardContent className="p-4 space-y-4">
+                {/* Media Upload - Compact */}
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
-                    <Image className="w-4 h-4" />
-                    Mídia (Imagem ou Vídeo)
+                  <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                    <Image className="w-3 h-3" />
+                    Mídia
                   </Label>
                   <MediaUpload
                     value={slide.image_url}
@@ -320,68 +335,76 @@ export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorPro
                   />
                 </div>
 
-                {/* Title and Subtitle */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor={`title-${index}`}>Título</Label>
+                {/* Title and Subtitle - Compact Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor={`title-${index}`} className="text-xs font-medium text-muted-foreground">
+                      Título
+                    </Label>
                     <Input
                       id={`title-${index}`}
                       value={slide.title}
                       onChange={(e) => updateSlide(index, 'title', e.target.value)}
                       placeholder="Título do slide"
+                      className="h-8 text-sm"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor={`subtitle-${index}`}>Subtítulo</Label>
+                  <div className="space-y-1">
+                    <Label htmlFor={`subtitle-${index}`} className="text-xs font-medium text-muted-foreground">
+                      Subtítulo
+                    </Label>
                     <Input
                       id={`subtitle-${index}`}
                       value={slide.subtitle || ''}
                       onChange={(e) => updateSlide(index, 'subtitle', e.target.value)}
                       placeholder="Subtítulo (opcional)"
+                      className="h-8 text-sm"
                     />
                   </div>
                 </div>
 
-                {/* Button Configuration */}
-                <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
-                  <Label className="flex items-center gap-2 text-sm font-medium">
-                    <Link2 className="w-4 h-4" />
-                    Configuração do Botão
+                {/* Button Configuration - Compact */}
+                <div className="space-y-3 p-3 bg-muted/20 rounded border">
+                  <Label className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    <Link2 className="w-3 h-3" />
+                    Botão de Ação
                   </Label>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor={`button-text-${index}`}>Texto do Botão</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor={`button-text-${index}`} className="text-xs">Texto</Label>
                       <Input
                         id={`button-text-${index}`}
                         value={slide.button_text || ''}
                         onChange={(e) => updateSlide(index, 'button_text', e.target.value)}
                         placeholder="Ex: Ver Produtos"
+                        className="h-8 text-sm"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`button-link-${index}`}>Link Direto</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor={`button-link-${index}`} className="text-xs">Link</Label>
                       <Input
                         id={`button-link-${index}`}
                         value={slide.button_link || ''}
                         onChange={(e) => updateSlide(index, 'button_link', e.target.value)}
-                        placeholder="/produtos ou https://..."
+                        placeholder="/produtos"
+                        className="h-8 text-sm"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor={`collection-${index}`}>Ou Selecionar Coleção</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor={`collection-${index}`} className="text-xs">Coleção</Label>
                       <Select
                         value={slide.collection_id || 'none'}
                         onValueChange={(value) => updateSlide(index, 'collection_id', value === 'none' ? '' : value)}
                       >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecionar coleção" />
+                        <SelectTrigger className="h-8 text-sm">
+                          <SelectValue placeholder="Selecionar" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none">Nenhuma coleção</SelectItem>
+                          <SelectItem value="none">Nenhuma</SelectItem>
                           {collections.map((collection) => (
                             <SelectItem key={collection.id} value={collection.id}>
                               {collection.name}
@@ -390,13 +413,14 @@ export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorPro
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={`collection-text-${index}`}>Texto da Coleção</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor={`collection-text-${index}`} className="text-xs">Texto Coleção</Label>
                       <Input
                         id={`collection-text-${index}`}
                         value={slide.button_collection_text || ''}
                         onChange={(e) => updateSlide(index, 'button_collection_text', e.target.value)}
                         placeholder="Ver toda coleção"
+                        className="h-8 text-sm"
                       />
                     </div>
                   </div>
