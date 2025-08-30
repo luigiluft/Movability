@@ -143,7 +143,7 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
             onChange={(e) => handleFieldChange(field.field_key, e.target.value)}
             onBlur={() => handleFieldBlur(field.field_key)}
             placeholder={field.field_description || `Digite o ${field.field_label.toLowerCase()}`}
-            className={`min-h-[100px] transition-colors ${hasChanges ? 'border-primary' : ''}`}
+            className={`min-h-[120px] transition-colors ${hasChanges ? 'border-primary' : ''}`}
           />
         ) : field.field_type === 'color' ? (
           <div className="flex items-center gap-2">
@@ -234,10 +234,10 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Save All Button */}
       {hasAnyChanges && (
-        <div className="flex items-center justify-between p-4 bg-primary/5 border border-primary/20 rounded-lg">
+        <div className="flex items-center justify-between p-6 bg-primary/5 border border-primary/20 rounded-lg">
           <div>
             <p className="font-medium text-primary">
               Você tem {pendingChanges.size} alteração(ões) não salva(s)
@@ -256,13 +256,13 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
       {/* Content Fields */}
       {groupedFields.content.length > 0 && (
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
+          <CardHeader className="pb-6">
+            <CardTitle className="text-lg flex items-center gap-2">
               <Type className="w-4 h-4" />
               Conteúdo
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             {groupedFields.content.map(renderField)}
           </CardContent>
         </Card>

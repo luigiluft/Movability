@@ -181,7 +181,7 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       {/* Editor Area - Fixed height for sidebar + editor */}
-      <div className="flex h-[350px] border-b">
+      <div className="flex h-[500px] border-b">
         {/* Section Manager Sidebar */}
         <SectionManager
           sections={sections}
@@ -215,7 +215,7 @@ export const MinimalistSiteCustomization = () => {
             </div>
           </div>
           
-          <ScrollArea className="h-[calc(350px-80px)]">
+          <ScrollArea className="h-[calc(500px-80px)]">
             <div className="p-4">
               {selectedSection ? (
                 <LiveSectionEditor
@@ -239,7 +239,7 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       {/* Preview Area - Independent full-width section */}
-      <div className="h-[calc(100vh-430px)] bg-muted/30">
+      <div className="h-[calc(100vh-580px)] bg-muted/30">
         <div className="p-3 border-b bg-card">
           <div className="flex items-center justify-between">
             <div>
