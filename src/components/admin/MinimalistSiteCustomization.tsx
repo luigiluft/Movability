@@ -1,27 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Monitor, 
   Tablet, 
   Smartphone,
-  ChevronDown,
-  ChevronRight,
-  Eye,
   Settings,
-  Palette,
-  Type,
-  Image,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Type,
+  Palette,
+  Image
 } from 'lucide-react';
 import { RealSitePreview } from './RealSitePreview';
 import { LiveSectionEditor } from './LiveSectionEditor';
+import { SectionManager } from './SectionManager';
 
 interface SiteSection {
   id: string;
@@ -185,73 +181,20 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       <div className="flex h-[calc(100vh-80px)]">
-        {/* Sidebar */}
-        <div className={`${sidebarCollapsed ? 'w-16' : 'w-80'} border-r bg-card transition-all duration-300`}>
-          <div className="p-4 border-b">
-            <div className="flex items-center justify-between">
-              {!sidebarCollapsed && (
-                <div>
-                  <h3 className="font-semibold">Seções</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {sections.length} seções disponíveis
-                  </p>
-                </div>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              >
-                {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </Button>
-            </div>
-          </div>
-          
-          <ScrollArea className="flex-1">
-            <div className="p-2">
-              {sections.map((section) => {
-                const Icon = getSectionIcon(section.section_type);
-                const isSelected = selectedSection?.id === section.id;
-                
-                return (
-                  <div
-                    key={section.id}
-                    className={`
-                      p-3 rounded-lg cursor-pointer transition-colors mb-2
-                      ${isSelected ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted/50'}
-                    `}
-                    onClick={() => setSelectedSection(section)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 text-muted-foreground" />
-                      {!sidebarCollapsed && (
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="font-medium truncate">{section.section_title}</p>
-                            <Badge 
-                              variant={section.is_active ? "default" : "secondary"}
-                              className="ml-2 text-xs"
-                            >
-                              {section.is_active ? 'Ativo' : 'Inativo'}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {section.content_fields?.length || 0} campos
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </ScrollArea>
-        </div>
+        {/* Section Manager Sidebar */}
+        <SectionManager
+          sections={sections}
+          selectedSection={selectedSection}
+          onSectionSelect={setSelectedSection}
+          onSectionsUpdate={loadSections}
+          sidebarCollapsed={sidebarCollapsed}
+          onSidebarToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        />
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col">
-          {/* Editor */}
-          <div className="h-1/3 border-b bg-card">
+          {/* Editor - Smaller height for better hierarchy */}
+          <div className="h-1/4 border-b bg-card min-h-[200px]">
             <div className="p-4 border-b">
               <div className="flex items-center justify-between">
                 <div>
@@ -295,8 +238,8 @@ export const MinimalistSiteCustomization = () => {
             </ScrollArea>
           </div>
 
-          {/* Preview */}
-          <div className="flex-1 bg-muted/30">
+          {/* Preview - Takes remaining space */}
+          <div className="flex-1 bg-muted/30 min-h-0">
             <div className="p-4 border-b bg-card">
               <div className="flex items-center justify-between">
                 <div>

@@ -17,6 +17,7 @@ import wilierLogo from '/lovable-uploads/689b6f7b-b63c-4100-a0fe-6675e01e4f7f.pn
 import pinarelloLogo from '/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea.png';
 import scottLogo from '/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png';
 import giantLogo from '/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png';
+import { useSeminovasProducts } from '@/hooks/useSeminovasProducts';
 
 interface SiteSection {
   id: string;
@@ -46,29 +47,13 @@ interface RealSitePreviewProps {
 }
 
 export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealSitePreviewProps) => {
-  const [promotionalBanners, setPromotionalBanners] = useState<any[]>([]);
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const { products, loading: productsLoading } = useProductFilter();
+  const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
 
   useEffect(() => {
-    loadPromotionalBanners();
     loadHeroSlides();
   }, [refreshKey]);
-
-  const loadPromotionalBanners = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('promotional_banners')
-        .select('*')
-        .eq('is_active', true)
-        .order('sort_order');
-
-      if (error) throw error;
-      setPromotionalBanners(data || []);
-    } catch (error) {
-      console.error('Error loading promotional banners:', error);
-    }
-  };
 
   const loadHeroSlides = async () => {
     try {
@@ -151,26 +136,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
 
   return (
     <div className="relative bg-background rounded-lg border overflow-hidden">
-      {/* Promotional Banners */}
-      {promotionalBanners.length > 0 && (
-        <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
-          {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
-          {promotionalBanners.map((banner, index) => (
-            <div
-              key={index}
-              className="p-3 text-center font-medium text-sm"
-              style={{
-                backgroundColor: banner.background_color,
-                color: banner.text_color,
-              }}
-            >
-              {banner.title}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Header */}
+      {/* Header - Now includes promotional banners */}
       <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
         <Header />
@@ -228,6 +194,62 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
           </div>
         </div>
       </section>
+
+      {/* Seminovas Section */}
+      <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-3xl font-bold">
+                {getFieldValue('seminovas', 'title', 'Coleção Seminova')}
+              </h2>
+              <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
+                {getFieldValue('seminovas', 'button_text', 'Ver Todas')} →
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {seminovasLoading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                  <Card key={index} className="animate-pulse">
+                    <div className="aspect-[4/3] bg-muted"></div>
+                    <CardContent className="p-4">
+                      <div className="h-4 bg-muted rounded mb-2"></div>
+                      <div className="h-6 bg-muted rounded"></div>
+                    </CardContent>
+                  </Card>
+                ))
+              ) : seminovasProducts.length > 0 ? (
+                seminovasProducts.slice(0, 6).map((product, index) => (
+                  <div key={index} className="relative">
+                    <ProductCard {...product} />
+                    <div className="absolute top-4 left-4 z-10">
+                      <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
+                        Seminova
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <div className="max-w-md mx-auto">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">Nenhum produto seminova disponível</h3>
+                    <p className="text-muted-foreground">
+                      Os produtos seminova estão temporariamente indisponíveis.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* Top Brands Section */}
       <section className={`py-16 bg-secondary/30 relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
