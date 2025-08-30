@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
-import { Bike, Award, CreditCard, Save, ShieldCheck } from 'lucide-react';
+import { Bike, Save } from 'lucide-react';
 
 interface Collection {
   id: string;
@@ -45,14 +45,6 @@ export const SeminovasSectionEditor = ({ section, onFieldUpdate }: SeminovasSect
     section.content_fields?.forEach(field => {
       initialValues[field.field_key] = field.field_value || '';
     });
-    
-    // Set default values for benefits if not present
-    if (!initialValues['benefit_1_title']) initialValues['benefit_1_title'] = 'Revisão Completa';
-    if (!initialValues['benefit_1_description']) initialValues['benefit_1_description'] = 'Todas as bikes passam por inspeção técnica de 67 pontos';
-    if (!initialValues['benefit_2_title']) initialValues['benefit_2_title'] = 'Garantia de 6 Meses';
-    if (!initialValues['benefit_2_description']) initialValues['benefit_2_description'] = 'Confiança total com garantia estendida';
-    if (!initialValues['benefit_3_title']) initialValues['benefit_3_title'] = 'Parcelamento';
-    if (!initialValues['benefit_3_description']) initialValues['benefit_3_description'] = 'Até 12x sem juros no cartão';
     
     return initialValues;
   });
@@ -208,112 +200,6 @@ export const SeminovasSectionEditor = ({ section, onFieldUpdate }: SeminovasSect
         </CardContent>
       </Card>
 
-      {/* Benefits Configuration */}
-      <Card>
-        <CardHeader className="pb-6">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Award className="w-5 h-5" />
-            Benefícios das Bikes Seminovas
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          {/* Benefit 1 */}
-          <div className="p-4 border rounded-lg space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck className="w-5 h-5 text-primary" />
-              <h4 className="font-medium">Benefício 1</h4>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="benefit_1_title">Título</Label>
-                <Input
-                  id="benefit_1_title"
-                  value={fieldValues['benefit_1_title'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_1_title', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_1_title')}
-                  placeholder="Revisão Completa"
-                  className={`transition-colors ${pendingChanges.has('benefit_1_title') ? 'border-primary' : ''}`}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="benefit_1_description">Descrição</Label>
-                <Input
-                  id="benefit_1_description"
-                  value={fieldValues['benefit_1_description'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_1_description', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_1_description')}
-                  placeholder="Todas as bikes passam por inspeção técnica de 67 pontos"
-                  className={`transition-colors ${pendingChanges.has('benefit_1_description') ? 'border-primary' : ''}`}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Benefit 2 */}
-          <div className="p-4 border rounded-lg space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck className="w-5 h-5 text-primary" />
-              <h4 className="font-medium">Benefício 2</h4>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="benefit_2_title">Título</Label>
-                <Input
-                  id="benefit_2_title"
-                  value={fieldValues['benefit_2_title'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_2_title', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_2_title')}
-                  placeholder="Garantia de 6 Meses"
-                  className={`transition-colors ${pendingChanges.has('benefit_2_title') ? 'border-primary' : ''}`}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="benefit_2_description">Descrição</Label>
-                <Input
-                  id="benefit_2_description"
-                  value={fieldValues['benefit_2_description'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_2_description', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_2_description')}
-                  placeholder="Confiança total com garantia estendida"
-                  className={`transition-colors ${pendingChanges.has('benefit_2_description') ? 'border-primary' : ''}`}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Benefit 3 */}
-          <div className="p-4 border rounded-lg space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <CreditCard className="w-5 h-5 text-primary" />
-              <h4 className="font-medium">Benefício 3</h4>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="benefit_3_title">Título</Label>
-                <Input
-                  id="benefit_3_title"
-                  value={fieldValues['benefit_3_title'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_3_title', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_3_title')}
-                  placeholder="Parcelamento"
-                  className={`transition-colors ${pendingChanges.has('benefit_3_title') ? 'border-primary' : ''}`}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="benefit_3_description">Descrição</Label>
-                <Input
-                  id="benefit_3_description"
-                  value={fieldValues['benefit_3_description'] || ''}
-                  onChange={(e) => handleFieldChange('benefit_3_description', e.target.value)}
-                  onBlur={() => handleFieldBlur('benefit_3_description')}
-                  placeholder="Até 12x sem juros no cartão"
-                  className={`transition-colors ${pendingChanges.has('benefit_3_description') ? 'border-primary' : ''}`}
-                />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 };
