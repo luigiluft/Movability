@@ -63,9 +63,23 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey }: RealS
         .order('sort_order');
 
       if (error) throw error;
+      
       setHeroSlides(data || []);
     } catch (error) {
       console.error('Error loading hero slides:', error);
+      // Set fallback data with realistic hero content
+      setHeroSlides([
+        {
+          id: 'fallback-1',
+          image_url: '/lovable-uploads/hero-bike.jpg',
+          title: 'Descubra Nossa Coleção Premium',
+          subtitle: 'Bicicletas de alta qualidade para todos os perfis',
+          button_text: 'Ver Produtos',
+          button_link: '/produtos',
+          is_active: true,
+          sort_order: 0
+        }
+      ]);
     }
   };
 

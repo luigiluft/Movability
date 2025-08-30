@@ -239,7 +239,7 @@ export const MinimalistSiteCustomization = () => {
       </div>
 
       {/* Preview Area - Independent full-width section */}
-      <div className="h-[calc(100vh-680px)] bg-muted/30">
+      <div className="h-[calc(5*(100vh-680px))] bg-muted/30">
         <div className="p-4 border-b bg-card">
           <div className="flex items-center justify-between">
             <div>
