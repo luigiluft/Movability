@@ -138,9 +138,11 @@ const DynamicNavigationMenu = () => {
             }
             break;
           case 'max_visible_items':
+          case 'max_items_display':
             config.maxVisibleItems = parseInt(item.value) || 6;
             break;
           case 'show_icons':
+          case 'show_all_collections':
             config.showIcons = item.value !== 'false';
             break;
           case 'display_style':

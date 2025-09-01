@@ -250,7 +250,7 @@ export const NavigationMenuSectionEditor = ({ section, onFieldUpdate }: Navigati
             <Input
               id="max_visible_items"
               type="number"
-              value={getFieldValue('max_visible_items') || 6}
+              value={getFieldValue('max_visible_items') || getFieldValue('max_items_display') || 6}
               onChange={(e) => handleFieldChange('max_visible_items', e.target.value)}
               onBlur={() => handleFieldBlur('max_visible_items')}
               placeholder="6"
@@ -272,7 +272,7 @@ export const NavigationMenuSectionEditor = ({ section, onFieldUpdate }: Navigati
             </div>
             <Switch
               id="show_icons"
-              checked={getFieldValue('show_icons') !== 'false'}
+              checked={(getFieldValue('show_icons') || getFieldValue('show_all_collections')) !== 'false'}
               onCheckedChange={(checked) => 
                 handleFieldChange('show_icons', checked.toString())
               }
