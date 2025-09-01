@@ -18,7 +18,13 @@ import {
   Building2,
   Quote,
   Mail,
-  MapPin
+  MapPin,
+  Menu,
+  Star,
+  Package,
+  Recycle,
+  Megaphone,
+  Layout
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -66,10 +72,29 @@ export const SectionManager = ({
   const { toast } = useToast();
   const [deleteSection, setDeleteSection] = useState<SiteSection | null>(null);
 
-  const getSectionIcon = (sectionType: string) => {
+  const getSectionIcon = (sectionType: string, sectionKey?: string) => {
+    // Check for specific section keys first
+    switch (sectionKey) {
+      case 'header':
+        return Layout;
+      case 'navigation_menu':
+        return Menu;
+      case 'most_requested':
+        return Star;
+      case 'top_brands':
+        return Building2;
+      case 'seminovas':
+        return Recycle;
+      case 'promotional_banner':
+        return Megaphone;
+      default:
+        break;
+    }
+    
+    // Fallback to section type
     switch (sectionType) {
       case 'hero': return Image;
-      case 'products': return Settings;
+      case 'products': return Package;
       case 'brands': return Building2;
       case 'testimonial': return Quote;
       case 'newsletter': return Mail;
@@ -305,7 +330,7 @@ export const SectionManager = ({
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     {!sidebarCollapsed && <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />}
-                    <Icon className="w-4 h-4 text-muted-foreground" />
+                    {React.createElement(getSectionIcon(section.section_type, section.section_key), { className: "w-4 h-4 text-muted-foreground" })}
                     
                     {!sidebarCollapsed && (
                       <div className="flex-1 min-w-0">
