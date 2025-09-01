@@ -10,9 +10,7 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
-import { useHeaderCMS } from '@/hooks/useHeaderCMS';
-import { useContentSync } from '@/hooks/useContentSync';
-import { useCMSContentDual } from '@/hooks/useCMSContentDual';
+import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { SeminovasSection } from '@/components/SeminovasSection';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
@@ -51,22 +49,18 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const { products, loading: productsLoading } = useProductFilter();
   
-  // Use the same CMS content hooks as the real homepage for consistent data
-  const { headerData, banner, loading: headerLoading } = useHeaderCMS();
-  const { content: cmsContent, loading: cmsLoading } = useCMSContentDual('homepage');
-  
-  // Enable content synchronization with refresh key dependency
-  const { triggerSync } = useContentSync({
-    enableRealTime: true,
-    onContentChange: () => {
-      // Auto-refresh when content changes from other sources
-      loadHeroSlides();
-    }
-  });
+  // Use centralized synced CMS content for perfect consistency
+  const { 
+    content: cmsContent, 
+    headerData, 
+    banner, 
+    loading: cmsLoading,
+    lastUpdate
+  } = useSyncedCMSContent('homepage');
 
   useEffect(() => {
     loadHeroSlides();
-  }, [refreshKey]);
+  }, [refreshKey, lastUpdate]); // React to both refresh key and CMS updates
 
   const loadHeroSlides = async () => {
     try {

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ImageUpload } from '@/components/ImageUpload';
 import { Layout, Save, Search, Tag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { SaveStatusIndicator } from '@/components/SaveStatusIndicator';
+import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 
 interface HeaderData {
   logo_url: string;
@@ -31,42 +33,28 @@ interface HeaderSectionEditorProps {
 
 export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEditorProps) => {
   const { toast } = useToast();
+  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error' | 'idle'>('idle');
+  
+  // Use synced CMS content for consistency with homepage and preview
+  const { headerData, refreshContent } = useSyncedCMSContent();
+  
   const [data, setData] = useState<HeaderData>({
     logo_url: '',
     brand_name: 'Barcellos',
     search_placeholder: 'Buscar produtos...'
   });
-  const [isLoading, setIsLoading] = useState(false);
 
+  // Sync with global header data
   useEffect(() => {
-    loadContent();
-  }, [section.id]);
-
-  const loadContent = async () => {
-    try {
-      const { data: content, error } = await supabase
-        .from('site_content')
-        .select('field_key, value')
-        .eq('section_id', section.id);
-
-      if (error) throw error;
-
-      if (content) {
-        const newData = { ...data };
-        content.forEach(item => {
-          if (item.field_key in newData) {
-            (newData as any)[item.field_key] = item.value || '';
-          }
-        });
-        setData(newData);
-      }
-    } catch (error) {
-      console.error('Error loading header content:', error);
-    }
-  };
+    setData(prev => ({
+      ...prev,
+      brand_name: headerData.searchPlaceholder || 'Barcellos',
+      search_placeholder: headerData.searchPlaceholder || 'Buscar produtos...'
+    }));
+  }, [headerData]);
 
   const handleSave = async () => {
-    setIsLoading(true);
+    setSaveStatus('saving');
     try {
       const updates = Object.entries(data).map(([key, value]) => ({
         section_id: section.id,
@@ -86,36 +74,45 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
         onFieldUpdate(update.field_key, update.value);
       }
 
+      setSaveStatus('saved');
+      refreshContent(); // Trigger sync across all components
+      
       toast({
         title: "Header atualizado",
-        description: "As alterações foram salvas com sucesso.",
+        description: "As alterações foram aplicadas automaticamente em todo o site.",
       });
+      
+      setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error saving header:', error);
+      setSaveStatus('error');
       toast({
         title: "Erro",
         description: "Não foi possível salvar as alterações.",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
+      setTimeout(() => setSaveStatus('idle'), 3000);
     }
   };
 
   const handleFieldChange = (field: keyof HeaderData, value: string) => {
     setData(prev => ({ ...prev, [field]: value }));
+    setSaveStatus('idle'); // Reset status when user makes changes
   };
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Layout className="w-5 h-5" />
-          Header - Logo e Marca
-        </CardTitle>
-        <CardDescription>
-          Configure o logo, nome da marca e outras informações do cabeçalho
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <Layout className="w-5 h-5" />
+            Header - Logo e Marca
+          </CardTitle>
+          <CardDescription>
+            Configure o logo, nome da marca e outras informações do cabeçalho
+          </CardDescription>
+        </div>
+        <SaveStatusIndicator status={saveStatus} />
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
@@ -163,17 +160,17 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
         <div className="border rounded-lg p-4 bg-muted/20">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground">
-              ✨ As alterações aparecerão automaticamente no preview e no site
+              🔄 Sincronização em tempo real ativa
             </p>
             <p className="text-xs text-muted-foreground">
-              Configure a identidade visual do cabeçalho do seu site
+              Alterações aparecem automaticamente na homepage, preview e editor
             </p>
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+        <Button onClick={handleSave} disabled={saveStatus === 'saving'} className="w-full">
           <Save className="w-4 h-4 mr-2" />
-          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+          {saveStatus === 'saving' ? 'Salvando...' : 'Salvar Alterações'}
         </Button>
       </CardContent>
     </Card>

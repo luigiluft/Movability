@@ -11,7 +11,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { ProductsTable } from '@/components/admin/ProductsTable';
 import { CategoriesTable } from '@/components/admin/CategoriesTable';
-import { DebugConsole } from '@/components/DebugConsole';
 import { FeaturedSectionsManagement } from '@/components/admin/FeaturedSectionsManagement';
 import { ContentManagement } from '@/components/admin/ContentManagement';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
@@ -339,9 +338,6 @@ const Admin = () => {
 
       case 'appearance':
         return <AppearanceCustomization />;
-
-      case 'debug':
-        return <DebugConsole />;
 
       default:
         return null;

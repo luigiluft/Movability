@@ -17,8 +17,7 @@ import { useProductFilter } from '@/hooks/useProductFilter';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
-import { useHeaderCMS } from '@/hooks/useHeaderCMS';
-import { useCMSContentDual } from '@/hooks/useCMSContentDual';
+import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { useContentSync } from '@/hooks/useContentSync';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
@@ -42,13 +41,16 @@ const Index = () => {
     productCount
   } = useProductFilter();
 
-  // Load header and banner data from CMS
-  const { headerData, banner, loading: headerLoading } = useHeaderCMS();
+  // Use centralized synced CMS content for perfect consistency
+  const { 
+    headerData, 
+    banner, 
+    getContent, 
+    getSectionContent, 
+    loading: cmsLoading 
+  } = useSyncedCMSContent();
   
-  // Load CMS content for sections including banner and header data
-  const { getContent, getSectionContent } = useCMSContentDual();
-  
-  // Enable content synchronization
+  // Enable content synchronization with auto-reload on changes
   useContentSync({
     enableRealTime: true,
     onContentChange: () => {
@@ -57,21 +59,21 @@ const Index = () => {
     }
   });
 
-  // Get banner data from CMS with fallbacks
-  const bannerData = {
+  // Get banner data - now comes directly from the synced hook
+  const bannerData = banner || {
     title: getSectionContent('promotional_banner', 'title', 'Frete Grátis nas compras acima de R$ 2.500'),
     background_color: getSectionContent('promotional_banner', 'background_color', '#000000'),
     text_color: getSectionContent('promotional_banner', 'text_color', '#ffffff'),
     is_active: true
   };
 
-  // Get header data from CMS with fallbacks  
+  // Get header data - now comes directly from the synced hook  
   const headerCMSData = {
-    searchPlaceholder: getSectionContent('header', 'search_placeholder', 'Buscar produtos...'),
-    languageDisplay: getSectionContent('header', 'language_display', 'PT-BR'),
-    loginButtonText: getSectionContent('header', 'login_button_text', 'Entrar'),
-    showAdminLink: getSectionContent('header', 'show_admin_link', 'true') === 'true',
-    showLanguage: getSectionContent('header', 'show_language', 'true') === 'true',
+    searchPlaceholder: headerData.searchPlaceholder || 'Buscar produtos...',
+    languageDisplay: headerData.languageDisplay || 'PT-BR',
+    loginButtonText: headerData.loginButtonText || 'Entrar',
+    showAdminLink: headerData.showAdminLink || true,
+    showLanguage: headerData.showLanguage || false,
     brandName: getSectionContent('header', 'brand_name', 'Barcellos'),
     logoUrl: getSectionContent('header', 'logo_url', '')
   };
