@@ -6,14 +6,14 @@ import { useCMSContent } from '@/hooks/useCMSContent';
 
 export const SeminovasSection = () => {
   const { products, loading, error, count } = useSeminovasProducts();
-  const { getContent, loading: cmsLoading } = useCMSContent('seminovas');
+  const { getSectionContent, loading: cmsLoading } = useCMSContent('seminovas');
 
   return (
     <section className="py-16 bg-muted/30" aria-labelledby="used-bikes-heading">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h2 id="used-bikes-heading" className="text-3xl font-bold">
-            {getContent('title', 'Coleção Seminova')}
+            {getSectionContent('seminovas', 'title', 'Coleção Seminova')}
           </h2>
           <div className="flex items-center gap-4">
             {count > 0 && (
@@ -22,7 +22,7 @@ export const SeminovasSection = () => {
                 className="text-primary font-semibold hover:text-primary/80"
                 aria-label="Ver toda coleção seminova"
               >
-                {getContent('button_text', 'Ver Todas')} ({count}) →
+                {getSectionContent('seminovas', 'button_text', 'Ver Todas')} ({count}) →
               </Button>
             )}
           </div>

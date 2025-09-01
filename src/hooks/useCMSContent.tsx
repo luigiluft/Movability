@@ -22,10 +22,43 @@ export const useCMSContent = (sectionKey?: string) => {
   const [content, setContent] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastUpdate, setLastUpdate] = useState(Date.now());
 
   useEffect(() => {
     loadContent();
-  }, [sectionKey]);
+  }, [sectionKey, lastUpdate]);
+
+  // Real-time sync setup
+  useEffect(() => {
+    // Listen for real-time changes to site_content
+    const contentChannel = supabase
+      .channel('cms_content_changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'site_content'
+      }, () => {
+        setLastUpdate(Date.now());
+      })
+      .subscribe();
+
+    // Listen for changes to site_sections
+    const sectionsChannel = supabase
+      .channel('cms_sections_changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'site_sections'
+      }, () => {
+        setLastUpdate(Date.now());
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(contentChannel);
+      supabase.removeChannel(sectionsChannel);
+    };
+  }, []);
 
   const loadContent = async () => {
     try {
