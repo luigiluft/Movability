@@ -11,7 +11,6 @@ import { Plus, Settings, Sparkles, X } from 'lucide-react';
 import { DragDropSectionTable } from './DragDropSectionTable';
 import { SectionCustomization } from './SectionCustomization';
 import { OrderingField } from './OrderingField';
-import { SectionPreview } from './SectionPreview';
 
 interface FeaturedSection {
   id: string;
@@ -445,21 +444,20 @@ export const FeaturedSectionsManagement = () => {
             </CardContent>
           </Card>
 
-          {/* Full-Width Preview Section */}
-          <SectionPreview
-            title={formData.title}
-            collectionId={formData.collection_id}
-            sectionName={formData.section_name}
-            visualSettings={{
-              visual_theme: formData.visual_theme,
-              layout_style: formData.layout_style,
-              accent_color: formData.accent_color,
-              spacing: formData.spacing,
-              show_prices: formData.show_prices,
-              show_discount: formData.show_discount
-            }}
-            isVisible={true}
-          />
+          {/* Mensagem educativa sobre o preview */}
+          <Card className="border-0 shadow-card bg-muted/30">
+            <CardContent className="p-6 text-center">
+              <div className="space-y-3">
+                <div className="text-lg font-medium text-primary">💡 Preview em Tempo Real</div>
+                <p className="text-muted-foreground">
+                  Todas as alterações são exibidas no preview global à direita da tela.
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  👉 Olhe para o lado direito para ver como ficará na página oficial
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 
