@@ -2,94 +2,109 @@ import { Instagram, Youtube, Linkedin, Mail, Shield, CheckCircle, Users, Star, P
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import Logo from "./Logo";
 import { useCMSContentDual } from '@/hooks/useCMSContentDual';
 import { useContentSync } from '@/hooks/useContentSync';
 
 const Footer = () => {
   // Load footer content from CMS
-  const { getContent, getSectionContent } = useCMSContentDual('footer');
+  const { getSectionContent } = useCMSContentDual('footer');
   
   // Enable content synchronization
   useContentSync({ enableRealTime: true });
 
   // Get footer data with fallbacks
   const footerData = {
-    company_description: getSectionContent('footer', 'company_description', 'Sua próxima bike, a um clique de distância. Especialistas em ciclismo com mais de 10 anos de experiência.'),
-    phone: getSectionContent('footer', 'phone', '(11) 3456-7890'),
-    address: getSectionContent('footer', 'address', 'São Paulo, SP - Brasil'),
-    hours: getSectionContent('footer', 'hours', 'Seg-Sex: 8h às 18h'),
+    // Company Information
+    company_description: getSectionContent('footer', 'company_description', 'Há mais de 10 anos conectando pessoas ao mundo do ciclismo.'),
+    company_phone: getSectionContent('footer', 'company_phone', '(11) 99999-9999'),
+    company_address: getSectionContent('footer', 'company_address', 'Rua das Bicicletas, 123 - Centro, São Paulo - SP'),
+    company_hours: getSectionContent('footer', 'company_hours', 'Segunda a Sexta: 9h às 18h | Sábado: 9h às 17h | Domingo: 10h às 16h'),
+
+    // Social Media
     instagram_url: getSectionContent('footer', 'instagram_url', ''),
     youtube_url: getSectionContent('footer', 'youtube_url', ''),
     linkedin_url: getSectionContent('footer', 'linkedin_url', ''),
-    copyright_text: getSectionContent('footer', 'copyright_text', '© 2024 BikeStore. Todos os direitos reservados.'),
-    newsletter_title: getSectionContent('footer', 'newsletter_title', 'Fique por dentro das melhores ofertas'),
-    newsletter_description: getSectionContent('footer', 'newsletter_description', 'Receba primeiro das promoções exclusivas, lançamentos e dicas dos melhores ciclistas'),
+
+    // Newsletter
+    newsletter_title: getSectionContent('footer', 'newsletter_title', 'Newsletter'),
+    newsletter_description: getSectionContent('footer', 'newsletter_description', 'Receba dicas exclusivas e novidades'),
+    newsletter_button_text: getSectionContent('footer', 'newsletter_button_text', 'Inscrever-se'),
+    newsletter_terms_text: getSectionContent('footer', 'newsletter_terms_text', 'Aceito receber comunicações por email'),
+
+    // Copyright
+    copyright_text: getSectionContent('footer', 'copyright_text', '© 2025 Bike Store. Todos os direitos reservados.'),
+    privacy_policy_text: getSectionContent('footer', 'privacy_policy_text', 'Política de Privacidade'),
+    terms_of_use_text: getSectionContent('footer', 'terms_of_use_text', 'Termos de Uso'),
+    cookies_text: getSectionContent('footer', 'cookies_text', 'Cookies'),
+
     // Top Brands
-    brands: [
-      getSectionContent('footer', 'brand_1', 'BMC'),
-      getSectionContent('footer', 'brand_2', 'Bianchi'),
-      getSectionContent('footer', 'brand_3', 'Wilier'),
-      getSectionContent('footer', 'brand_4', 'Giant'),
-      getSectionContent('footer', 'brand_5', 'Scott'),
-      getSectionContent('footer', 'brand_6', 'Pinarello')
-    ],
+    brand_1: getSectionContent('footer', 'brand_1', 'BMC'),
+    brand_2: getSectionContent('footer', 'brand_2', 'Bianchi'),
+    brand_3: getSectionContent('footer', 'brand_3', 'Wilier'),
+    brand_4: getSectionContent('footer', 'brand_4', 'Giant'),
+    brand_5: getSectionContent('footer', 'brand_5', 'Scott'),
+    brand_6: getSectionContent('footer', 'brand_6', 'Pinarello'),
+
     // Top Categories
-    categories: [
-      getSectionContent('footer', 'category_1', 'Speed'),
-      getSectionContent('footer', 'category_2', 'MTB'),
-      getSectionContent('footer', 'category_3', 'Gravel'),
-      getSectionContent('footer', 'category_4', 'E-Bike'),
-      getSectionContent('footer', 'category_5', 'Componentes'),
-      getSectionContent('footer', 'category_6', 'Acessórios')
-    ],
+    category_1: getSectionContent('footer', 'category_1', 'Speed'),
+    category_2: getSectionContent('footer', 'category_2', 'MTB'),
+    category_3: getSectionContent('footer', 'category_3', 'Gravel'),
+    category_4: getSectionContent('footer', 'category_4', 'E-Bike'),
+    category_5: getSectionContent('footer', 'category_5', 'Componentes'),
+    category_6: getSectionContent('footer', 'category_6', 'Acessórios'),
+
     // Price Ranges
-    priceRanges: [
-      getSectionContent('footer', 'price_range_1', 'Econômicas'),
-      getSectionContent('footer', 'price_range_2', 'Intermediárias'),
-      getSectionContent('footer', 'price_range_3', 'Alto Padrão'),
-      getSectionContent('footer', 'price_range_4', 'Premium')
-    ],
-    // Navigation
-    nav: {
-      buy: {
-        title: getSectionContent('footer', 'nav_buy_title', 'Comprar'),
-        links: [
-          getSectionContent('footer', 'nav_buy_link_1', 'Processo de verificação'),
-          getSectionContent('footer', 'nav_buy_link_2', 'Como enviamos'),
-          getSectionContent('footer', 'nav_buy_link_3', 'Serviços especializados'),
-          getSectionContent('footer', 'nav_buy_link_4', 'Perguntas frequentes')
-        ]
-      },
-      about: {
-        title: getSectionContent('footer', 'nav_about_title', 'Sobre nós'),
-        links: [
-          getSectionContent('footer', 'nav_about_link_1', 'Por que escolher a gente'),
-          getSectionContent('footer', 'nav_about_link_2', 'Trabalhe conosco'),
-          getSectionContent('footer', 'nav_about_link_3', 'Revista e Blog'),
-          getSectionContent('footer', 'nav_about_link_4', 'Termos de Serviço')
-        ]
-      },
-      support: {
-        title: getSectionContent('footer', 'nav_support_title', 'Suporte'),
-        links: [
-          getSectionContent('footer', 'nav_support_link_1', 'Contate-nos'),
-          getSectionContent('footer', 'nav_support_link_2', 'Central de ajuda'),
-          getSectionContent('footer', 'nav_support_link_3', 'Encontrar sua bike'),
-          getSectionContent('footer', 'nav_support_link_4', 'Guia de tamanhos')
-        ]
-      },
-      quick: {
-        title: getSectionContent('footer', 'nav_quick_title', 'Links Rápidos'),
-        links: [
-          getSectionContent('footer', 'nav_quick_link_1', 'Ofertas do dia'),
-          getSectionContent('footer', 'nav_quick_link_2', 'Lançamentos'),
-          getSectionContent('footer', 'nav_quick_link_3', 'Mais vendidos'),
-          getSectionContent('footer', 'nav_quick_link_4', 'Avaliações')
-        ]
-      }
-    }
+    price_range_1: getSectionContent('footer', 'price_range_1', 'Econômicas'),
+    price_range_2: getSectionContent('footer', 'price_range_2', 'Intermediárias'),
+    price_range_3: getSectionContent('footer', 'price_range_3', 'Alto Padrão'),
+    price_range_4: getSectionContent('footer', 'price_range_4', 'Premium'),
+
+    // Navigation Links
+    buy_link_1_text: getSectionContent('footer', 'buy_link_1_text', 'Como Comprar'),
+    buy_link_1_url: getSectionContent('footer', 'buy_link_1_url', '/como-comprar'),
+    buy_link_2_text: getSectionContent('footer', 'buy_link_2_text', 'Processo de Verificação'),
+    buy_link_2_url: getSectionContent('footer', 'buy_link_2_url', '/processo-verificacao'),
+    buy_link_3_text: getSectionContent('footer', 'buy_link_3_text', 'Como Enviamos'),
+    buy_link_3_url: getSectionContent('footer', 'buy_link_3_url', '/como-enviamos'),
+    buy_link_4_text: getSectionContent('footer', 'buy_link_4_text', 'Serviços Especializados'),
+    buy_link_4_url: getSectionContent('footer', 'buy_link_4_url', '/servicos-especializados'),
+    buy_link_5_text: getSectionContent('footer', 'buy_link_5_text', 'Perguntas Frequentes'),
+    buy_link_5_url: getSectionContent('footer', 'buy_link_5_url', '/suporte'),
+
+    about_link_1_text: getSectionContent('footer', 'about_link_1_text', 'Sobre Nós'),
+    about_link_1_url: getSectionContent('footer', 'about_link_1_url', '/sobre'),
+    about_link_2_text: getSectionContent('footer', 'about_link_2_text', 'Por que Escolher a Gente'),
+    about_link_2_url: getSectionContent('footer', 'about_link_2_url', '/por-que-escolher'),
+    about_link_3_text: getSectionContent('footer', 'about_link_3_text', 'Trabalhe Conosco'),
+    about_link_3_url: getSectionContent('footer', 'about_link_3_url', '/trabalhe-conosco'),
+    about_link_4_text: getSectionContent('footer', 'about_link_4_text', 'Revista e Blog'),
+    about_link_4_url: getSectionContent('footer', 'about_link_4_url', '/blog'),
+
+    support_link_1_text: getSectionContent('footer', 'support_link_1_text', 'Termos de Serviço'),
+    support_link_1_url: getSectionContent('footer', 'support_link_1_url', '/termos-de-servico'),
+    support_link_2_text: getSectionContent('footer', 'support_link_2_text', 'Suporte'),
+    support_link_2_url: getSectionContent('footer', 'support_link_2_url', '/suporte'),
+    support_link_3_text: getSectionContent('footer', 'support_link_3_text', 'Contate-nos'),
+    support_link_3_url: getSectionContent('footer', 'support_link_3_url', '/contato'),
+    support_link_4_text: getSectionContent('footer', 'support_link_4_text', 'Central de Ajuda'),
+    support_link_4_url: getSectionContent('footer', 'support_link_4_url', '/central-de-ajuda'),
+    support_link_5_text: getSectionContent('footer', 'support_link_5_text', 'Encontrar sua bike'),
+    support_link_5_url: getSectionContent('footer', 'support_link_5_url', '/encontrar-sua-bike'),
+    support_link_6_text: getSectionContent('footer', 'support_link_6_text', 'Guia de tamanhos'),
+    support_link_6_url: getSectionContent('footer', 'support_link_6_url', '/suporte#guia-de-tamanhos'),
+
+    quick_link_1_text: getSectionContent('footer', 'quick_link_1_text', 'Ofertas do dia'),
+    quick_link_1_url: getSectionContent('footer', 'quick_link_1_url', '/busca?filter=ofertas'),
+    quick_link_2_text: getSectionContent('footer', 'quick_link_2_text', 'Lançamentos'),
+    quick_link_2_url: getSectionContent('footer', 'quick_link_2_url', '/busca?filter=novos'),
+    quick_link_3_text: getSectionContent('footer', 'quick_link_3_text', 'Mais vendidos'),
+    quick_link_3_url: getSectionContent('footer', 'quick_link_3_url', '/busca?sort=populares'),
+    quick_link_4_text: getSectionContent('footer', 'quick_link_4_text', 'Avaliações'),
+    quick_link_4_url: getSectionContent('footer', 'quick_link_4_url', '/busca?filter=avaliados'),
   };
+
   return (
     <footer className="bg-gradient-to-b from-muted/20 to-muted/40 text-foreground border-t border-border/50">
       {/* Newsletter Section */}
@@ -119,16 +134,16 @@ const Footer = () => {
                   className="flex-1 h-12 bg-background/80 backdrop-blur-sm border-border/50 focus:border-primary shadow-sm"
                 />
                 <Button className="h-12 px-8 shadow-lg hover:shadow-xl transition-all duration-300 group">
-                  Inscrever-se
+                  {footerData.newsletter_button_text}
                   <Mail className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
               
               <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                 <Checkbox id="newsletter-terms" />
-                <label htmlFor="newsletter-terms" className="leading-tight">
-                  Aceito receber comunicações por e-mail e estou ciente da política de privacidade
-                </label>
+                <Label htmlFor="newsletter-terms" className="leading-tight">
+                  {footerData.newsletter_terms_text}
+                </Label>
               </div>
             </div>
 
@@ -167,15 +182,15 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Phone className="w-4 h-4" />
-                <span className="text-sm">{footerData.phone}</span>
+                <span className="text-sm">{footerData.company_phone}</span>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <MapPin className="w-4 h-4" />
-                <span className="text-sm">{footerData.address}</span>
+                <span className="text-sm">{footerData.company_address}</span>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Clock className="w-4 h-4" />
-                <span className="text-sm">{footerData.hours}</span>
+                <span className="text-sm">{footerData.company_hours}</span>
               </div>
             </div>
 
@@ -202,118 +217,121 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Buy */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.buy.title}</h3>
-            <ul className="space-y-3">
-              {footerData.nav.buy.links.map((link, index) => (
-                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  {link}
-                </a></li>
-              ))}
+          {/* Navigation Sections */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold">Navegação</h3>
+            
+            {/* Comprar Section */}
+            {footerData.buy_link_1_text && (
+              <div>
+                <h4 className="font-medium mb-3">Comprar</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {footerData.buy_link_1_text && <li><a href={footerData.buy_link_1_url} className="hover:text-foreground transition-colors">{footerData.buy_link_1_text}</a></li>}
+                  {footerData.buy_link_2_text && <li><a href={footerData.buy_link_2_url} className="hover:text-foreground transition-colors">{footerData.buy_link_2_text}</a></li>}
+                  {footerData.buy_link_3_text && <li><a href={footerData.buy_link_3_url} className="hover:text-foreground transition-colors">{footerData.buy_link_3_text}</a></li>}
+                  {footerData.buy_link_4_text && <li><a href={footerData.buy_link_4_url} className="hover:text-foreground transition-colors">{footerData.buy_link_4_text}</a></li>}
+                  {footerData.buy_link_5_text && <li><a href={footerData.buy_link_5_url} className="hover:text-foreground transition-colors">{footerData.buy_link_5_text}</a></li>}
+                </ul>
+              </div>
+            )}
+
+            {/* Sobre Nós Section */}
+            {footerData.about_link_1_text && (
+              <div>
+                <h4 className="font-medium mb-3">Sobre nós</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {footerData.about_link_1_text && <li><a href={footerData.about_link_1_url} className="hover:text-foreground transition-colors">{footerData.about_link_1_text}</a></li>}
+                  {footerData.about_link_2_text && <li><a href={footerData.about_link_2_url} className="hover:text-foreground transition-colors">{footerData.about_link_2_text}</a></li>}
+                  {footerData.about_link_3_text && <li><a href={footerData.about_link_3_url} className="hover:text-foreground transition-colors">{footerData.about_link_3_text}</a></li>}
+                  {footerData.about_link_4_text && <li><a href={footerData.about_link_4_url} className="hover:text-foreground transition-colors">{footerData.about_link_4_text}</a></li>}
+                </ul>
+              </div>
+            )}
+
+            {/* Suporte Section */}
+            {footerData.support_link_1_text && (
+              <div>
+                <h4 className="font-medium mb-3">Suporte</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {footerData.support_link_1_text && <li><a href={footerData.support_link_1_url} className="hover:text-foreground transition-colors">{footerData.support_link_1_text}</a></li>}
+                  {footerData.support_link_2_text && <li><a href={footerData.support_link_2_url} className="hover:text-foreground transition-colors">{footerData.support_link_2_text}</a></li>}
+                  {footerData.support_link_3_text && <li><a href={footerData.support_link_3_url} className="hover:text-foreground transition-colors">{footerData.support_link_3_text}</a></li>}
+                  {footerData.support_link_4_text && <li><a href={footerData.support_link_4_url} className="hover:text-foreground transition-colors">{footerData.support_link_4_text}</a></li>}
+                  {footerData.support_link_5_text && <li><a href={footerData.support_link_5_url} className="hover:text-foreground transition-colors">{footerData.support_link_5_text}</a></li>}
+                  {footerData.support_link_6_text && <li><a href={footerData.support_link_6_url} className="hover:text-foreground transition-colors">{footerData.support_link_6_text}</a></li>}
+                </ul>
+              </div>
+            )}
+
+            {/* Links Rápidos Section */}
+            {footerData.quick_link_1_text && (
+              <div>
+                <h4 className="font-medium mb-3">Links Rápidos</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {footerData.quick_link_1_text && <li><a href={footerData.quick_link_1_url} className="hover:text-foreground transition-colors">{footerData.quick_link_1_text}</a></li>}
+                  {footerData.quick_link_2_text && <li><a href={footerData.quick_link_2_url} className="hover:text-foreground transition-colors">{footerData.quick_link_2_text}</a></li>}
+                  {footerData.quick_link_3_text && <li><a href={footerData.quick_link_3_url} className="hover:text-foreground transition-colors">{footerData.quick_link_3_text}</a></li>}
+                  {footerData.quick_link_4_text && <li><a href={footerData.quick_link_4_url} className="hover:text-foreground transition-colors">{footerData.quick_link_4_text}</a></li>}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Top Brands Section */}
+          <div>
+            <h4 className="font-medium mb-3">Top Marcas</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {footerData.brand_1 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_1)}`} className="hover:text-foreground transition-colors">{footerData.brand_1}</a></li>}
+              {footerData.brand_2 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_2)}`} className="hover:text-foreground transition-colors">{footerData.brand_2}</a></li>}
+              {footerData.brand_3 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_3)}`} className="hover:text-foreground transition-colors">{footerData.brand_3}</a></li>}
+              {footerData.brand_4 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_4)}`} className="hover:text-foreground transition-colors">{footerData.brand_4}</a></li>}
+              {footerData.brand_5 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_5)}`} className="hover:text-foreground transition-colors">{footerData.brand_5}</a></li>}
+              {footerData.brand_6 && <li><a href={`/busca?vendor=${encodeURIComponent(footerData.brand_6)}`} className="hover:text-foreground transition-colors">{footerData.brand_6}</a></li>}
             </ul>
           </div>
 
-          {/* About us */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.about.title}</h3>
-            <ul className="space-y-3">
-              {footerData.nav.about.links.map((link, index) => (
-                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  {link}
-                </a></li>
-              ))}
+          {/* Top Categories Section */}
+          <div>
+            <h4 className="font-medium mb-3">Top Categorias</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {footerData.category_1 && <li><a href={`/collection/${footerData.category_1.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_1}</a></li>}
+              {footerData.category_2 && <li><a href={`/collection/${footerData.category_2.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_2}</a></li>}
+              {footerData.category_3 && <li><a href={`/collection/${footerData.category_3.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_3}</a></li>}
+              {footerData.category_4 && <li><a href={`/collection/${footerData.category_4.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_4}</a></li>}
+              {footerData.category_5 && <li><a href={`/collection/${footerData.category_5.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_5}</a></li>}
+              {footerData.category_6 && <li><a href={`/collection/${footerData.category_6.toLowerCase()}`} className="hover:text-foreground transition-colors">{footerData.category_6}</a></li>}
             </ul>
           </div>
 
-          {/* Support */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.support.title}</h3>
-            <ul className="space-y-3">
-              {footerData.nav.support.links.map((link, index) => (
-                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  {link}
-                </a></li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.quick.title}</h3>
-            <ul className="space-y-3">
-              {footerData.nav.quick.links.map((link, index) => (
-                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  {link}
-                </a></li>
-              ))}
+          {/* Price Ranges Section */}
+          <div>
+            <h4 className="font-medium mb-3">Faixas de Preço</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {footerData.price_range_1 && <li><a href={`/busca?price=0-500`} className="hover:text-foreground transition-colors">{footerData.price_range_1}</a></li>}
+              {footerData.price_range_2 && <li><a href={`/busca?price=500-1500`} className="hover:text-foreground transition-colors">{footerData.price_range_2}</a></li>}
+              {footerData.price_range_3 && <li><a href={`/busca?price=1500-5000`} className="hover:text-foreground transition-colors">{footerData.price_range_3}</a></li>}
+              {footerData.price_range_4 && <li><a href={`/busca?price=5000-999999`} className="hover:text-foreground transition-colors">{footerData.price_range_4}</a></li>}
             </ul>
           </div>
         </div>
 
-        {/* Enhanced Bottom section */}
-        <div className="border-t border-border/50 mt-12 pt-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            {/* Top brands */}
-            <div className="space-y-4">
-              <h4 className="font-bold text-foreground flex items-center gap-2">
-                <Star className="w-4 h-4 text-primary" />
-                Top Marcas
-              </h4>
-              <div className="grid grid-cols-2 gap-3">
-                {footerData.brands.filter(brand => brand.trim()).map((brand, index) => (
-                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
-                    {brand}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Top categories */}
-            <div className="space-y-4">
-              <h4 className="font-bold text-foreground flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-primary" />
-                Top Categorias
-              </h4>
-              <div className="grid grid-cols-2 gap-3">
-                {footerData.categories.filter(category => category.trim()).map((category, index) => (
-                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
-                    {category}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Shop by price */}
-            <div className="space-y-4">
-              <h4 className="font-bold text-foreground flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-primary" />
-                Faixas de Preço
-              </h4>
-              <div className="grid grid-cols-2 gap-3">
-                {footerData.priceRanges.filter(range => range.trim()).map((range, index) => (
-                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
-                    {range}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Copyright */}
-          <div className="border-t border-border/30 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        {/* Copyright */}
+        <div className="border-t border-border/50 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="text-center md:text-left">
             <p className="text-sm text-muted-foreground">
               {footerData.copyright_text}
             </p>
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <a href="#" className="hover:text-primary transition-colors">Política de Privacidade</a>
-              <a href="#" className="hover:text-primary transition-colors">Termos de Uso</a>
-              <a href="#" className="hover:text-primary transition-colors">Cookies</a>
-            </div>
+          </div>
+          <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm text-muted-foreground">
+            <a href="#" className="hover:text-foreground transition-colors">
+              {footerData.privacy_policy_text}
+            </a>
+            <a href="#" className="hover:text-foreground transition-colors">
+              {footerData.terms_of_use_text}
+            </a>
+            <a href="#" className="hover:text-foreground transition-colors">
+              {footerData.cookies_text}
+            </a>
           </div>
         </div>
       </div>

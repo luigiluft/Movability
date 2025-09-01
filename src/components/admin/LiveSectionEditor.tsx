@@ -95,7 +95,7 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
         return <NewsletterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
         
       case 'footer':
-        return <FooterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        return <FooterSectionEditor section={section} onUpdate={() => onFieldUpdate(section.section_key, 'updated', new Date().toISOString())} />;
         
       default:
         // Check if it's a products section by type or key pattern
