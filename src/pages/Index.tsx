@@ -20,7 +20,6 @@ import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
 import PromotionalBannerSection from '@/components/PromotionalBannerSection';
 import NavigationMenuSection from '@/components/NavigationMenuSection';
-import HeroSection from '@/components/HeroSection';
 import HeaderSection from '@/components/HeaderSection';
 import NewsletterSection from '@/components/NewsletterSection';
 import FooterSection from '@/components/FooterSection';
@@ -116,7 +115,7 @@ const Index = () => {
     promotional_banner: () => <PromotionalBannerSection />,
     header: () => <HeaderSection />,
     navigation_menu: () => <NavigationMenuSection />,
-    hero: () => <HeroSection />,
+    hero: () => <Hero />,
     seminovas: () => <SeminovasSection />,
     most_requested: () => (
       <DynamicFeaturedSection
