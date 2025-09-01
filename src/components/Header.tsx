@@ -7,15 +7,7 @@ import DynamicNavigationMenu from "./DynamicNavigationMenu";
 import MiniCart from "./MiniCart";
 import SearchBar from "./SearchBar";
 
-interface PromotionalBanner {
-  title: string;
-  background_color: string;
-  text_color: string;
-  is_active: boolean;
-}
-
 interface HeaderProps {
-  banner?: PromotionalBanner | null;
   searchPlaceholder?: string;
   languageDisplay?: string;
   loginButtonText?: string;
@@ -24,7 +16,6 @@ interface HeaderProps {
 }
 
 const Header = ({ 
-  banner, 
   searchPlaceholder = "O que você está procurando?",
   languageDisplay = "PT | BR",
   loginButtonText = "Entrar",
@@ -34,23 +25,6 @@ const Header = ({
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-      {/* Mobile-Optimized Top banner */}
-      {banner && (
-        <div 
-          className="border-b"
-          style={{ 
-            backgroundColor: banner.background_color,
-            color: banner.text_color 
-          }}
-        >
-          <div className="container mx-auto px-4 sm:px-4 py-2 sm:py-2.5">
-            <p className="text-xs sm:text-sm text-center font-medium line-clamp-2 leading-relaxed">
-              {banner.title}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Mobile-First Main header */}
       <div className="container mx-auto px-4 sm:px-4">
         <div className="flex items-center justify-between h-16 sm:h-16 md:h-18">
@@ -98,19 +72,6 @@ const Header = ({
             </div>
           </div>
         </div>
-
-        {/* Mobile-Optimized Dynamic Navigation */}
-        <div className="border-t border-border/30 py-2 sm:py-3">
-          <DynamicNavigationMenu />
-        </div>
-
-          {/* Mobile-First Search Bar */}
-          <div className="lg:hidden px-0 pb-3 border-t border-border/30">
-            <SearchBar 
-              placeholder={searchPlaceholder}
-              className="w-full mt-3"
-            />
-          </div>
       </div>
     </header>
   );

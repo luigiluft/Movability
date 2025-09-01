@@ -171,6 +171,42 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
 
   // Component mapping for dynamic sections
   const sectionComponentMap: Record<string, () => JSX.Element | null> = {
+    promotional_banner: () => (
+      <div className={`relative ${selectedSection?.section_key === 'promotional_banner' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'promotional_banner' && renderSelectedSectionHighlight()}
+        {/* Promotional banner is now handled within Header component or as separate section */}
+        {banner && (
+          <div 
+            className="border-b"
+            style={{ 
+              backgroundColor: banner.background_color,
+              color: banner.text_color 
+            }}
+          >
+            <div className="container mx-auto px-4 sm:px-4 py-2 sm:py-2.5">
+              <p className="text-xs sm:text-sm text-center font-medium line-clamp-2 leading-relaxed">
+                {banner.title}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    ),
+    hero: () => (
+      <div className={`relative ${selectedSection?.section_key === 'hero' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'hero' && renderSelectedSectionHighlight()}
+        <Hero />
+      </div>
+    ),
+    navigation_menu: () => (
+      <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
+        {/* Navigation menu is handled within Header component */}
+        <div className="border-t border-border/30 py-2 sm:py-3">
+          {/* DynamicNavigationMenu is rendered inside Header */}
+        </div>
+      </div>
+    ),
     most_requested: () => (
       <section className={`py-16 relative ${selectedSection?.section_key === 'most_requested' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'most_requested' && renderSelectedSectionHighlight()}
@@ -260,29 +296,16 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
 
   return (
     <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
-      {/* Header - Uses same data source as homepage but in draft mode */}
-      <div className={`relative ${selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
-        {(selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header') && renderSelectedSectionHighlight()}
+      {/* Header - Always visible, not part of dynamic sections */}
+      <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
         <Header 
-          banner={banner}
           searchPlaceholder={headerData.searchPlaceholder}
           languageDisplay={headerData.languageDisplay}
           loginButtonText={headerData.loginButtonText}
           showAdminLink={headerData.showAdminLink}
           showLanguage={headerData.showLanguage}
         />
-      </div>
-      
-      {/* Navigation Menu Section */}
-      <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
-        {/* Navigation menu will be rendered by DynamicNavigationMenu component within Header */}
-      </div>
-      
-      {/* Hero Section */}
-      <div className={`relative ${selectedSection?.section_key === 'hero' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'hero' && renderSelectedSectionHighlight()}
-        <Hero />
       </div>
 
       {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}

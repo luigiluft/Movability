@@ -18,6 +18,9 @@ import { useProductFilter } from '@/hooks/useProductFilter';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
+import PromotionalBannerSection from '@/components/PromotionalBannerSection';
+import NavigationMenuSection from '@/components/NavigationMenuSection';
+import HeroSection from '@/components/HeroSection';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { useContentSync } from '@/hooks/useContentSync';
 import { useSiteSections } from '@/hooks/useSiteSections';
@@ -126,6 +129,9 @@ const Index = () => {
 
   // Component mapping for dynamic sections
   const sectionComponentMap: Record<string, () => JSX.Element | null> = {
+    promotional_banner: () => <PromotionalBannerSection />,
+    hero: () => <HeroSection />,
+    navigation_menu: () => <NavigationMenuSection />,
     seminovas: () => <SeminovasSection />,
     most_requested: () => (
       <section className="py-16" aria-labelledby="most-requested-heading">
@@ -216,14 +222,12 @@ const Index = () => {
       
       <div className="min-h-screen bg-background pb-16 lg:pb-0">
         <Header 
-          banner={bannerData}
           searchPlaceholder={headerCMSData.searchPlaceholder}
           languageDisplay={headerCMSData.languageDisplay}
           loginButtonText={headerCMSData.loginButtonText}
           showAdminLink={headerCMSData.showAdminLink}
           showLanguage={headerCMSData.showLanguage}
         />
-        <Hero />
         
         {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}
         {renderDynamicSections()}
