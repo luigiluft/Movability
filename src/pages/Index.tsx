@@ -12,6 +12,7 @@ import SkeletonCard from "@/components/SkeletonCard";
 import { CollectionNav } from "@/components/CollectionNav";
 
 import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
+import { SeminovasSection } from '@/components/SeminovasSection';
 import { useFeaturedSections } from '@/hooks/useFeaturedSections';
 import { useProductFilter } from '@/hooks/useProductFilter';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
@@ -125,15 +126,7 @@ const Index = () => {
 
   // Component mapping for dynamic sections
   const sectionComponentMap: Record<string, () => JSX.Element | null> = {
-    seminovas: () => (
-      <DynamicFeaturedSection
-        title="Coleção Seminova"
-        collectionId={sections.find(s => s.section_name === 'seminovas')?.collection_id || ''}
-        sectionName="seminovas"
-        visualSettings={sections.find(s => s.section_name === 'seminovas')}
-        loadProductsForSection={loadProductsForSection}
-      />
-    ),
+    seminovas: () => <SeminovasSection />,
     most_requested: () => (
       <section className="py-16" aria-labelledby="most-requested-heading">
         <div className="container mx-auto px-4">
@@ -302,15 +295,7 @@ const Index = () => {
                 </div>
               </div>
             </section>
-            {sections.length > 0 && (
-              <DynamicFeaturedSection
-                title="Coleção Seminova"
-                collectionId={sections.find(s => s.section_name === 'seminovas')?.collection_id || ''}
-                sectionName="seminovas"
-                visualSettings={sections.find(s => s.section_name === 'seminovas')}
-                loadProductsForSection={loadProductsForSection}
-              />
-            )}
+            {sections.length > 0 && <SeminovasSection />}
             <DynamicTopBrandsSection />
             <DynamicTestimonialSection />
             <AffiliatesSection />

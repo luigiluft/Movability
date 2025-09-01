@@ -7,6 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import BrandCard from '@/components/BrandCard';
 import Newsletter from '@/components/Newsletter';
 import Footer from '@/components/Footer';
+import { SeminovasSection } from '@/components/SeminovasSection';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
@@ -220,13 +221,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     seminovas: () => (
       <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
-        <DynamicFeaturedSection
-          title="Coleção Seminova"
-          collectionId="" // Will be loaded from sections data
-          sectionName="seminovas"
-          visualSettings={{}}
-          loadProductsForSection={async () => formattedProducts.slice(0, 6).map(p => ({...p, available: p.available}))}
-        />
+        <SeminovasSection />
       </div>
     ),
     top_brands: () => (
@@ -344,13 +339,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
           
           <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
             {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
-            <DynamicFeaturedSection
-              title="Coleção Seminova"
-              collectionId=""
-              sectionName="seminovas"
-              visualSettings={{}}
-              loadProductsForSection={async () => formattedProducts.slice(0, 6).map(p => ({...p, available: p.available}))}
-            />
+            <SeminovasSection />
           </div>
 
           <div className={`relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
