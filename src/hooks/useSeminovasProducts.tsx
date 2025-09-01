@@ -120,26 +120,50 @@ export const useSeminovasProducts = () => {
     }
   };
 
+  // Load products and set up real-time sync
   useEffect(() => {
     loadSeminovasProducts();
-    
+
     // Listen for product updates
-    const handleProductsUpdate = () => {
-      console.log('🔄 Products updated, reloading SEMINOVAS...');
-      loadSeminovasProducts();
-    };
+    const productChannel = supabase
+      .channel('seminovas_products_updates')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'products'
+      }, () => {
+        loadSeminovasProducts();
+      })
+      .subscribe();
 
-    const handleCollectionsUpdate = () => {
-      console.log('🔄 Collections updated, reloading SEMINOVAS...');
-      loadSeminovasProducts();
-    };
+    // Listen for collection updates
+    const collectionChannel = supabase
+      .channel('seminovas_collections_updates')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'collections'
+      }, () => {
+        loadSeminovasProducts();
+      })
+      .subscribe();
 
-    window.addEventListener('productsUpdated', handleProductsUpdate);
-    window.addEventListener('collectionsUpdated', handleCollectionsUpdate);
-    
+    // Listen for product-collection relationship changes
+    const productCollectionChannel = supabase
+      .channel('seminovas_product_collections_updates')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'product_collections'
+      }, () => {
+        loadSeminovasProducts();
+      })
+      .subscribe();
+
     return () => {
-      window.removeEventListener('productsUpdated', handleProductsUpdate);
-      window.removeEventListener('collectionsUpdated', handleCollectionsUpdate);
+      supabase.removeChannel(productChannel);
+      supabase.removeChannel(collectionChannel);
+      supabase.removeChannel(productCollectionChannel);
     };
   }, []);
 

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/ProductCard';
 import SkeletonCard from '@/components/SkeletonCard';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Product {
   id: string;
@@ -113,8 +114,9 @@ export const DynamicFeaturedSection = ({
     }
   };
 
-  const formattedProducts = formatProducts(products);
+  const formattedProducts = useMemo(() => formatProducts(products), [products]);
 
+  // Load products with real-time sync
   useEffect(() => {
     const loadProducts = async () => {
       setLoading(true);
@@ -129,6 +131,33 @@ export const DynamicFeaturedSection = ({
     };
 
     loadProducts();
+  }, [collectionId, loadProductsForSection]);
+
+  // Listen for real-time product updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('products_updates')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'products'
+      }, () => {
+        // Reload products when they change
+        const loadProducts = async () => {
+          try {
+            const data = await loadProductsForSection(collectionId);
+            setProducts(data);
+          } catch (error) {
+            console.error('Error reloading products:', error);
+          }
+        };
+        loadProducts();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [collectionId, loadProductsForSection]);
 
   // Build dynamic classes
