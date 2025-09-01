@@ -71,6 +71,19 @@ export const useFeaturedSections = () => {
 
   const loadProductsForSection = async (collectionId: string): Promise<Product[]> => {
     try {
+      // If no collectionId, load all products
+      if (!collectionId) {
+        const { data: products, error: productsError } = await supabase
+          .from('products')
+          .select('*')
+          .eq('available', true)
+          .order('title')
+          .limit(6);
+
+        if (productsError) throw productsError;
+        return products || [];
+      }
+
       // Get product IDs from product_collections
       const { data: productCollections, error: productCollectionsError } = await supabase
         .from('product_collections')

@@ -218,10 +218,10 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-3xl font-bold">
-              {getFieldValue('most_requested', 'title', 'Mais Solicitados')}
+              {getFieldValue('most_requested', 'title', 'Todos os Produtos')}
             </h2>
             <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
-              {getFieldValue('most_requested', 'button_text', 'Ver Todas as Bikes')} →
+              {getFieldValue('most_requested', 'button_text', 'Ver Todos os Produtos')} →
             </Button>
           </div>
           
@@ -324,10 +324,10 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
             <div className="container mx-auto px-4">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-3xl font-bold">
-                  {getFieldValue('most_requested', 'title', 'Mais Solicitados')}
+                  {getFieldValue('most_requested', 'title', 'Todos os Produtos')}
                 </h2>
                 <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
-                  {getFieldValue('most_requested', 'button_text', 'Ver Todas as Bikes')} →
+                  {getFieldValue('most_requested', 'button_text', 'Ver Todos os Produtos')} →
                 </Button>
               </div>
               

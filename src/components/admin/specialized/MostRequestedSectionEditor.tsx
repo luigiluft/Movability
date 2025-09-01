@@ -57,7 +57,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Configurações da Seção "Mais Solicitados"</CardTitle>
+          <CardTitle>Configurações da Seção "Todos os Produtos"</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Title Settings */}
@@ -67,7 +67,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
               id="title"
               value={getFieldValue('title')}
               onChange={(e) => onFieldUpdate(section.section_key, 'title', e.target.value)}
-              placeholder="Mais Solicitados"
+              placeholder="Todos os Produtos"
             />
           </div>
 
@@ -81,7 +81,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                 id="button_text"
                 value={getFieldValue('button_text')}
                 onChange={(e) => onFieldUpdate(section.section_key, 'button_text', e.target.value)}
-                placeholder="Ver Bikes Mais Solicitadas →"
+                placeholder="Ver Todos os Produtos →"
               />
             </div>
 
@@ -113,6 +113,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                     <SelectValue placeholder="Selecione uma coleção" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="">Todos os Produtos (sem filtro)</SelectItem>
                     {collections.map((collection) => (
                       <SelectItem key={collection.id} value={collection.id}>
                         {collection.name}
@@ -122,7 +123,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                 </Select>
               )}
               <p className="text-sm text-muted-foreground mt-1">
-                Escolha a coleção de produtos a ser exibida
+                Escolha uma coleção específica ou deixe vazio para mostrar todos os produtos
               </p>
             </div>
 

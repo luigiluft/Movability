@@ -117,8 +117,6 @@ export const DynamicFeaturedSection = ({
 
   useEffect(() => {
     const loadProducts = async () => {
-      if (!collectionId) return;
-      
       setLoading(true);
       try {
         const data = await loadProductsForSection(collectionId);

@@ -119,8 +119,8 @@ const Index = () => {
     seminovas: () => <SeminovasSection />,
     most_requested: () => (
       <DynamicFeaturedSection
-        title="Mais Procuradas"
-        collectionId=""
+        title="Todos os Produtos"
+        collectionId={getSectionContent('most_requested', 'collection_id', "")}
         sectionName="most_requested"
         loadProductsForSection={loadProductsForSection}
       />
@@ -169,8 +169,8 @@ const Index = () => {
         <>
           <Header />
           <DynamicFeaturedSection
-            title="Mais Procuradas"
-            collectionId=""
+            title="Todos os Produtos"
+            collectionId={getSectionContent('most_requested', 'collection_id', "")}
             sectionName="most_requested"
             loadProductsForSection={loadProductsForSection}
           />
