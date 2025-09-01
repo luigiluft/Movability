@@ -122,14 +122,13 @@ export const SectionManager = ({
       
       const sectionAbove = allSections[currentIndex - 1];
       
-      // Swap the sort_order values using transaction-safe approach
-      const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
-      const originalSectionOrder = section.sort_order;
-      const originalAboveOrder = sectionAbove.sort_order;
+      // Simple direct swap without temporary values
+      const sectionNewOrder = sectionAbove.sort_order;
+      const aboveNewOrder = section.sort_order;
       
-      await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: originalSectionOrder }).eq('id', sectionAbove.id);  
-      await supabase.from('site_sections').update({ sort_order: originalAboveOrder }).eq('id', section.id);
+      // Update both sections in the correct order
+      await supabase.from('site_sections').update({ sort_order: sectionNewOrder }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: aboveNewOrder }).eq('id', sectionAbove.id);
 
       toast({
         title: "✓ Seção movida",
@@ -162,14 +161,13 @@ export const SectionManager = ({
       
       const sectionBelow = allSections[currentIndex + 1];
       
-      // Swap the sort_order values using transaction-safe approach
-      const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
-      const originalSectionOrder = section.sort_order;
-      const originalBelowOrder = sectionBelow.sort_order;
+      // Simple direct swap without temporary values
+      const sectionNewOrder = sectionBelow.sort_order;
+      const belowNewOrder = section.sort_order;
       
-      await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: originalSectionOrder }).eq('id', sectionBelow.id);
-      await supabase.from('site_sections').update({ sort_order: originalBelowOrder }).eq('id', section.id);
+      // Update both sections in the correct order
+      await supabase.from('site_sections').update({ sort_order: sectionNewOrder }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: belowNewOrder }).eq('id', sectionBelow.id);
 
       toast({
         title: "✓ Seção movida",

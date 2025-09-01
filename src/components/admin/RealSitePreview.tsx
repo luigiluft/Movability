@@ -206,10 +206,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     navigation_menu: () => (
       <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
-        {/* Navigation menu is handled within Header component */}
-        <div className="border-t border-border/30 py-2 sm:py-3">
-          {/* DynamicNavigationMenu is rendered inside Header */}
-        </div>
+        <NavigationMenuSection />
       </div>
     ),
     most_requested: () => (
