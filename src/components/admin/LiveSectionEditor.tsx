@@ -9,6 +9,9 @@ import { HeroSectionEditor } from './specialized/HeroSectionEditor';
 import { SimplifiedProductsSectionEditor } from './specialized/SimplifiedProductsSectionEditor';
 import { SeminovasSectionEditor } from './specialized/SeminovasSectionEditor';
 import { ContentSectionEditor } from './specialized/ContentSectionEditor';
+import { BrandsSectionEditor } from './specialized/BrandsSectionEditor';
+import { NewsletterSectionEditor } from './specialized/NewsletterSectionEditor';
+import { TestimonialSectionEditor } from './specialized/TestimonialSectionEditor';
 import { 
   Type, 
   Image, 
@@ -52,10 +55,15 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
     case 'hero':
       return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     case 'most_requested':
-    case 'top_brands':
       return <SimplifiedProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     case 'seminovas':
       return <SeminovasSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    case 'top_brands':
+      return <BrandsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    case 'testimonial':
+      return <TestimonialSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    case 'newsletter':
+      return <NewsletterSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     default:
       return <ContentSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
   }

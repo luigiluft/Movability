@@ -12,7 +12,11 @@ import {
   RefreshCw,
   ExternalLink,
   Type,
-  Image
+  Image,
+  Building2,
+  Quote,
+  Mail,
+  MapPin
 } from 'lucide-react';
 import { RealSitePreview } from './RealSitePreview';
 import { LiveSectionEditor } from './LiveSectionEditor';
@@ -142,6 +146,11 @@ export const MinimalistSiteCustomization = () => {
     switch (sectionType) {
       case 'hero': return Image;
       case 'products': return Settings;
+      case 'brands': return Building2;
+      case 'testimonial': return Quote;
+      case 'newsletter': return Mail;
+      case 'footer': return MapPin;
+      case 'content': return Type;
       default: return Type;
     }
   };

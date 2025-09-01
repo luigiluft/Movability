@@ -14,7 +14,11 @@ import {
   Type,
   Image,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Building2,
+  Quote,
+  Mail,
+  MapPin
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -66,6 +70,11 @@ export const SectionManager = ({
     switch (sectionType) {
       case 'hero': return Image;
       case 'products': return Settings;
+      case 'brands': return Building2;
+      case 'testimonial': return Quote;
+      case 'newsletter': return Mail;
+      case 'footer': return MapPin;
+      case 'content': return Type;
       default: return Type;
     }
   };
@@ -189,9 +198,17 @@ export const SectionManager = ({
   };
 
   const availableSections = [
-    { key: 'hero', title: 'Banner Principal', type: 'hero' },
-    { key: 'most_requested', title: 'Produtos Mais Solicitados', type: 'products' },
-    { key: 'seminovas', title: 'Coleção Seminovas', type: 'products' },
+    { key: 'hero', title: 'Seção Hero', type: 'hero' },
+    { key: 'promotional_banner', title: 'Banner Promocional', type: 'content' },
+    { key: 'most_requested', title: 'Mais Procurados', type: 'products' },
+    { key: 'seminovas', title: 'Seminovas', type: 'products' },
+    { key: 'top_brands', title: 'Principais Marcas', type: 'brands' },
+    { key: 'testimonial', title: 'Depoimentos', type: 'testimonial' },
+    { key: 'press', title: 'Imprensa', type: 'content' },
+    { key: 'affiliates', title: 'Afiliados', type: 'content' },
+    { key: 'newsletter', title: 'Newsletter', type: 'newsletter' },
+    { key: 'header', title: 'Cabeçalho', type: 'content' },
+    { key: 'footer', title: 'Rodapé', type: 'footer' },
   ];
 
   const addSection = async (sectionTemplate: any) => {
