@@ -6,6 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge, Save, Palette } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { SaveStatusIndicator } from '@/components/SaveStatusIndicator';
+import { useContentSync } from '@/hooks/useContentSync';
 
 interface BannerData {
   title: string;
@@ -30,34 +32,52 @@ interface PromotionalBannerSectionEditorProps {
 
 export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: PromotionalBannerSectionEditorProps) => {
   const { toast } = useToast();
+  const { triggerSync } = useContentSync();
   const [data, setData] = useState<BannerData>({
     title: 'Frete Grátis nas compras acima de R$ 2.500',
     background_color: '#000000',
     text_color: '#ffffff'
   });
-  const [isLoading, setIsLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error' | 'idle'>('idle');
 
   useEffect(() => {
     loadContent();
+
+    // Set up real-time listener for promotional_banners changes
+    const channel = supabase
+      .channel('promotional_banners_changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'promotional_banners'
+      }, () => {
+        loadContent();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [section.id]);
 
   const loadContent = async () => {
     try {
-      const { data: content, error } = await supabase
-        .from('site_content')
-        .select('field_key, value')
-        .eq('section_id', section.id);
+      const { data: banners, error } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order')
+        .limit(1)
+        .single();
 
-      if (error) throw error;
+      if (error && error.code !== 'PGRST116') throw error;
 
-      if (content) {
-        const newData = { ...data };
-        content.forEach(item => {
-          if (item.field_key in newData) {
-            (newData as any)[item.field_key] = item.value || '';
-          }
+      if (banners) {
+        setData({
+          title: banners.title,
+          background_color: banners.background_color,
+          text_color: banners.text_color
         });
-        setData(newData);
       }
     } catch (error) {
       console.error('Error loading banner content:', error);
@@ -65,39 +85,64 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   };
 
   const handleSave = async () => {
-    setIsLoading(true);
+    setSaveStatus('saving');
     try {
-      const updates = Object.entries(data).map(([key, value]) => ({
-        section_id: section.id,
-        field_key: key,
-        key: `banner_${key}`,
-        section: 'promotional_banner',
-        value,
-        is_active: true
-      }));
+      // Get the current active banner or create a new one
+      const { data: existingBanner } = await supabase
+        .from('promotional_banners')
+        .select('id')
+        .eq('is_active', true)
+        .order('sort_order')
+        .limit(1)
+        .single();
 
-      for (const update of updates) {
-        const { error } = await supabase
-          .from('site_content')
-          .upsert(update, { onConflict: 'section_id,field_key' });
-        
-        if (error) throw error;
-        onFieldUpdate(update.field_key, update.value);
+      const bannerData = {
+        title: data.title,
+        background_color: data.background_color,
+        text_color: data.text_color,
+        is_active: true,
+        sort_order: 0
+      };
+
+      let error;
+      if (existingBanner) {
+        ({ error } = await supabase
+          .from('promotional_banners')
+          .update(bannerData)
+          .eq('id', existingBanner.id));
+      } else {
+        ({ error } = await supabase
+          .from('promotional_banners')
+          .insert([bannerData]));
       }
 
+      if (error) throw error;
+
+      // Trigger content sync across all components
+      triggerSync();
+      
+      // Notify parent component
+      onFieldUpdate('banner_updated', 'true');
+
+      setSaveStatus('saved');
       toast({
         title: "Banner atualizado",
         description: "As alterações foram salvas com sucesso.",
       });
+      
+      // Reset status after 2 seconds
+      setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error saving banner:', error);
+      setSaveStatus('error');
       toast({
         title: "Erro",
         description: "Não foi possível salvar as alterações.",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
+      
+      // Reset status after 3 seconds
+      setTimeout(() => setSaveStatus('idle'), 3000);
     }
   };
 
@@ -108,9 +153,12 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Badge className="w-5 h-5" />
-          Banner Promocional
+        <CardTitle className="flex items-center gap-2 justify-between">
+          <div className="flex items-center gap-2">
+            <Badge className="w-5 h-5" />
+            Banner Promocional
+          </div>
+          <SaveStatusIndicator status={saveStatus} />
         </CardTitle>
         <CardDescription>
           Configure o banner promocional que aparece no topo do site
@@ -196,9 +244,9 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+        <Button onClick={handleSave} disabled={saveStatus === 'saving'} className="w-full">
           <Save className="w-4 h-4 mr-2" />
-          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+          {saveStatus === 'saving' ? 'Salvando...' : 'Salvar Alterações'}
         </Button>
       </CardContent>
     </Card>
