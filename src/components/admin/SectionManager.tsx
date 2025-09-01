@@ -24,7 +24,9 @@ import {
   Package,
   Recycle,
   Megaphone,
-  Layout
+  Layout,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -236,6 +238,72 @@ export const SectionManager = ({
     { key: 'footer', title: 'Rodapé', type: 'footer' },
   ];
 
+  const moveSectionUp = async (section: SiteSection, currentIndex: number) => {
+    if (currentIndex === 0) return;
+    
+    try {
+      const sectionAbove = sections[currentIndex - 1];
+      
+      // Swap sort orders
+      await supabase
+        .from('site_sections_new')
+        .update({ sort_order: sectionAbove.sort_order })
+        .eq('id', section.id);
+        
+      await supabase
+        .from('site_sections_new')
+        .update({ sort_order: section.sort_order })
+        .eq('id', sectionAbove.id);
+
+      toast({
+        title: "Seção movida",
+        description: "A seção foi movida para cima com sucesso.",
+      });
+
+      onSectionsUpdate();
+    } catch (error) {
+      console.error('Error moving section up:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível mover a seção.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const moveSectionDown = async (section: SiteSection, currentIndex: number) => {
+    if (currentIndex === sections.length - 1) return;
+    
+    try {
+      const sectionBelow = sections[currentIndex + 1];
+      
+      // Swap sort orders
+      await supabase
+        .from('site_sections_new')
+        .update({ sort_order: sectionBelow.sort_order })
+        .eq('id', section.id);
+        
+      await supabase
+        .from('site_sections_new')
+        .update({ sort_order: section.sort_order })
+        .eq('id', sectionBelow.id);
+
+      toast({
+        title: "Seção movida",
+        description: "A seção foi movida para baixo com sucesso.",
+      });
+
+      onSectionsUpdate();
+    } catch (error) {
+      console.error('Error moving section down:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível mover a seção.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const addSection = async (sectionTemplate: any) => {
     try {
       const newSectionKey = `${sectionTemplate.key}_${Date.now()}`;
@@ -321,7 +389,7 @@ export const SectionManager = ({
       {/* Sections List */}
       <ScrollArea className="flex-1">
         <div className="p-3 space-y-2">
-          {sections.map((section) => {
+          {sections.map((section, index) => {
             const Icon = getSectionIcon(section.section_type);
             const isSelected = selectedSection?.id === section.id;
             
@@ -357,6 +425,26 @@ export const SectionManager = ({
                         {/* Section Actions */}
                         <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => moveSectionUp(section, index)}
+                              disabled={index === 0}
+                              className="h-6 px-2 text-xs"
+                              title="Mover para cima"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => moveSectionDown(section, index)}
+                              disabled={index === sections.length - 1}
+                              className="h-6 px-2 text-xs"
+                              title="Mover para baixo"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="sm"

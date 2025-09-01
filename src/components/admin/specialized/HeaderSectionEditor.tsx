@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,9 +27,20 @@ interface HeaderSectionEditorProps {
 }
 
 export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEditorProps) => {
+  const [searchValue, setSearchValue] = useState('');
+  const [languageValue, setLanguageValue] = useState('');
+  const [loginValue, setLoginValue] = useState('');
+
   const getFieldValue = (fieldKey: string) => {
     return section.content_fields?.find(f => f.field_key === fieldKey)?.field_value || '';
   };
+
+  // Initialize local state when section changes
+  useEffect(() => {
+    setSearchValue(getFieldValue('search_placeholder'));
+    setLanguageValue(getFieldValue('language_display'));
+    setLoginValue(getFieldValue('login_button_text'));
+  }, [section.id]);
 
   return (
     <div className="space-y-6">
@@ -56,8 +68,9 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
             <Label htmlFor="search_placeholder">Placeholder da Busca</Label>
             <Input
               id="search_placeholder"
-              value={getFieldValue('search_placeholder')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'search_placeholder', e.target.value)}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onBlur={(e) => onFieldUpdate(section.section_key, 'search_placeholder', e.target.value)}
               placeholder="O que você está procurando?"
             />
           </div>
@@ -69,8 +82,9 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
             <Label htmlFor="language_display">Exibição Idioma/País</Label>
             <Input
               id="language_display"
-              value={getFieldValue('language_display')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'language_display', e.target.value)}
+              value={languageValue}
+              onChange={(e) => setLanguageValue(e.target.value)}
+              onBlur={(e) => onFieldUpdate(section.section_key, 'language_display', e.target.value)}
               placeholder="PT | BR"
             />
           </div>
@@ -80,8 +94,9 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
             <Label htmlFor="login_button_text">Texto do Botão de Login</Label>
             <Input
               id="login_button_text"
-              value={getFieldValue('login_button_text')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'login_button_text', e.target.value)}
+              value={loginValue}
+              onChange={(e) => setLoginValue(e.target.value)}
+              onBlur={(e) => onFieldUpdate(section.section_key, 'login_button_text', e.target.value)}
               placeholder="Entrar"
             />
           </div>
