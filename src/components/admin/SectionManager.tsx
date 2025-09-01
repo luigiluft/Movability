@@ -357,7 +357,7 @@ export const SectionManager = ({
   };
 
   return (
-    <div className={`${sidebarCollapsed ? 'w-16' : 'w-80'} bg-card border-r transition-all duration-200`}>
+    <div className={`${sidebarCollapsed ? 'w-16' : 'w-80'} bg-card border-r transition-all duration-200 flex flex-col h-full relative z-10`}>
       {/* Sidebar Header */}
       <div className="p-4 border-b bg-background/50">
         <div className="flex items-center justify-between">
@@ -386,7 +386,7 @@ export const SectionManager = ({
       </div>
 
       {/* Sections List */}
-      <ScrollArea className="flex-1">
+      <ScrollArea className="flex-1 max-h-[calc(100vh-200px)]">
         <div className="p-2 space-y-2">
           {sections.map((section) => {
             const Icon = getSectionIcon(section.section_type);

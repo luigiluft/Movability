@@ -13,10 +13,10 @@ import { BrandsSectionEditor } from './specialized/BrandsSectionEditor';
 import { NewsletterSectionEditor } from './specialized/NewsletterSectionEditor';
 import { TestimonialSectionEditor } from './specialized/TestimonialSectionEditor';
 import { FooterSectionEditor } from './specialized/FooterSectionEditor';
+import { PromotionalBannerSectionEditor } from './specialized/PromotionalBannerSectionEditor';
 import { HeaderSectionEditor } from './specialized/HeaderSectionEditor';
 import { NavigationMenuSectionEditor } from './specialized/NavigationMenuSectionEditor';
 import { MostRequestedSectionEditor } from './specialized/MostRequestedSectionEditor';
-import { PromotionalBannerSectionEditor } from './specialized/PromotionalBannerSectionEditor';
 import { AffiliatesSectionEditor } from './specialized/AffiliatesSectionEditor';
 import { StandardizedProductsSectionEditor } from './specialized/StandardizedProductsSectionEditor';
 import { StandardizedNavigationMenuEditor } from './specialized/StandardizedNavigationMenuEditor';
@@ -63,56 +63,61 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
     onFieldUpdate(section.section_key, fieldKey, value);
   };
 
-  // Route to specific editors based on section key
-  switch (section.section_key) {
-    case 'promotional_banner':
-      return <PromotionalBannerSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-    
-    case 'header':
-      return <HeaderSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-    
-    case 'navigation_menu':
-      return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={onFieldUpdate} />;
-    
-    case 'hero':
-      return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-    
-    case 'most_requested':
-    case 'seminovas':
-      return <StandardizedProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    // Route to specific editors based on section key
+    switch (section.section_key) {
+      case 'promotional_banner':
+        return <PromotionalBannerSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
-    case 'top_brands':
-      return <BrandsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      case 'header':
+        return <HeaderSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
-    case 'testimonial':
-    case 'testimonial_press':
-      return <TestimonialSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
-    
-    case 'affiliates':
-      return <AffiliatesSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      case 'navigation_menu':
+        return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
-    case 'newsletter':
-      return <NewsletterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+      case 'hero':
+        return <HeroSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
-    case 'footer':
-      return <FooterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+      case 'most_requested':
+      case 'seminovas':
+        return <StandardizedProductsSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        
+      case 'top_brands':
+        return <BrandsSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        
+      case 'testimonial':
+      case 'testimonial_press':
+        return <TestimonialSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
-    default:
-      // Check if it's a products section by type or key pattern
-      if (section.section_type === 'products' || 
-          section.section_key.includes('produtos') || 
-          section.section_key.includes('products') ||
-          section.section_key.includes('mais_solicitados') ||
-          section.section_key.includes('seminovas') ||
-          section.section_key.includes('products_section')) {
-        return <StandardizedProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-      }
-      
-      // Navigation sections
-      if (section.section_type === 'navigation') {
-        return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={onFieldUpdate} />;
-      }
-      
-      return <ContentSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-  }
+      case 'affiliates':
+        return <AffiliatesSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        
+      case 'newsletter':
+        return <NewsletterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        
+      case 'footer':
+        return <FooterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        
+      default:
+        // Check if it's a products section by type or key pattern
+        if (section.section_type === 'products' || 
+            section.section_key.includes('produtos') || 
+            section.section_key.includes('products') ||
+            section.section_key.includes('mais_solicitados') ||
+            section.section_key.includes('seminovas') ||
+            section.section_key.includes('products_section')) {
+          return <StandardizedProductsSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        }
+        
+        // Navigation sections
+        if (section.section_type === 'navigation') {
+          return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        }
+        
+        // Banner sections
+        if (section.section_type === 'banner') {
+          return <PromotionalBannerSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+        }
+        
+        return <ContentSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+    }
 };

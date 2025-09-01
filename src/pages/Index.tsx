@@ -30,7 +30,6 @@ import pinarelloLogo from "/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea
 import scottLogo from "/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png";
 import giantLogo from "/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png";
 import teamBikesPhoto from "@/assets/team-bikes-photo.jpg";
-
 import servicesPhoto from "@/assets/services-photo.jpg";
 
 const Index = () => {
@@ -46,8 +45,8 @@ const Index = () => {
   // Load header and banner data from CMS
   const { headerData, banner, loading: headerLoading } = useHeaderCMS();
   
-  // Load CMS content for sections
-  const { getContent, getSectionContent } = useCMSContentDual('homepage');
+  // Load CMS content for sections including banner and header data
+  const { getContent, getSectionContent } = useCMSContentDual();
   
   // Enable content synchronization
   useContentSync({
@@ -57,6 +56,25 @@ const Index = () => {
       window.location.reload();
     }
   });
+
+  // Get banner data from CMS with fallbacks
+  const bannerData = {
+    title: getSectionContent('promotional_banner', 'title', 'Frete Grátis nas compras acima de R$ 2.500'),
+    background_color: getSectionContent('promotional_banner', 'background_color', '#000000'),
+    text_color: getSectionContent('promotional_banner', 'text_color', '#ffffff'),
+    is_active: true
+  };
+
+  // Get header data from CMS with fallbacks  
+  const headerCMSData = {
+    searchPlaceholder: getSectionContent('header', 'search_placeholder', 'Buscar produtos...'),
+    languageDisplay: getSectionContent('header', 'language_display', 'PT-BR'),
+    loginButtonText: getSectionContent('header', 'login_button_text', 'Entrar'),
+    showAdminLink: getSectionContent('header', 'show_admin_link', 'true') === 'true',
+    showLanguage: getSectionContent('header', 'show_language', 'true') === 'true',
+    brandName: getSectionContent('header', 'brand_name', 'Barcellos'),
+    logoUrl: getSectionContent('header', 'logo_url', '')
+  };
 
   // Format products for display with fallback image
   const formattedProducts = products.map(product => {
@@ -122,12 +140,12 @@ const Index = () => {
       
       <div className="min-h-screen bg-background pb-16 lg:pb-0">
         <Header 
-          banner={banner}
-          searchPlaceholder={headerData.searchPlaceholder}
-          languageDisplay={headerData.languageDisplay}
-          loginButtonText={headerData.loginButtonText}
-          showAdminLink={headerData.showAdminLink}
-          showLanguage={headerData.showLanguage}
+          banner={bannerData}
+          searchPlaceholder={headerCMSData.searchPlaceholder}
+          languageDisplay={headerCMSData.languageDisplay}
+          loginButtonText={headerCMSData.loginButtonText}
+          showAdminLink={headerCMSData.showAdminLink}
+          showLanguage={headerCMSData.showLanguage}
         />
         <Hero />
         

@@ -1,12 +1,18 @@
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { ImageUpload } from "@/components/ImageUpload";
-import { Upload } from "lucide-react";
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { ImageUpload } from '@/components/ImageUpload';
+import { Layout, Save, Search, Tag } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface HeaderData {
+  logo_url: string;
+  brand_name: string;
+  search_placeholder: string;
+}
 
 interface HeaderSectionEditorProps {
   section: {
@@ -14,141 +20,162 @@ interface HeaderSectionEditorProps {
     section_key: string;
     section_title: string;
     content_fields?: Array<{
-      id: string;
       field_key: string;
       field_type: string;
       field_label: string;
-      field_value: string;
-      field_description?: string;
-      sort_order: number;
+      value?: string;
     }>;
   };
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEditorProps) => {
-  const [searchValue, setSearchValue] = useState('');
-  const [languageValue, setLanguageValue] = useState('');
-  const [loginValue, setLoginValue] = useState('');
+  const { toast } = useToast();
+  const [data, setData] = useState<HeaderData>({
+    logo_url: '',
+    brand_name: 'Barcellos',
+    search_placeholder: 'Buscar produtos...'
+  });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const getFieldValue = (fieldKey: string) => {
-    return section.content_fields?.find(f => f.field_key === fieldKey)?.field_value || '';
-  };
-
-  // Initialize local state when section changes
   useEffect(() => {
-    setSearchValue(getFieldValue('search_placeholder'));
-    setLanguageValue(getFieldValue('language_display'));
-    setLoginValue(getFieldValue('login_button_text'));
+    loadContent();
   }, [section.id]);
 
+  const loadContent = async () => {
+    try {
+      const { data: content, error } = await supabase
+        .from('site_content')
+        .select('field_key, value')
+        .eq('section_id', section.id);
+
+      if (error) throw error;
+
+      if (content) {
+        const newData = { ...data };
+        content.forEach(item => {
+          if (item.field_key in newData) {
+            (newData as any)[item.field_key] = item.value || '';
+          }
+        });
+        setData(newData);
+      }
+    } catch (error) {
+      console.error('Error loading header content:', error);
+    }
+  };
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      const updates = Object.entries(data).map(([key, value]) => ({
+        section_id: section.id,
+        field_key: key,
+        key: `header_${key}`,
+        section: 'header',
+        value,
+        is_active: true
+      }));
+
+      for (const update of updates) {
+        const { error } = await supabase
+          .from('site_content')
+          .upsert(update, { onConflict: 'section_id,field_key' });
+        
+        if (error) throw error;
+        onFieldUpdate(update.field_key, update.value);
+      }
+
+      toast({
+        title: "Header atualizado",
+        description: "As alterações foram salvas com sucesso.",
+      });
+    } catch (error) {
+      console.error('Error saving header:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar as alterações.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleFieldChange = (field: keyof HeaderData, value: string) => {
+    setData(prev => ({ ...prev, [field]: value }));
+  };
+
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Configurações do Header</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Logo Settings */}
-          <div>
-            <Label htmlFor="logo_upload">Logo (Imagem)</Label>
-            <p className="text-sm text-muted-foreground mb-2">
-              Faça upload da imagem do logo da empresa
-            </p>
-            <ImageUpload
-              value={getFieldValue('logo_url')}
-              onChange={(url) => onFieldUpdate(section.section_key, 'logo_url', url)}
-            />
-          </div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Layout className="w-5 h-5" />
+          Header - Logo e Marca
+        </CardTitle>
+        <CardDescription>
+          Configure o logo, nome da marca e outras informações do cabeçalho
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div>
+          <Label htmlFor="brand_name" className="flex items-center gap-2">
+            <Tag className="w-4 h-4" />
+            Nome da Marca
+          </Label>
+          <Input
+            id="brand_name"
+            value={data.brand_name}
+            onChange={(e) => handleFieldChange('brand_name', e.target.value)}
+            placeholder="Barcellos"
+          />
+        </div>
 
-          <Separator />
+        <div>
+          <Label className="flex items-center gap-2 mb-2">
+            <Layout className="w-4 h-4" />
+            Logo da Marca
+          </Label>
+          <ImageUpload
+            value={data.logo_url}
+            onChange={(url) => handleFieldChange('logo_url', url)}
+            label="Logo da Marca"
+          />
+          <p className="text-xs text-muted-foreground mt-2">
+            Recomendado: PNG transparente, 200x60px ou similar
+          </p>
+        </div>
 
-          {/* Search Settings */}
-          <div>
-            <Label htmlFor="search_placeholder">Placeholder da Busca</Label>
-            <Input
-              id="search_placeholder"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              onBlur={(e) => onFieldUpdate(section.section_key, 'search_placeholder', e.target.value)}
-              placeholder="O que você está procurando?"
-            />
-          </div>
+        <div>
+          <Label htmlFor="search_placeholder" className="flex items-center gap-2">
+            <Search className="w-4 h-4" />
+            Texto do Campo de Busca
+          </Label>
+          <Input
+            id="search_placeholder"
+            value={data.search_placeholder}
+            onChange={(e) => handleFieldChange('search_placeholder', e.target.value)}
+            placeholder="Buscar produtos..."
+          />
+        </div>
 
-          <Separator />
-
-          {/* Language Settings */}
-          <div>
-            <Label htmlFor="language_display">Exibição Idioma/País</Label>
-            <Input
-              id="language_display"
-              value={languageValue}
-              onChange={(e) => setLanguageValue(e.target.value)}
-              onBlur={(e) => onFieldUpdate(section.section_key, 'language_display', e.target.value)}
-              placeholder="PT | BR"
-            />
-          </div>
-
-          {/* Login Button */}
-          <div>
-            <Label htmlFor="login_button_text">Texto do Botão de Login</Label>
-            <Input
-              id="login_button_text"
-              value={loginValue}
-              onChange={(e) => setLoginValue(e.target.value)}
-              onBlur={(e) => onFieldUpdate(section.section_key, 'login_button_text', e.target.value)}
-              placeholder="Entrar"
-            />
-          </div>
-
-          <Separator />
-
-          {/* Visibility Settings */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="show_admin_link">Mostrar Link Admin</Label>
-                <p className="text-sm text-muted-foreground">Exibir ícone de administração no header</p>
-              </div>
-              <Switch
-                id="show_admin_link"
-                checked={getFieldValue('show_admin_link') === 'true'}
-                onCheckedChange={(checked) => 
-                  onFieldUpdate(section.section_key, 'show_admin_link', checked.toString())
-                }
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="show_language">Mostrar Seletor de Idioma</Label>
-                <p className="text-sm text-muted-foreground">Exibir seletor de idioma/país no header</p>
-              </div>
-              <Switch
-                id="show_language"
-                checked={getFieldValue('show_language') === 'true'}
-                onCheckedChange={(checked) => 
-                  onFieldUpdate(section.section_key, 'show_language', checked.toString())
-                }
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Info Card */}
-      <Card>
-        <CardContent className="pt-6">
+        {/* Info Card */}
+        <div className="border rounded-lg p-4 bg-muted/20">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground">
-              ✨ As alterações aparecerão automaticamente no preview global abaixo
+              ✨ As alterações aparecerão automaticamente no preview e no site
             </p>
             <p className="text-xs text-muted-foreground">
-              Salve as alterações para ver as mudanças aplicadas no header do site
+              Configure a identidade visual do cabeçalho do seu site
             </p>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+
+        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+          <Save className="w-4 h-4 mr-2" />
+          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+        </Button>
+      </CardContent>
+    </Card>
   );
 };

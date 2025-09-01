@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { MapPin, Phone, Clock, Instagram, Youtube, Linkedin, Save } from 'lucide-react';
+import { MapPin, Phone, Clock, Instagram, Youtube, Linkedin, Save, Copyright, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface FooterData {
@@ -16,6 +16,9 @@ interface FooterData {
   instagram_url: string;
   youtube_url: string;
   linkedin_url: string;
+  copyright_text: string;
+  newsletter_title: string;
+  newsletter_description: string;
 }
 
 interface FooterSectionEditorProps {
@@ -42,7 +45,10 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
     hours: 'Seg-Sex: 8h às 18h',
     instagram_url: '',
     youtube_url: '',
-    linkedin_url: ''
+    linkedin_url: '',
+    copyright_text: '© 2024 BikeStore. Todos os direitos reservados.',
+    newsletter_title: 'Fique por dentro das melhores ofertas',
+    newsletter_description: 'Receba primeiro as promoções exclusivas, lançamentos e dicas dos melhores ciclistas'
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -79,7 +85,7 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
       const updates = Object.entries(data).map(([key, value]) => ({
         section_id: section.id,
         field_key: key,
-        key,
+        key: `footer_${key}`,
         section: 'footer',
         value,
         is_active: true
@@ -119,15 +125,18 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MapPin className="w-5 h-5" />
-          Footer - Informações da Empresa
+          Footer - Configuração Completa
         </CardTitle>
         <CardDescription>
-          Configure as informações de contato e redes sociais do footer
+          Configure todas as informações do rodapé: contato, redes sociais, newsletter e copyright
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="md:col-span-2">
+        {/* Company Information */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-lg">Informações da Empresa</h4>
+          
+          <div>
             <Label htmlFor="company_description">Descrição da Empresa</Label>
             <Textarea
               id="company_description"
@@ -138,33 +147,35 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
             />
           </div>
 
-          <div>
-            <Label htmlFor="phone" className="flex items-center gap-2">
-              <Phone className="w-4 h-4" />
-              Telefone
-            </Label>
-            <Input
-              id="phone"
-              value={data.phone}
-              onChange={(e) => handleFieldChange('phone', e.target.value)}
-              placeholder="(11) 3456-7890"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="phone" className="flex items-center gap-2">
+                <Phone className="w-4 h-4" />
+                Telefone
+              </Label>
+              <Input
+                id="phone"
+                value={data.phone}
+                onChange={(e) => handleFieldChange('phone', e.target.value)}
+                placeholder="(11) 3456-7890"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="address" className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" />
+                Endereço
+              </Label>
+              <Input
+                id="address"
+                value={data.address}
+                onChange={(e) => handleFieldChange('address', e.target.value)}
+                placeholder="São Paulo, SP - Brasil"
+              />
+            </div>
           </div>
 
           <div>
-            <Label htmlFor="address" className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" />
-              Endereço
-            </Label>
-            <Input
-              id="address"
-              value={data.address}
-              onChange={(e) => handleFieldChange('address', e.target.value)}
-              placeholder="São Paulo, SP - Brasil"
-            />
-          </div>
-
-          <div className="md:col-span-2">
             <Label htmlFor="hours" className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
               Horário de Funcionamento
@@ -178,45 +189,95 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
           </div>
         </div>
 
+        {/* Social Media */}
         <div className="space-y-4">
-          <h4 className="font-medium">Redes Sociais</h4>
+          <h4 className="font-medium text-lg">Redes Sociais</h4>
+          
+          <div className="grid grid-cols-1 gap-4">
+            <div>
+              <Label htmlFor="instagram_url" className="flex items-center gap-2">
+                <Instagram className="w-4 h-4" />
+                Instagram URL
+              </Label>
+              <Input
+                id="instagram_url"
+                value={data.instagram_url}
+                onChange={(e) => handleFieldChange('instagram_url', e.target.value)}
+                placeholder="https://instagram.com/seuperfil"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="youtube_url" className="flex items-center gap-2">
+                <Youtube className="w-4 h-4" />
+                YouTube URL
+              </Label>
+              <Input
+                id="youtube_url"
+                value={data.youtube_url}
+                onChange={(e) => handleFieldChange('youtube_url', e.target.value)}
+                placeholder="https://youtube.com/seucanal"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="linkedin_url" className="flex items-center gap-2">
+                <Linkedin className="w-4 h-4" />
+                LinkedIn URL
+              </Label>
+              <Input
+                id="linkedin_url"
+                value={data.linkedin_url}
+                onChange={(e) => handleFieldChange('linkedin_url', e.target.value)}
+                placeholder="https://linkedin.com/company/suaempresa"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Newsletter Section */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-lg flex items-center gap-2">
+            <Mail className="w-4 h-4" />
+            Newsletter
+          </h4>
           
           <div>
-            <Label htmlFor="instagram_url" className="flex items-center gap-2">
-              <Instagram className="w-4 h-4" />
-              Instagram URL
-            </Label>
+            <Label htmlFor="newsletter_title">Título da Newsletter</Label>
             <Input
-              id="instagram_url"
-              value={data.instagram_url}
-              onChange={(e) => handleFieldChange('instagram_url', e.target.value)}
-              placeholder="https://instagram.com/seuperfil"
+              id="newsletter_title"
+              value={data.newsletter_title}
+              onChange={(e) => handleFieldChange('newsletter_title', e.target.value)}
+              placeholder="Fique por dentro das melhores ofertas"
             />
           </div>
 
           <div>
-            <Label htmlFor="youtube_url" className="flex items-center gap-2">
-              <Youtube className="w-4 h-4" />
-              YouTube URL
-            </Label>
-            <Input
-              id="youtube_url"
-              value={data.youtube_url}
-              onChange={(e) => handleFieldChange('youtube_url', e.target.value)}
-              placeholder="https://youtube.com/seucanal"
+            <Label htmlFor="newsletter_description">Descrição da Newsletter</Label>
+            <Textarea
+              id="newsletter_description"
+              value={data.newsletter_description}
+              onChange={(e) => handleFieldChange('newsletter_description', e.target.value)}
+              placeholder="Receba primeiro as promoções exclusivas..."
+              rows={2}
             />
           </div>
+        </div>
 
+        {/* Copyright */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-lg flex items-center gap-2">
+            <Copyright className="w-4 h-4" />
+            Copyright
+          </h4>
+          
           <div>
-            <Label htmlFor="linkedin_url" className="flex items-center gap-2">
-              <Linkedin className="w-4 h-4" />
-              LinkedIn URL
-            </Label>
+            <Label htmlFor="copyright_text">Texto de Copyright</Label>
             <Input
-              id="linkedin_url"
-              value={data.linkedin_url}
-              onChange={(e) => handleFieldChange('linkedin_url', e.target.value)}
-              placeholder="https://linkedin.com/company/suaempresa"
+              id="copyright_text"
+              value={data.copyright_text}
+              onChange={(e) => handleFieldChange('copyright_text', e.target.value)}
+              placeholder="© 2024 BikeStore. Todos os direitos reservados."
             />
           </div>
         </div>
@@ -225,17 +286,17 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
         <div className="border rounded-lg p-4 bg-muted/20">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground">
-              ✨ As alterações aparecerão automaticamente no preview global abaixo
+              ✨ As alterações aparecerão automaticamente no preview e no site
             </p>
             <p className="text-xs text-muted-foreground">
-              Configure as informações de contato que aparecerão no rodapé do site
+              Configure todos os aspectos do rodapé em um local centralizado
             </p>
           </div>
         </div>
 
         <Button onClick={handleSave} disabled={isLoading} className="w-full">
           <Save className="w-4 h-4 mr-2" />
-          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+          {isLoading ? 'Salvando...' : 'Salvar Todas as Alterações'}
         </Button>
       </CardContent>
     </Card>

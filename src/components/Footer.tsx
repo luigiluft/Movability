@@ -3,8 +3,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import Logo from "./Logo";
+import { useCMSContentDual } from '@/hooks/useCMSContentDual';
+import { useContentSync } from '@/hooks/useContentSync';
 
 const Footer = () => {
+  // Load footer content from CMS
+  const { getContent, getSectionContent } = useCMSContentDual('footer');
+  
+  // Enable content synchronization
+  useContentSync({ enableRealTime: true });
+
+  // Get footer data with fallbacks
+  const footerData = {
+    company_description: getSectionContent('footer', 'company_description', 'Sua próxima bike, a um clique de distância. Especialistas em ciclismo com mais de 10 anos de experiência.'),
+    phone: getSectionContent('footer', 'phone', '(11) 3456-7890'),
+    address: getSectionContent('footer', 'address', 'São Paulo, SP - Brasil'),
+    hours: getSectionContent('footer', 'hours', 'Seg-Sex: 8h às 18h'),
+    instagram_url: getSectionContent('footer', 'instagram_url', ''),
+    youtube_url: getSectionContent('footer', 'youtube_url', ''),
+    linkedin_url: getSectionContent('footer', 'linkedin_url', ''),
+    copyright_text: getSectionContent('footer', 'copyright_text', '© 2024 BikeStore. Todos os direitos reservados.'),
+    newsletter_title: getSectionContent('footer', 'newsletter_title', 'Fique por dentro das melhores ofertas'),
+    newsletter_description: getSectionContent('footer', 'newsletter_description', 'Receba primeiro as promoções exclusivas, lançamentos e dicas dos melhores ciclistas')
+  };
   return (
     <footer className="bg-gradient-to-b from-muted/20 to-muted/40 text-foreground border-t border-border/50">
       {/* Newsletter Section */}
@@ -18,10 +39,10 @@ const Footer = () => {
                 <span className="text-primary font-semibold">Newsletter Exclusiva</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-                Fique por dentro das melhores ofertas
+                {footerData.newsletter_title}
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Receba primeiro as promoções exclusivas, lançamentos e dicas dos melhores ciclistas
+                {footerData.newsletter_description}
               </p>
             </div>
 
@@ -74,8 +95,7 @@ const Footer = () => {
             <div className="space-y-4">
               <Logo className="h-10 w-auto text-primary" />
               <p className="text-muted-foreground text-base leading-relaxed">
-                Sua próxima bike, a um clique de distância. <br />
-                Especialistas em ciclismo com mais de 10 anos de experiência.
+                {footerData.company_description}
               </p>
             </div>
             
@@ -83,15 +103,15 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Phone className="w-4 h-4" />
-                <span className="text-sm">(11) 3456-7890</span>
+                <span className="text-sm">{footerData.phone}</span>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <MapPin className="w-4 h-4" />
-                <span className="text-sm">São Paulo, SP - Brasil</span>
+                <span className="text-sm">{footerData.address}</span>
               </div>
               <div className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Clock className="w-4 h-4" />
-                <span className="text-sm">Seg-Sex: 8h às 18h</span>
+                <span className="text-sm">{footerData.hours}</span>
               </div>
             </div>
 
@@ -99,15 +119,21 @@ const Footer = () => {
             <div className="space-y-3">
               <h4 className="font-semibold text-foreground">Nos siga nas redes!</h4>
               <div className="flex space-x-4">
-                <a href="#" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
-                  <Instagram className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                </a>
-                <a href="#" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
-                  <Youtube className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                </a>
-                <a href="#" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
-                  <Linkedin className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                </a>
+                {footerData.instagram_url && (
+                  <a href={footerData.instagram_url} target="_blank" rel="noopener noreferrer" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
+                    <Instagram className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                  </a>
+                )}
+                {footerData.youtube_url && (
+                  <a href={footerData.youtube_url} target="_blank" rel="noopener noreferrer" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
+                    <Youtube className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                  </a>
+                )}
+                {footerData.linkedin_url && (
+                  <a href={footerData.linkedin_url} target="_blank" rel="noopener noreferrer" className="p-3 bg-muted/50 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 group">
+                    <Linkedin className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -257,7 +283,7 @@ const Footer = () => {
           {/* Copyright */}
           <div className="border-t border-border/30 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              © 2024 BikeStore. Todos os direitos reservados.
+              {footerData.copyright_text}
             </p>
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
               <a href="#" className="hover:text-primary transition-colors">Política de Privacidade</a>
