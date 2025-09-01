@@ -24,7 +24,71 @@ const Footer = () => {
     linkedin_url: getSectionContent('footer', 'linkedin_url', ''),
     copyright_text: getSectionContent('footer', 'copyright_text', '© 2024 BikeStore. Todos os direitos reservados.'),
     newsletter_title: getSectionContent('footer', 'newsletter_title', 'Fique por dentro das melhores ofertas'),
-    newsletter_description: getSectionContent('footer', 'newsletter_description', 'Receba primeiro as promoções exclusivas, lançamentos e dicas dos melhores ciclistas')
+    newsletter_description: getSectionContent('footer', 'newsletter_description', 'Receba primeiro das promoções exclusivas, lançamentos e dicas dos melhores ciclistas'),
+    // Top Brands
+    brands: [
+      getSectionContent('footer', 'brand_1', 'BMC'),
+      getSectionContent('footer', 'brand_2', 'Bianchi'),
+      getSectionContent('footer', 'brand_3', 'Wilier'),
+      getSectionContent('footer', 'brand_4', 'Giant'),
+      getSectionContent('footer', 'brand_5', 'Scott'),
+      getSectionContent('footer', 'brand_6', 'Pinarello')
+    ],
+    // Top Categories
+    categories: [
+      getSectionContent('footer', 'category_1', 'Speed'),
+      getSectionContent('footer', 'category_2', 'MTB'),
+      getSectionContent('footer', 'category_3', 'Gravel'),
+      getSectionContent('footer', 'category_4', 'E-Bike'),
+      getSectionContent('footer', 'category_5', 'Componentes'),
+      getSectionContent('footer', 'category_6', 'Acessórios')
+    ],
+    // Price Ranges
+    priceRanges: [
+      getSectionContent('footer', 'price_range_1', 'Econômicas'),
+      getSectionContent('footer', 'price_range_2', 'Intermediárias'),
+      getSectionContent('footer', 'price_range_3', 'Alto Padrão'),
+      getSectionContent('footer', 'price_range_4', 'Premium')
+    ],
+    // Navigation
+    nav: {
+      buy: {
+        title: getSectionContent('footer', 'nav_buy_title', 'Comprar'),
+        links: [
+          getSectionContent('footer', 'nav_buy_link_1', 'Processo de verificação'),
+          getSectionContent('footer', 'nav_buy_link_2', 'Como enviamos'),
+          getSectionContent('footer', 'nav_buy_link_3', 'Serviços especializados'),
+          getSectionContent('footer', 'nav_buy_link_4', 'Perguntas frequentes')
+        ]
+      },
+      about: {
+        title: getSectionContent('footer', 'nav_about_title', 'Sobre nós'),
+        links: [
+          getSectionContent('footer', 'nav_about_link_1', 'Por que escolher a gente'),
+          getSectionContent('footer', 'nav_about_link_2', 'Trabalhe conosco'),
+          getSectionContent('footer', 'nav_about_link_3', 'Revista e Blog'),
+          getSectionContent('footer', 'nav_about_link_4', 'Termos de Serviço')
+        ]
+      },
+      support: {
+        title: getSectionContent('footer', 'nav_support_title', 'Suporte'),
+        links: [
+          getSectionContent('footer', 'nav_support_link_1', 'Contate-nos'),
+          getSectionContent('footer', 'nav_support_link_2', 'Central de ajuda'),
+          getSectionContent('footer', 'nav_support_link_3', 'Encontrar sua bike'),
+          getSectionContent('footer', 'nav_support_link_4', 'Guia de tamanhos')
+        ]
+      },
+      quick: {
+        title: getSectionContent('footer', 'nav_quick_title', 'Links Rápidos'),
+        links: [
+          getSectionContent('footer', 'nav_quick_link_1', 'Ofertas do dia'),
+          getSectionContent('footer', 'nav_quick_link_2', 'Lançamentos'),
+          getSectionContent('footer', 'nav_quick_link_3', 'Mais vendidos'),
+          getSectionContent('footer', 'nav_quick_link_4', 'Avaliações')
+        ]
+      }
+    }
   };
   return (
     <footer className="bg-gradient-to-b from-muted/20 to-muted/40 text-foreground border-t border-border/50">
@@ -140,93 +204,53 @@ const Footer = () => {
 
           {/* Buy */}
           <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">Comprar</h3>
+            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.buy.title}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Processo de verificação
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Como enviamos
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Serviços especializados
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Perguntas frequentes
-              </a></li>
+              {footerData.nav.buy.links.map((link, index) => (
+                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {link}
+                </a></li>
+              ))}
             </ul>
           </div>
 
           {/* About us */}
           <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">Sobre nós</h3>
+            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.about.title}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Por que escolher a gente
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Trabalhe conosco
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Revista e Blog
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Termos de Serviço
-              </a></li>
+              {footerData.nav.about.links.map((link, index) => (
+                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {link}
+                </a></li>
+              ))}
             </ul>
           </div>
 
           {/* Support */}
           <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">Suporte</h3>
+            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.support.title}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Contate-nos
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Central de ajuda
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Encontrar sua bike
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Guia de tamanhos
-              </a></li>
+              {footerData.nav.support.links.map((link, index) => (
+                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {link}
+                </a></li>
+              ))}
             </ul>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h3 className="font-bold text-foreground text-lg mb-6">Links Rápidos</h3>
+            <h3 className="font-bold text-foreground text-lg mb-6">{footerData.nav.quick.title}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Ofertas do dia
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Lançamentos
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Mais vendidos
-              </a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                Avaliações
-              </a></li>
+              {footerData.nav.quick.links.map((link, index) => (
+                <li key={index}><a href="#" className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                  <CheckCircle className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {link}
+                </a></li>
+              ))}
             </ul>
           </div>
         </div>
@@ -241,8 +265,8 @@ const Footer = () => {
                 Top Marcas
               </h4>
               <div className="grid grid-cols-2 gap-3">
-                {["BMC", "Bianchi", "Wilier", "Giant", "Scott", "Pinarello"].map((brand) => (
-                  <a key={brand} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
+                {footerData.brands.filter(brand => brand.trim()).map((brand, index) => (
+                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
                     {brand}
                   </a>
                 ))}
@@ -256,8 +280,8 @@ const Footer = () => {
                 Top Categorias
               </h4>
               <div className="grid grid-cols-2 gap-3">
-                {["Speed", "MTB", "Gravel", "E-Bike", "Componentes", "Acessórios"].map((category) => (
-                  <a key={category} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
+                {footerData.categories.filter(category => category.trim()).map((category, index) => (
+                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
                     {category}
                   </a>
                 ))}
@@ -271,8 +295,8 @@ const Footer = () => {
                 Faixas de Preço
               </h4>
               <div className="grid grid-cols-2 gap-3">
-                {["Econômicas", "Intermediárias", "Alto Padrão", "Premium"].map((range) => (
-                  <a key={range} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
+                {footerData.priceRanges.filter(range => range.trim()).map((range, index) => (
+                  <a key={index} href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors p-2 rounded-md hover:bg-muted/30">
                     {range}
                   </a>
                 ))}
