@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
 import { useHeaderCMS } from '@/hooks/useHeaderCMS';
+import { useContentSync } from '@/hooks/useContentSync';
 import bikeCard1 from '@/assets/bike-card-1.jpg';
 import bmcLogo from '/lovable-uploads/c3986245-5ece-4984-9e5a-855201aee6a7.png';
 import bianchiLogo from '/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png';
@@ -54,6 +55,11 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   
   // Use the same header CMS hook as the real homepage
   const { headerData, banner, loading: headerLoading } = useHeaderCMS();
+  
+  // Enable content synchronization
+  const { triggerSync } = useContentSync({
+    enableRealTime: true
+  });
 
   useEffect(() => {
     loadHeroSlides();

@@ -136,17 +136,25 @@ export const SectionManager = ({
     
     try {
       const sectionAbove = sections[currentIndex - 1];
+      const tempOrder = section.sort_order;
       
-      // Swap sort orders
+      // Use a temporary high value to avoid conflicts
+      const tempValue = 9999 + Date.now();
+      
       await supabase
         .from('site_sections')
-        .update({ sort_order: sectionAbove.sort_order })
+        .update({ sort_order: tempValue })
         .eq('id', section.id);
         
       await supabase
         .from('site_sections')
-        .update({ sort_order: section.sort_order })
+        .update({ sort_order: tempOrder })
         .eq('id', sectionAbove.id);
+        
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: sectionAbove.sort_order })
+        .eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -169,17 +177,25 @@ export const SectionManager = ({
     
     try {
       const sectionBelow = sections[currentIndex + 1];
+      const tempOrder = section.sort_order;
       
-      // Swap sort orders
+      // Use a temporary high value to avoid conflicts
+      const tempValue = 9999 + Date.now();
+      
       await supabase
         .from('site_sections')
-        .update({ sort_order: sectionBelow.sort_order })
+        .update({ sort_order: tempValue })
         .eq('id', section.id);
         
       await supabase
         .from('site_sections')
-        .update({ sort_order: section.sort_order })
+        .update({ sort_order: tempOrder })
         .eq('id', sectionBelow.id);
+        
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: sectionBelow.sort_order })
+        .eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",

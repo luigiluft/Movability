@@ -24,10 +24,11 @@ export const useCMSContentDual = (sectionKey?: string) => {
   const [content, setContent] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastUpdate, setLastUpdate] = useState<number>(Date.now());
 
   useEffect(() => {
     loadContent();
-  }, [sectionKey]);
+  }, [sectionKey, lastUpdate]);
 
   const loadContent = async () => {
     try {
@@ -109,8 +110,9 @@ export const useCMSContentDual = (sectionKey?: string) => {
     return content[`${sectionKey}_${fieldKey}`] || defaultValue;
   };
 
-  const refreshContent = () => {
-    loadContent();
+  const refreshContent = async () => {
+    setLastUpdate(Date.now());
+    await loadContent();
   };
 
   return {
