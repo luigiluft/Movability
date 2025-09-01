@@ -18,7 +18,7 @@ import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import PromotionalBannerSection from '@/components/PromotionalBannerSection';
 import NavigationMenuSection from '@/components/NavigationMenuSection';
-import HeroSection from '@/components/HeroSection';
+
 import HeaderSection from '@/components/HeaderSection';
 import NewsletterSection from '@/components/NewsletterSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
@@ -313,18 +313,6 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
 
   return (
     <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
-      {/* Header - Always visible, not part of dynamic sections */}
-      <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
-        <Header 
-          searchPlaceholder={headerData.searchPlaceholder}
-          languageDisplay={headerData.languageDisplay}
-          loginButtonText={headerData.loginButtonText}
-          showAdminLink={headerData.showAdminLink}
-          showLanguage={headerData.showLanguage}
-        />
-      </div>
-
       {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}
       {renderDynamicSections()}
 
@@ -398,18 +386,6 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
           </div>
         </>
       )}
-
-      {/* Newsletter Section */}
-      <div className={`relative ${selectedSection?.section_key === 'newsletter' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'newsletter' && renderSelectedSectionHighlight()}
-        <Newsletter />
-      </div>
-
-      {/* Footer */}
-      <div className={`relative ${selectedSection?.section_key === 'footer' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'footer' && renderSelectedSectionHighlight()}
-        <Footer />
-      </div>
     </div>
   );
 };
