@@ -13,6 +13,9 @@ verify_jwt = false
 [functions.shopify-webhook]
 verify_jwt = false
 
+[functions.encrypt-shopify-config]
+verify_jwt = true
+
 [db]
 port = 54322
 

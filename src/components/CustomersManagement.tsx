@@ -61,6 +61,17 @@ export const CustomersManagement = () => {
   const loadOrders = async () => {
     setLoading(true);
     try {
+      // Log admin action for accessing customer data
+      try {
+        await supabase.rpc('log_admin_action', {
+          action_type: 'view_customer_orders',
+          target_table: 'shopify_orders'
+        });
+      } catch (logError) {
+        console.warn('Failed to log admin action:', logError);
+      }
+
+      // Use regular query - RLS policies will handle security
       const { data, error } = await supabase
         .from('shopify_orders')
         .select('*')

@@ -1,4 +1,4 @@
-import { Settings, Package, Users, Palette, Home } from 'lucide-react';
+import { Settings, Package, Users, Palette, Home, Shield } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Sidebar,
@@ -18,6 +18,7 @@ const adminItems = [
   { title: 'Produtos', value: 'products', icon: Package },
   { title: 'Compradores', value: 'customers', icon: Users },
   { title: 'Personalização do Site', value: 'appearance', icon: Palette },
+  { title: 'Segurança', value: 'security', icon: Shield },
 ];
 
 export function AdminSidebar() {

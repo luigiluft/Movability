@@ -16,6 +16,8 @@ import { ContentManagement } from '@/components/admin/ContentManagement';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
 import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
+import { SecurityStatus } from '@/components/admin/SecurityStatus';
+import { SecurityAuditLogs } from '@/components/admin/SecurityAuditLogs';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -222,6 +224,13 @@ const Admin = () => {
         throw error;
       }
 
+      // Log admin action
+      await supabase.rpc('log_admin_action', {
+        action_type: 'shopify_config_save',
+        target_table: 'shopify_config',
+        target_id: data?.[0]?.id
+      });
+
       console.log('✅ Configuração salva com sucesso:', data);
 
       // Update last saved timestamp
@@ -393,6 +402,14 @@ const Admin = () => {
 
       case 'appearance':
         return <AppearanceCustomization />;
+
+      case 'security':
+        return (
+          <div className="space-y-6">
+            <SecurityStatus />
+            <SecurityAuditLogs />
+          </div>
+        );
 
       default:
         return null;
