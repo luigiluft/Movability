@@ -971,6 +971,15 @@ export type Database = {
         Args: { user_id?: string }
         Returns: boolean
       }
+      log_admin_action: {
+        Args: {
+          action_type: string
+          details?: Json
+          target_id?: string
+          target_table: string
+        }
+        Returns: undefined
+      }
       mask_email: {
         Args: { email: string }
         Returns: string
