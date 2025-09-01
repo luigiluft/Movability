@@ -176,7 +176,7 @@ export const StandardizedProductsSectionEditor = ({ section, onFieldUpdate }: St
                 <SelectValue placeholder="Selecione uma coleção" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas as coleções</SelectItem>
+                <SelectItem value="all">Todas as coleções</SelectItem>
                 {collections.map((collection) => (
                   <SelectItem key={collection.id} value={collection.id}>
                     {collection.name}
