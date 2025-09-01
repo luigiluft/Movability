@@ -2,8 +2,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Mail, Gift, Shield } from "lucide-react";
+import { useCMSContent } from "@/hooks/useCMSContent";
 
 const Newsletter = () => {
+  const { getContent, loading } = useCMSContent('newsletter');
+
+  if (loading) {
+    return (
+      <section className="relative bg-gradient-to-br from-muted/50 via-muted/30 to-background border-t py-20">
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-muted rounded-lg w-64 mx-auto"></div>
+            <div className="h-4 bg-muted rounded w-96 mx-auto"></div>
+            <div className="h-12 bg-muted rounded-lg w-80 mx-auto"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const title = getContent('title', 'Junte-se ao Clube');
+  const subtitle = getContent('subtitle', 'Ofertas exclusivas, novidades em primeira mão e conteúdo premium alimentando sua paixão.');
+  const buttonText = getContent('button_text', 'Inscrever-se');
+
   return (
     <section className="relative bg-gradient-to-br from-muted/50 via-muted/30 to-background border-t py-20 overflow-hidden">
       {/* Subtle Background Effects */}
@@ -25,11 +46,11 @@ const Newsletter = () => {
           {/* Typography Section */}
           <div className="space-y-4">
             <h2 className="text-4xl lg:text-5xl font-bold text-foreground">
-              Junte-se ao Clube
+              {title}
             </h2>
             <div className="max-w-2xl mx-auto space-y-3">
               <p className="text-lg text-muted-foreground">
-                Ofertas exclusivas, novidades em primeira mão e conteúdo premium alimentando sua paixão.
+                {subtitle}
               </p>
               <p className="font-semibold text-primary">
                 Sem spam, apenas BIKES!
@@ -48,7 +69,7 @@ const Newsletter = () => {
                 />
               </div>
               <Button className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-lg transition-all duration-300 hover:shadow-lg">
-                Inscrever-se
+                {buttonText}
               </Button>
             </div>
             

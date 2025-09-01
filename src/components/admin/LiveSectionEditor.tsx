@@ -12,6 +12,7 @@ import { ContentSectionEditor } from './specialized/ContentSectionEditor';
 import { BrandsSectionEditor } from './specialized/BrandsSectionEditor';
 import { NewsletterSectionEditor } from './specialized/NewsletterSectionEditor';
 import { TestimonialSectionEditor } from './specialized/TestimonialSectionEditor';
+import { FooterSectionEditor } from './specialized/FooterSectionEditor';
 import { HeaderSectionEditor } from './specialized/HeaderSectionEditor';
 import { NavigationMenuSectionEditor } from './specialized/NavigationMenuSectionEditor';
 import { MostRequestedSectionEditor } from './specialized/MostRequestedSectionEditor';
@@ -53,6 +54,11 @@ interface LiveSectionEditorProps {
 }
 
 export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorProps) => {
+  // Wrapper function to adapt the signature for the new editors
+  const handleFieldUpdate = (fieldKey: string, value: string) => {
+    onFieldUpdate(section.section_key, fieldKey, value);
+  };
+
   // Route to specific editors based on section key
   switch (section.section_key) {
     case 'hero':
@@ -74,10 +80,14 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
       return <BrandsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
       
     case 'testimonial':
-      return <TestimonialSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    case 'testimonial_press':
+      return <TestimonialSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
     case 'newsletter':
-      return <NewsletterSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      return <NewsletterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+      
+    case 'footer':
+      return <FooterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
     default:
       return <ContentSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;

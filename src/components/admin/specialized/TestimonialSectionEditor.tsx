@@ -1,8 +1,18 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Quote, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Quote, Newspaper, Save } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface TestimonialData {
+  section_label: string;
+  quote: string;
+  source: string;
+}
 
 interface TestimonialSectionEditorProps {
   section: {
@@ -11,163 +21,169 @@ interface TestimonialSectionEditorProps {
     section_title: string;
     content_fields?: Array<{
       field_key: string;
-      field_value: string;
+      field_type: string;
       field_label: string;
+      value?: string;
     }>;
   };
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const TestimonialSectionEditor = ({ section, onFieldUpdate }: TestimonialSectionEditorProps) => {
-  // Get field values from section content
-  const getFieldValue = (fieldKey: string) => {
-    return section.content_fields?.find(f => f.field_key === fieldKey)?.field_value || '';
+  const { toast } = useToast();
+  const [data, setData] = useState<TestimonialData>({
+    section_label: 'NA IMPRENSA',
+    quote: 'Para dar confiança aos compradores, a Barcellos também inspeciona, testa e autentica cada bike que passa por aqui. No "Programa de Certificação" do site, um mecânico do WorldTour examina cada bicicleta.',
+    source: 'Bikerumor.com'
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    loadContent();
+  }, [section.id]);
+
+  const loadContent = async () => {
+    try {
+      const { data: content, error } = await supabase
+        .from('site_content')
+        .select('field_key, value')
+        .eq('section_id', section.id);
+
+      if (error) throw error;
+
+      if (content) {
+        const newData = { ...data };
+        content.forEach(item => {
+          if (item.field_key in newData) {
+            (newData as any)[item.field_key] = item.value;
+          }
+        });
+        setData(newData);
+      }
+    } catch (error) {
+      console.error('Error loading testimonial content:', error);
+    }
+  };
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      const updates = Object.entries(data).map(([key, value]) => ({
+        section_id: section.id,
+        field_key: key,
+        key,
+        section: 'testimonial_press',
+        value,
+        is_active: true
+      }));
+
+      for (const update of updates) {
+        const { error } = await supabase
+          .from('site_content')
+          .upsert(update, { onConflict: 'section_id,field_key' });
+        
+        if (error) throw error;
+        onFieldUpdate(update.field_key, update.value);
+      }
+
+      toast({
+        title: "Depoimento atualizado",
+        description: "As alterações foram salvas com sucesso.",
+      });
+    } catch (error) {
+      console.error('Error saving testimonial:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar as alterações.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleFieldChange = (field: keyof TestimonialData, value: string) => {
+    setData(prev => ({ ...prev, [field]: value }));
   };
 
   return (
-    <div className="space-y-6">
-      {/* Section Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Quote className="h-5 w-5" />
-            Configurações da Seção
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Newspaper className="w-5 h-5" />
+          Depoimentos & Imprensa
+        </CardTitle>
+        <CardDescription>
+          Configure o conteúdo da seção de depoimentos ou citações da imprensa
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-4">
           <div>
-            <Label htmlFor="title">Título da Seção</Label>
+            <Label htmlFor="section_label">Label da Seção</Label>
             <Input
-              id="title"
-              value={getFieldValue('title')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'title', e.target.value)}
-              placeholder="Depoimentos"
+              id="section_label"
+              value={data.section_label}
+              onChange={(e) => handleFieldChange('section_label', e.target.value)}
+              placeholder="Ex: NA IMPRENSA, DEPOIMENTOS, TESTEMUNHOS"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Pequeno texto que aparece acima da citação
+            </p>
           </div>
-          
-          <div>
-            <Label htmlFor="subtitle">Subtítulo</Label>
-            <Input
-              id="subtitle"
-              value={getFieldValue('subtitle')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'subtitle', e.target.value)}
-              placeholder="O que nossos clientes dizem"
-            />
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Testimonial 1 */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Depoimento 1</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="testimonial_1_name">Nome do Cliente</Label>
-            <Input
-              id="testimonial_1_name"
-              value={getFieldValue('testimonial_1_name')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'testimonial_1_name', e.target.value)}
-              placeholder="João Silva"
-            />
-          </div>
-          
-          <div>
-            <Label htmlFor="testimonial_1_text">Texto do Depoimento</Label>
+            <Label htmlFor="quote">Citação Principal</Label>
             <Textarea
-              id="testimonial_1_text"
-              value={getFieldValue('testimonial_1_text')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'testimonial_1_text', e.target.value)}
-              placeholder="Excelente atendimento e produtos de qualidade!"
-              rows={3}
+              id="quote"
+              value={data.quote}
+              onChange={(e) => handleFieldChange('quote', e.target.value)}
+              placeholder="Digite a citação, depoimento ou texto principal..."
+              rows={4}
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Este será o texto principal em destaque na seção
+            </p>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Testimonial 2 */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Depoimento 2</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="testimonial_2_name">Nome do Cliente</Label>
+            <Label htmlFor="source">Fonte/Autor</Label>
             <Input
-              id="testimonial_2_name"
-              value={getFieldValue('testimonial_2_name')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'testimonial_2_name', e.target.value)}
-              placeholder="Maria Santos"
+              id="source"
+              value={data.source}
+              onChange={(e) => handleFieldChange('source', e.target.value)}
+              placeholder="Ex: Bikerumor.com, João Silva, Cliente Satisfeito"
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Nome da fonte, autor ou veículo da citação
+            </p>
           </div>
-          
-          <div>
-            <Label htmlFor="testimonial_2_text">Texto do Depoimento</Label>
-            <Textarea
-              id="testimonial_2_text"
-              value={getFieldValue('testimonial_2_text')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'testimonial_2_text', e.target.value)}
-              placeholder="Recomendo para todos os ciclistas!"
-              rows={3}
-            />
-          </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Preview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Star className="h-5 w-5" />
-            Preview dos Depoimentos
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            <div className="text-center">
-              <h3 className="text-xl font-bold mb-2">
-                {getFieldValue('title') || 'Depoimentos'}
-              </h3>
-              <p className="text-muted-foreground">
-                {getFieldValue('subtitle') || 'O que nossos clientes dizem'}
-              </p>
-            </div>
-            
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Testimonial 1 Preview */}
-              <div className="bg-muted/30 p-4 rounded-lg">
-                <div className="flex mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <blockquote className="text-sm mb-3 italic">
-                  "{getFieldValue('testimonial_1_text') || 'Excelente atendimento e produtos de qualidade!'}"
-                </blockquote>
-                <cite className="text-xs font-medium text-muted-foreground not-italic">
-                  — {getFieldValue('testimonial_1_name') || 'João Silva'}
-                </cite>
-              </div>
-              
-              {/* Testimonial 2 Preview */}
-              <div className="bg-muted/30 p-4 rounded-lg">
-                <div className="flex mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <blockquote className="text-sm mb-3 italic">
-                  "{getFieldValue('testimonial_2_text') || 'Recomendo para todos os ciclistas!'}"
-                </blockquote>
-                <cite className="text-xs font-medium text-muted-foreground not-italic">
-                  — {getFieldValue('testimonial_2_name') || 'Maria Santos'}
-                </cite>
-              </div>
-            </div>
+        {/* Preview */}
+        <div className="border rounded-lg p-6 bg-muted/20">
+          <h4 className="font-medium mb-4 flex items-center gap-2">
+            <Quote className="w-4 h-4" />
+            Preview
+          </h4>
+          <div className="text-center space-y-4">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              {data.section_label}
+            </p>
+            <blockquote className="text-lg md:text-xl font-medium leading-relaxed">
+              "{data.quote}"
+            </blockquote>
+            <cite className="text-muted-foreground">
+              — {data.source}
+            </cite>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+
+        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+          <Save className="w-4 h-4 mr-2" />
+          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+        </Button>
+      </CardContent>
+    </Card>
   );
 };

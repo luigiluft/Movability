@@ -7,6 +7,8 @@ import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
+import DynamicTestimonialSection from "@/components/DynamicTestimonialSection";
+import DynamicTopBrandsSection from "@/components/DynamicTopBrandsSection";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { CollectionNav } from "@/components/CollectionNav";
@@ -156,48 +158,25 @@ const Index = () => {
         </section>
 
         {/* Top Brands Section */}
-        <section className="py-16 bg-secondary/30" aria-labelledby="top-brands-heading">
-          <div className="container mx-auto px-4">
-            <h2 id="top-brands-heading" className="text-3xl font-bold mb-8">Top Marcas</h2>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {topBrands.map((brand, index) => (
-                <BrandCard key={index} {...brand} />
-              ))}
-            </div>
-          </div>
-        </section>
+        <DynamicTopBrandsSection />
 
+        {/* Dynamic Featured Sections */}
+        {sections.map((section) => (
+          <DynamicFeaturedSection
+            key={section.id}
+            title={section.title}
+            collectionId={section.collection_id!}
+            sectionName={section.section_name}
+            visualSettings={section}
+            loadProductsForSection={loadProductsForSection}
+          />
+        ))}
 
+        {/* Fallback to SeminovasSection if no dynamic sections */}
+        {sections.length === 0 && <SeminovasSection />}
 
-      {/* Dynamic Featured Sections */}
-      {sections.map((section) => (
-        <DynamicFeaturedSection
-          key={section.id}
-          title={section.title}
-          collectionId={section.collection_id!}
-          sectionName={section.section_name}
-          visualSettings={section}
-          loadProductsForSection={loadProductsForSection}
-        />
-      ))}
-
-      {/* Fallback to SeminovasSection if no dynamic sections */}
-      {sections.length === 0 && <SeminovasSection />}
-
-
-      {/* Testimonial */}
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-4xl mx-auto">
-            <p className="text-sm uppercase tracking-wide text-muted-foreground mb-6">NA IMPRENSA</p>
-            <blockquote className="text-2xl md:text-3xl font-medium leading-relaxed mb-8">
-              "Para dar confiança aos compradores, a Barcellos também inspeciona, testa e autentica cada bike que passa por aqui. No 'Programa de Certificação' do site, um mecânico do WorldTour examina cada bicicleta."
-            </blockquote>
-            <cite className="text-muted-foreground">— Bikerumor.com</cite>
-          </div>
-        </div>
-      </section>
+        {/* Testimonial */}
+        <DynamicTestimonialSection />
 
         <Newsletter />
         <Footer />
