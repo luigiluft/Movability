@@ -50,6 +50,45 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const { products, loading: productsLoading } = useProductFilter();
   const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
+  
+  // Extract banner and header data from sections
+  const getBannerData = () => {
+    const bannerSection = sections.find(s => s.section_key === 'promotional_banner');
+    if (!bannerSection?.content_fields) return null;
+    
+    const fields: Record<string, string> = {};
+    bannerSection.content_fields.forEach(f => {
+      fields[f.field_key] = f.field_value || '';
+    });
+    
+    if (fields.is_active === 'true') {
+      return {
+        title: fields.title || '',
+        background_color: fields.background_color || '#000000',
+        text_color: fields.text_color || '#ffffff',
+        is_active: true
+      };
+    }
+    return null;
+  };
+  
+  const getHeaderData = () => {
+    const headerSection = sections.find(s => s.section_key === 'header');
+    if (!headerSection?.content_fields) return {};
+    
+    const fields: Record<string, string> = {};
+    headerSection.content_fields.forEach(f => {
+      fields[f.field_key] = f.field_value || '';
+    });
+    
+    return {
+      searchPlaceholder: fields.search_placeholder || "O que você está procurando?",
+      languageDisplay: fields.language_display || "PT | BR",
+      loginButtonText: fields.login_button_text || "Entrar",
+      showAdminLink: fields.show_admin_link === 'true',
+      showLanguage: fields.show_language === 'true'
+    };
+  };
 
   useEffect(() => {
     loadHeroSlides();
@@ -171,7 +210,10 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
       {/* Header - Now includes promotional banners */}
       <div className={`relative ${selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
         {(selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header') && renderSelectedSectionHighlight()}
-        <Header />
+        <Header 
+          banner={getBannerData()}
+          {...getHeaderData()}
+        />
       </div>
       
       {/* Navigation Menu Section */}
