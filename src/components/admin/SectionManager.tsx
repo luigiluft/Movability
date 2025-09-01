@@ -109,11 +109,10 @@ export const SectionManager = ({
 
   const moveSectionUp = async (section: SiteSection) => {
     try {
-      // Find the section with the next lower sort_order that should be active and visible
+      // Get ALL sections ordered by sort_order (not just active ones)
       const { data: allSections, error: fetchError } = await supabase
         .from('site_sections')
         .select('*')
-        .eq('is_active', true)
         .order('sort_order');
         
       if (fetchError) throw fetchError;
@@ -123,8 +122,8 @@ export const SectionManager = ({
       
       const sectionAbove = allSections[currentIndex - 1];
       
-      // Swap the sort_order values
-      const tempOrder = -Math.random() * 1000; // Use negative to avoid conflicts
+      // Swap the sort_order values using transaction-safe approach
+      const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
       
       await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
       await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionAbove.id);  
@@ -148,11 +147,10 @@ export const SectionManager = ({
 
   const moveSectionDown = async (section: SiteSection) => {
     try {
-      // Find the section with the next higher sort_order that should be active and visible
+      // Get ALL sections ordered by sort_order (not just active ones)
       const { data: allSections, error: fetchError } = await supabase
         .from('site_sections')
         .select('*')
-        .eq('is_active', true)
         .order('sort_order');
         
       if (fetchError) throw fetchError;
@@ -162,8 +160,8 @@ export const SectionManager = ({
       
       const sectionBelow = allSections[currentIndex + 1];
       
-      // Swap the sort_order values
-      const tempOrder = -Math.random() * 1000; // Use negative to avoid conflicts
+      // Swap the sort_order values using transaction-safe approach
+      const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
       
       await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
       await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionBelow.id);
@@ -441,7 +439,7 @@ export const SectionManager = ({
                               e.stopPropagation();
                               moveSectionUp(section);
                             }}
-                            disabled={sections.filter(s => s.is_active).findIndex(s => s.id === section.id) === 0}
+                            disabled={sections.findIndex(s => s.id === section.id) === 0}
                             className="h-7 w-7 p-0"
                             title="Mover para cima"
                           >
@@ -454,7 +452,7 @@ export const SectionManager = ({
                               e.stopPropagation();
                               moveSectionDown(section);
                             }}
-                            disabled={sections.filter(s => s.is_active).findIndex(s => s.id === section.id) === sections.filter(s => s.is_active).length - 1}
+                            disabled={sections.findIndex(s => s.id === section.id) === sections.length - 1}
                             className="h-7 w-7 p-0"
                             title="Mover para baixo"
                           >

@@ -3,6 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface MostRequestedSectionEditorProps {
   section: {
@@ -23,6 +26,29 @@ interface MostRequestedSectionEditorProps {
 }
 
 export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostRequestedSectionEditorProps) => {
+  const [collections, setCollections] = useState<Array<{id: string, name: string}>>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCollections = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('collections')
+          .select('id, name')
+          .order('name');
+        
+        if (error) throw error;
+        setCollections(data || []);
+      } catch (error) {
+        console.error('Error loading collections:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCollections();
+  }, []);
+
   const getFieldValue = (fieldKey: string) => {
     return section.content_fields?.find(f => f.field_key === fieldKey)?.field_value || '';
   };
@@ -72,8 +98,34 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
 
           <Separator />
 
-          {/* Display Settings */}
+          {/* Collection Selection */}
           <div className="space-y-4">
+            <div>
+              <Label htmlFor="collection_id">Coleção de Produtos</Label>
+              {loading ? (
+                <div className="h-10 bg-muted animate-pulse rounded-md" />
+              ) : (
+                <Select 
+                  value={getFieldValue('collection_id')} 
+                  onValueChange={(value) => onFieldUpdate(section.section_key, 'collection_id', value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma coleção" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {collections.map((collection) => (
+                      <SelectItem key={collection.id} value={collection.id}>
+                        {collection.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <p className="text-sm text-muted-foreground mt-1">
+                Escolha a coleção de produtos a ser exibida
+              </p>
+            </div>
+
             <div>
               <Label htmlFor="products_limit">Limite de Produtos</Label>
               <Input
