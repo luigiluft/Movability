@@ -68,9 +68,9 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         .eq('is_active', true)
         .order('sort_order')
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') throw error;
+      if (error) throw error;
 
       if (banners) {
         setData({
@@ -94,7 +94,7 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         .eq('is_active', true)
         .order('sort_order')
         .limit(1)
-        .single();
+        .maybeSingle();
 
       const bannerData = {
         title: data.title,
