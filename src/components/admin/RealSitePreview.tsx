@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
+import { useSiteSections } from '@/hooks/useSiteSections';
 import { SeminovasSection } from '@/components/SeminovasSection';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
@@ -57,6 +58,9 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     loading: cmsLoading,
     lastUpdate
   } = useSyncedCMSContent('homepage');
+  
+  // Load active site sections in correct order
+  const { sections: activeSiteSections, loading: sectionsLoading } = useSiteSections({ enableRealTime: true });
 
   useEffect(() => {
     loadHeroSlides();
@@ -164,34 +168,9 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   };
 
 
-  return (
-    <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
-      {/* Header - Uses same data source as homepage but in draft mode */}
-      <div className={`relative ${selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
-        {(selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header') && renderSelectedSectionHighlight()}
-        <Header 
-          banner={banner}
-          searchPlaceholder={headerData.searchPlaceholder}
-          languageDisplay={headerData.languageDisplay}
-          loginButtonText={headerData.loginButtonText}
-          showAdminLink={headerData.showAdminLink}
-          showLanguage={headerData.showLanguage}
-        />
-      </div>
-      
-      {/* Navigation Menu Section */}
-      <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
-        {/* Navigation menu will be rendered by DynamicNavigationMenu component within Header */}
-      </div>
-      
-      {/* Hero Section */}
-      <div className={`relative ${selectedSection?.section_key === 'hero' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'hero' && renderSelectedSectionHighlight()}
-        <Hero />
-      </div>
-
-      {/* Most Requested Section */}
+  // Component mapping for dynamic sections
+  const sectionComponentMap: Record<string, () => JSX.Element | null> = {
+    most_requested: () => (
       <section className={`py-16 relative ${selectedSection?.section_key === 'most_requested' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'most_requested' && renderSelectedSectionHighlight()}
         <div className="container mx-auto px-4">
@@ -237,30 +216,147 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
           </div>
         </div>
       </section>
-
-      {/* Seminovas Section - Use real component */}
+    ),
+    seminovas: () => (
       <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
         <SeminovasSection />
       </div>
-
-      {/* Top Brands Section - Use real component */}
+    ),
+    top_brands: () => (
       <div className={`relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'top_brands' && renderSelectedSectionHighlight()}
         <DynamicTopBrandsSection />
       </div>
-
-      {/* Testimonial Section - Use real component */}
-      <div className={`relative ${selectedSection?.section_key === 'testimonial' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'testimonial' && renderSelectedSectionHighlight()}
+    ),
+    testimonials: () => (
+      <div className={`relative ${selectedSection?.section_key === 'testimonials' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'testimonials' && renderSelectedSectionHighlight()}
         <DynamicTestimonialSection />
       </div>
-
-      {/* Affiliates Section - Use real component */}
+    ),
+    affiliates: () => (
       <div className={`relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'affiliates' && renderSelectedSectionHighlight()}
         <AffiliatesSection />
       </div>
+    )
+  };
+
+  // Render dynamic sections based on active site sections
+  const renderDynamicSections = () => {
+    if (sectionsLoading) return null;
+    
+    return activeSiteSections.map((section) => {
+      const ComponentRenderer = sectionComponentMap[section.section_key];
+      if (ComponentRenderer) {
+        return <div key={section.id}>{ComponentRenderer()}</div>;
+      }
+      return null;
+    });
+  };
+
+
+  return (
+    <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
+      {/* Header - Uses same data source as homepage but in draft mode */}
+      <div className={`relative ${selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
+        {(selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header') && renderSelectedSectionHighlight()}
+        <Header 
+          banner={banner}
+          searchPlaceholder={headerData.searchPlaceholder}
+          languageDisplay={headerData.languageDisplay}
+          loginButtonText={headerData.loginButtonText}
+          showAdminLink={headerData.showAdminLink}
+          showLanguage={headerData.showLanguage}
+        />
+      </div>
+      
+      {/* Navigation Menu Section */}
+      <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
+        {/* Navigation menu will be rendered by DynamicNavigationMenu component within Header */}
+      </div>
+      
+      {/* Hero Section */}
+      <div className={`relative ${selectedSection?.section_key === 'hero' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'hero' && renderSelectedSectionHighlight()}
+        <Hero />
+      </div>
+
+      {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}
+      {renderDynamicSections()}
+
+      {/* Fallback: Default sections if no site sections exist */}
+      {!sectionsLoading && activeSiteSections.length === 0 && (
+        <>
+          <section className={`py-16 relative ${selectedSection?.section_key === 'most_requested' ? 'ring-2 ring-primary' : ''}`}>
+            {selectedSection?.section_key === 'most_requested' && renderSelectedSectionHighlight()}
+            <div className="container mx-auto px-4">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-3xl font-bold">
+                  {getFieldValue('most_requested', 'title', 'Mais Solicitados')}
+                </h2>
+                <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
+                  {getFieldValue('most_requested', 'button_text', 'Ver Todas as Bikes')} →
+                </Button>
+              </div>
+              
+              <div className={getResponsiveGridClass('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6')}>
+                {productsLoading ? (
+                  Array.from({ length: 6 }).map((_, index) => (
+                    <Card key={index} className="animate-pulse">
+                      <div className="aspect-[4/3] bg-muted"></div>
+                      <CardContent className="p-4">
+                        <div className="h-4 bg-muted rounded mb-2"></div>
+                        <div className="h-6 bg-muted rounded"></div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : formattedProducts.length > 0 ? (
+                  formattedProducts.slice(0, 6).map((bike, index) => (
+                    <ProductCard key={index} {...bike} />
+                  ))
+                ) : (
+                  <div className="col-span-full text-center py-12">
+                    <div className="max-w-md mx-auto">
+                      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
+                      <p className="text-muted-foreground">
+                        Os produtos estão sendo carregados. Tente novamente em alguns instantes.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+          
+          <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
+            {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
+            <SeminovasSection />
+          </div>
+
+          <div className={`relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
+            {selectedSection?.section_key === 'top_brands' && renderSelectedSectionHighlight()}
+            <DynamicTopBrandsSection />
+          </div>
+
+          <div className={`relative ${selectedSection?.section_key === 'testimonials' ? 'ring-2 ring-primary' : ''}`}>
+            {selectedSection?.section_key === 'testimonials' && renderSelectedSectionHighlight()}
+            <DynamicTestimonialSection />
+          </div>
+
+          <div className={`relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
+            {selectedSection?.section_key === 'affiliates' && renderSelectedSectionHighlight()}
+            <AffiliatesSection />
+          </div>
+        </>
+      )}
 
       {/* Newsletter Section */}
       <div className={`relative ${selectedSection?.section_key === 'newsletter' ? 'ring-2 ring-primary' : ''}`}>

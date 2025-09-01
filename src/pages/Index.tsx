@@ -19,6 +19,7 @@ import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { useContentSync } from '@/hooks/useContentSync';
+import { useSiteSections } from '@/hooks/useSiteSections';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -40,6 +41,9 @@ const Index = () => {
     handleCollectionChange,
     productCount
   } = useProductFilter();
+  
+  // Load active site sections in correct order
+  const { sections: siteSections, loading: siteSectionsLoading } = useSiteSections({ enableRealTime: true });
 
   // Use centralized synced CMS content for perfect consistency
   const { 
@@ -123,6 +127,79 @@ const Index = () => {
     { name: "Giant", logo: giantLogo }
   ];
 
+  // Component mapping for dynamic sections
+  const sectionComponentMap: Record<string, () => JSX.Element | null> = {
+    seminovas: () => <SeminovasSection />,
+    most_requested: () => (
+      <section className="py-16" aria-labelledby="most-requested-heading">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-8">
+            <h2 id="most-requested-heading" className="text-3xl font-bold">
+              {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
+            </h2>
+            <Button 
+              variant="ghost" 
+              className="text-primary font-semibold hover:text-primary/80"
+              aria-label="Ver todas as bikes mais solicitadas"
+            >
+              {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
+            </Button>
+          </div>
+
+          <div className="mb-6">
+            <CollectionNav 
+              selectedCollection={selectedCollection}
+              onCollectionChange={handleCollectionChange}
+              productCount={productCount}
+            />
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {loading ? (
+              Array.from({ length: 6 }).map((_, index) => (
+                <SkeletonCard key={index} />
+              ))
+            ) : formattedProducts.length > 0 ? (
+              formattedProducts.slice(0, 6).map((bike, index) => (
+                <ProductCard key={index} {...bike} />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <div className="max-w-md mx-auto">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
+                  <p className="text-muted-foreground">
+                    Os produtos estão sendo carregados. Tente novamente em alguns instantes.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    ),
+    top_brands: () => <DynamicTopBrandsSection />,
+    testimonials: () => <DynamicTestimonialSection />,
+    affiliates: () => <AffiliatesSection />
+  };
+
+  // Render dynamic sections based on site_sections
+  const renderDynamicSections = () => {
+    if (siteSectionsLoading) return null;
+    
+    return siteSections.map((section) => {
+      const ComponentRenderer = sectionComponentMap[section.section_key];
+      if (ComponentRenderer) {
+        return <div key={section.id}>{ComponentRenderer()}</div>;
+      }
+      return null;
+    });
+  };
+
 
   return (
     <>
@@ -151,85 +228,82 @@ const Index = () => {
         />
         <Hero />
         
-        {/* Most Requested Section */}
-        <section className="py-16" aria-labelledby="most-requested-heading">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-            <h2 id="most-requested-heading" className="text-3xl font-bold">
-              {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
-            </h2>
-              <Button 
-                variant="ghost" 
-                className="text-primary font-semibold hover:text-primary/80"
-                aria-label="Ver todas as bikes mais solicitadas"
-              >
-                {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
-              </Button>
-            </div>
+        {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}
+        {renderDynamicSections()}
 
-            {/* Collection Navigation */}
-            <div className="mb-6">
-              <CollectionNav 
-                selectedCollection={selectedCollection}
-                onCollectionChange={handleCollectionChange}
-                productCount={productCount}
-              />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {loading ? (
-                Array.from({ length: 6 }).map((_, index) => (
-                  <SkeletonCard key={index} />
-                ))
-              ) : formattedProducts.length > 0 ? (
-                formattedProducts.slice(0, 6).map((bike, index) => (
-                  <ProductCard key={index} {...bike} />
-                ))
-              ) : (
-                <div className="col-span-full text-center py-12">
-                  <div className="max-w-md mx-auto">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
-                    <p className="text-muted-foreground">
-                      Os produtos estão sendo carregados. Tente novamente em alguns instantes.
-                    </p>
-                  </div>
+        {/* Fallback: Featured Sections if no site sections exist */}
+        {!siteSectionsLoading && siteSections.length === 0 && sections.length > 0 && (
+          sections.map((section) => (
+            <DynamicFeaturedSection
+              key={section.id}
+              title={section.title}
+              collectionId={section.collection_id!}
+              sectionName={section.section_name}
+              visualSettings={section}
+              loadProductsForSection={loadProductsForSection}
+            />
+          ))
+        )}
+        
+        {/* Fallback: Default sections if nothing else exists */}
+        {!siteSectionsLoading && siteSections.length === 0 && sections.length === 0 && (
+          <>
+            <section className="py-16" aria-labelledby="most-requested-heading">
+              <div className="container mx-auto px-4">
+                <div className="flex items-center justify-between mb-8">
+                  <h2 id="most-requested-heading" className="text-3xl font-bold">
+                    {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
+                  </h2>
+                  <Button 
+                    variant="ghost" 
+                    className="text-primary font-semibold hover:text-primary/80"
+                    aria-label="Ver todas as bikes mais solicitadas"
+                  >
+                    {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
+                  </Button>
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
 
-        {/* Dynamic Featured Sections */}
-        {sections.map((section) => (
-          <DynamicFeaturedSection
-            key={section.id}
-            title={section.title}
-            collectionId={section.collection_id!}
-            sectionName={section.section_name}
-            visualSettings={section}
-            loadProductsForSection={loadProductsForSection}
-          />
-        ))}
-
-        {/* Fallback to SeminovasSection if no dynamic sections */}
-        {sections.length === 0 && <SeminovasSection />}
-
-        {/* Seminovas Section */}
-        <SeminovasSection />
-
-        {/* Top Brands Section */}
-        <DynamicTopBrandsSection />
-
-        {/* Testimonial Section */}
-        <DynamicTestimonialSection />
-
-        {/* Affiliates Section */}
-        <AffiliatesSection />
+                <div className="mb-6">
+                  <CollectionNav 
+                    selectedCollection={selectedCollection}
+                    onCollectionChange={handleCollectionChange}
+                    productCount={productCount}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {loading ? (
+                    Array.from({ length: 6 }).map((_, index) => (
+                      <SkeletonCard key={index} />
+                    ))
+                  ) : formattedProducts.length > 0 ? (
+                    formattedProducts.slice(0, 6).map((bike, index) => (
+                      <ProductCard key={index} {...bike} />
+                    ))
+                  ) : (
+                    <div className="col-span-full text-center py-12">
+                      <div className="max-w-md mx-auto">
+                        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                          <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                          </svg>
+                        </div>
+                        <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
+                        <p className="text-muted-foreground">
+                          Os produtos estão sendo carregados. Tente novamente em alguns instantes.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+            <SeminovasSection />
+            <DynamicTopBrandsSection />
+            <DynamicTestimonialSection />
+            <AffiliatesSection />
+          </>
+        )}
 
         <Newsletter />
         <Footer />
