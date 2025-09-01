@@ -7,16 +7,16 @@ import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ScrollToTop from "@/components/ScrollToTop";
-import DynamicTestimonialSection from "@/components/DynamicTestimonialSection";
-import DynamicTopBrandsSection from "@/components/DynamicTopBrandsSection";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { CollectionNav } from "@/components/CollectionNav";
 import { SeminovasSection } from "@/components/SeminovasSection";
 import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
-// Import the featured sections hook
 import { useFeaturedSections } from '@/hooks/useFeaturedSections';
-import { useProductFilter } from "@/hooks/useProductFilter";
+import { useProductFilter } from '@/hooks/useProductFilter';
+import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
+import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
+import AffiliatesSection from '@/components/AffiliatesSection';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -157,9 +157,6 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Top Brands Section */}
-        <DynamicTopBrandsSection />
-
         {/* Dynamic Featured Sections */}
         {sections.map((section) => (
           <DynamicFeaturedSection
@@ -175,8 +172,17 @@ const Index = () => {
         {/* Fallback to SeminovasSection if no dynamic sections */}
         {sections.length === 0 && <SeminovasSection />}
 
-        {/* Testimonial */}
+        {/* Seminovas Section */}
+        <SeminovasSection />
+
+        {/* Top Brands Section */}
+        <DynamicTopBrandsSection />
+
+        {/* Testimonial Section */}
         <DynamicTestimonialSection />
+
+        {/* Affiliates Section */}
+        <AffiliatesSection />
 
         <Newsletter />
         <Footer />

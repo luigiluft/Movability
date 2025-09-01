@@ -169,9 +169,15 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   return (
     <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
       {/* Header - Now includes promotional banners */}
-      <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
+      <div className={`relative ${selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
+        {(selectedSection?.section_key === 'promotional_banner' || selectedSection?.section_key === 'header') && renderSelectedSectionHighlight()}
         <Header />
+      </div>
+      
+      {/* Navigation Menu Section */}
+      <div className={`relative ${selectedSection?.section_key === 'navigation_menu' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'navigation_menu' && renderSelectedSectionHighlight()}
+        {/* Navigation menu will be rendered by DynamicNavigationMenu component within Header */}
       </div>
       
       {/* Hero Section */}
@@ -305,14 +311,35 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
             <p className="text-sm uppercase tracking-wide text-muted-foreground mb-6">
-              {getFieldValue('testimonial', 'subtitle', 'NA IMPRENSA')}
+              {getFieldValue('testimonial', 'section_label', 'NA IMPRENSA')}
             </p>
             <blockquote className="text-2xl md:text-3xl font-medium leading-relaxed mb-8">
               "{getFieldValue('testimonial', 'quote', 'Para dar confiança aos compradores, a Barcellos também inspeciona, testa e autentica cada bike que passa por aqui. No "Programa de Certificação" do site, um mecânico do WorldTour examina cada bicicleta.')}"
             </blockquote>
             <cite className="text-muted-foreground">
-              — {getFieldValue('testimonial', 'author', 'Bikerumor.com')}
+              — {getFieldValue('testimonial', 'source', 'Bikerumor.com')}
             </cite>
+          </div>
+        </div>
+      </section>
+
+      {/* Affiliates Section */}
+      <section className={`py-16 bg-gradient-to-br from-primary/5 to-secondary/5 relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'affiliates' && renderSelectedSectionHighlight()}
+        <div className="container mx-auto px-4 text-center">
+          <div className="max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold mb-4">
+              {getFieldValue('affiliates', 'title', 'Programa de Afiliados')}
+            </h2>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              {getFieldValue('affiliates', 'description', 'Torne-se nosso parceiro e ganhe comissões vendendo nossas bicicletas premium.')}
+            </p>
+            <Button className="gap-2">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              {getFieldValue('affiliates', 'button_text', 'Saiba Mais')}
+            </Button>
           </div>
         </div>
       </section>

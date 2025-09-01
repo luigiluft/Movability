@@ -16,6 +16,8 @@ import { FooterSectionEditor } from './specialized/FooterSectionEditor';
 import { HeaderSectionEditor } from './specialized/HeaderSectionEditor';
 import { NavigationMenuSectionEditor } from './specialized/NavigationMenuSectionEditor';
 import { MostRequestedSectionEditor } from './specialized/MostRequestedSectionEditor';
+import { PromotionalBannerSectionEditor } from './specialized/PromotionalBannerSectionEditor';
+import { AffiliatesSectionEditor } from './specialized/AffiliatesSectionEditor';
 import { 
   Type, 
   Image, 
@@ -61,14 +63,17 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
 
   // Route to specific editors based on section key
   switch (section.section_key) {
-    case 'hero':
-      return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    case 'promotional_banner':
+      return <PromotionalBannerSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'header':
       return <HeaderSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'navigation_menu':
       return <NavigationMenuSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+    
+    case 'hero':
+      return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'most_requested':
       return <MostRequestedSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
@@ -82,6 +87,9 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
     case 'testimonial':
     case 'testimonial_press':
       return <TestimonialSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
+    
+    case 'affiliates':
+      return <AffiliatesSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
       
     case 'newsletter':
       return <NewsletterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;

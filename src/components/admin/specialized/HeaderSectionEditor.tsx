@@ -3,6 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/ImageUpload";
+import { Upload } from "lucide-react";
 
 interface HeaderSectionEditorProps {
   section: {
@@ -36,12 +39,13 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
         <CardContent className="space-y-6">
           {/* Logo Settings */}
           <div>
-            <Label htmlFor="logo_text">Texto do Logo</Label>
-            <Input
-              id="logo_text"
-              value={getFieldValue('logo_text')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'logo_text', e.target.value)}
-              placeholder="Barcellos"
+            <Label htmlFor="logo_upload">Logo (Imagem)</Label>
+            <p className="text-sm text-muted-foreground mb-2">
+              Faça upload da imagem do logo da empresa
+            </p>
+            <ImageUpload
+              value={getFieldValue('logo_url')}
+              onChange={(url) => onFieldUpdate(section.section_key, 'logo_url', url)}
             />
           </div>
 
@@ -125,8 +129,18 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
         <CardContent>
           <div className="border rounded-lg p-4 bg-background">
             <div className="flex items-center justify-between">
-              <div className="font-bold text-lg text-primary">
-                {getFieldValue('logo_text') || 'Barcellos'}
+              <div className="flex items-center">
+                {getFieldValue('logo_url') ? (
+                  <img 
+                    src={getFieldValue('logo_url')} 
+                    alt="Logo" 
+                    className="h-8 w-auto"
+                  />
+                ) : (
+                  <div className="h-8 w-24 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
+                    Logo
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-4 text-sm">
                 {getFieldValue('show_language') === 'true' && (

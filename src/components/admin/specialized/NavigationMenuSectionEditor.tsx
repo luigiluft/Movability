@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { supabase } from '@/integrations/supabase/client';
 
 interface NavigationMenuSectionEditorProps {
   section: {
@@ -23,8 +25,41 @@ interface NavigationMenuSectionEditorProps {
 }
 
 export const NavigationMenuSectionEditor = ({ section, onFieldUpdate }: NavigationMenuSectionEditorProps) => {
+  const [collections, setCollections] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
   const getFieldValue = (fieldKey: string) => {
     return section.content_fields?.find(f => f.field_key === fieldKey)?.field_value || '';
+  };
+
+  useEffect(() => {
+    loadCollections();
+  }, []);
+
+  const loadCollections = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('collections')
+        .select('*')
+        .order('sort_order');
+
+      if (error) throw error;
+      setCollections(data || []);
+    } catch (error) {
+      console.error('Error loading collections:', error);
+      // Fallback to mock data
+      setCollections([
+        { id: 1, name: 'Mountain Bikes' },
+        { id: 2, name: 'Speed' },
+        { id: 3, name: 'Urbana' },
+        { id: 4, name: 'Elétrica' },
+        { id: 5, name: 'BMX' },
+        { id: 6, name: 'Infantil' }
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -105,15 +140,21 @@ export const NavigationMenuSectionEditor = ({ section, onFieldUpdate }: Navigati
                 </button>
               )}
               
-              {/* Mock collection buttons */}
-              {Array.from({ length: parseInt(getFieldValue('max_items_display')) || 8 }).map((_, index) => (
-                <button 
-                  key={index}
-                  className="px-3 py-1 border rounded text-sm whitespace-nowrap"
-                >
-                  Coleção {index + 1}
-                </button>
-              ))}
+              {/* Real collection buttons */}
+              {loading ? (
+                Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="px-3 py-1 bg-muted rounded text-sm animate-pulse h-7 w-20"></div>
+                ))
+              ) : (
+                collections.slice(0, parseInt(getFieldValue('max_items_display')) || 8).map((collection, index) => (
+                  <button 
+                    key={collection.id || index}
+                    className="px-3 py-1 border rounded text-sm whitespace-nowrap hover:bg-muted"
+                  >
+                    {collection.name}
+                  </button>
+                ))
+              )}
             </div>
             
             {getFieldValue('scroll_enabled') === 'true' && (
