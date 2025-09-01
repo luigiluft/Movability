@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { MediaUpload } from '../MediaUpload';
-import { HeroSlidePreview } from './HeroSlidePreview';
+
 import { 
   Sparkles, 
   Plus, 
@@ -44,10 +44,9 @@ interface Collection {
 
 interface HeroSlideEditorProps {
   onClose: () => void;
-  showPreview?: boolean;
 }
 
-export const HeroSlideEditor = ({ onClose, showPreview = true }: HeroSlideEditorProps) => {
+export const HeroSlideEditor = ({ onClose }: HeroSlideEditorProps) => {
   const { toast } = useToast();
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -206,9 +205,8 @@ export const HeroSlideEditor = ({ onClose, showPreview = true }: HeroSlideEditor
 
       {/* Content */}
       <CardContent className="flex-1 p-6">
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
-          {/* Editor Panel */}
-          <div className={showPreview ? 'space-y-4' : 'space-y-4 col-span-2'}>
+        {/* Editor Panel - Full Width */}
+        <div className="space-y-4 max-w-4xl mx-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-medium">Configuração dos Slides</h3>
               <Button onClick={addSlide} size="sm" className="gap-2">
@@ -352,15 +350,6 @@ export const HeroSlideEditor = ({ onClose, showPreview = true }: HeroSlideEditor
               </div>
             </ScrollArea>
           </div>
-
-          {/* Preview Panel - Only show if showPreview is true */}
-          {showPreview && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Preview em Tempo Real</h3>
-              <HeroSlidePreview slides={slides.filter(s => s.is_active)} />
-            </div>
-          )}
-        </div>
       </CardContent>
     </div>
   );

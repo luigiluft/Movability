@@ -380,9 +380,9 @@ const SiteCustomizationOld = () => {
 
     switch (editMode) {
       case 'banner':
-        return <BannerEditor onClose={handleBack} showPreview={false} />;
+        return <BannerEditor onClose={handleBack} />;
       case 'hero':
-        return <HeroSlideEditor onClose={handleBack} showPreview={false} />;
+        return <HeroSlideEditor onClose={handleBack} />;
       case 'content':
         const legacyFormat = convertToLegacyFormat(selectedSection);
         return (

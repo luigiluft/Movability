@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { ContentSidebar } from './ContentSidebar';
 import { BannerEditor } from './BannerEditor';
-import { BannerPreview } from './BannerPreview';
 import { HeroSlideEditor } from './HeroSlideEditor';
-import { HeroSlidePreview } from './HeroSlidePreview';
 import { ContentEditor } from './ContentEditor';
-import { Globe, ArrowLeft } from 'lucide-react';
+import { Globe, ArrowLeft, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ContentManagementLayoutProps {
@@ -45,9 +43,9 @@ export const ContentManagementLayout = ({
 
     switch (editMode) {
       case 'banner':
-        return <BannerEditor onClose={handleBack} showPreview={false} />;
+        return <BannerEditor onClose={handleBack} />;
       case 'hero':
-        return <HeroSlideEditor onClose={handleBack} showPreview={false} />;
+        return <HeroSlideEditor onClose={handleBack} />;
       case 'content':
         const sectionFields = fields.filter(f => f.section_id === section.id);
         return (
@@ -64,22 +62,6 @@ export const ContentManagementLayout = ({
     }
   };
 
-  const renderPreview = () => {
-    if (!selectedSection || !editMode) return null;
-
-    switch (editMode) {
-      case 'banner':
-        return <BannerPreview banners={[]} />;
-      case 'hero':
-        return <HeroSlidePreview slides={[]} />;
-      default:
-        return (
-          <div className="flex items-center justify-center p-8 text-muted-foreground">
-            Preview disponível para banners e slides hero
-          </div>
-        );
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted/20">
@@ -128,8 +110,21 @@ export const ContentManagementLayout = ({
           <div className="col-span-12 lg:col-span-8 xl:col-span-9">
             <Card className="bg-card/50 backdrop-blur-sm border-border/40">
               {selectedSection ? (
-                <div className="p-6">
-                  {renderEditor()}
+                <div className="space-y-6">
+                  {/* Info Card */}
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 m-6 mb-0">
+                    <div className="flex items-center gap-2 text-primary">
+                      <Info className="w-4 h-4" />
+                      <span className="text-sm font-medium">💡 Preview em Tempo Real</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Todas as alterações aparecem automaticamente no preview da página. 
+                      Olhe para o lado direito da tela para ver as mudanças em tempo real.
+                    </p>
+                  </div>
+                  <div className="p-6 pt-0">
+                    {renderEditor()}
+                  </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center p-8">
@@ -148,31 +143,6 @@ export const ContentManagementLayout = ({
             </Card>
           </div>
         </div>
-
-        {/* Bottom Section: Full Width Preview */}
-        {selectedSection && editMode && (
-          <Card className="bg-card/50 backdrop-blur-sm border-border/40">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold">Preview - Visualização Real</h3>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => window.open('/', '_blank')}
-                  className="gap-2"
-                >
-                  <Globe className="w-4 h-4" />
-                  Ver no Site
-                </Button>
-              </div>
-              <div className="border border-border/20 rounded-lg overflow-hidden bg-background">
-                <div className="w-full min-h-[400px]">
-                  {renderPreview()}
-                </div>
-              </div>
-            </div>
-          </Card>
-        )}
       </div>
     </div>
   );

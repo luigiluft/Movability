@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { BannerPreview } from './BannerPreview';
+
 import { 
   Megaphone, 
   Plus, 
@@ -31,10 +31,9 @@ interface PromotionalBanner {
 
 interface BannerEditorProps {
   onClose: () => void;
-  showPreview?: boolean;
 }
 
-export const BannerEditor = ({ onClose, showPreview = true }: BannerEditorProps) => {
+export const BannerEditor = ({ onClose }: BannerEditorProps) => {
   const { toast } = useToast();
   const [banners, setBanners] = useState<PromotionalBanner[]>([]);
   const [loading, setLoading] = useState(false);
@@ -177,9 +176,8 @@ export const BannerEditor = ({ onClose, showPreview = true }: BannerEditorProps)
 
       {/* Content */}
       <CardContent className="flex-1 p-6">
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
-        {/* Editor Panel */}
-        <div className="space-y-6">
+        {/* Editor Panel - Full Width */}
+        <div className="space-y-6 max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold">
               Editor de Banners ({banners.length})
@@ -272,15 +270,6 @@ export const BannerEditor = ({ onClose, showPreview = true }: BannerEditorProps)
               ))}
             </div>
           </ScrollArea>
-        </div>
-
-        {/* Preview Panel - Only show if showPreview is true */}
-        {showPreview && (
-          <div className="space-y-6 mt-6">
-            <h3 className="text-lg font-semibold">Preview</h3>
-            <BannerPreview banners={banners.filter(b => b.is_active)} />
-          </div>
-        )}
         </div>
       </CardContent>
     </div>
