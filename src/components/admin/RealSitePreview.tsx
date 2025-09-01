@@ -16,6 +16,11 @@ import { useSiteSections } from '@/hooks/useSiteSections';
 import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
+import PromotionalBannerSection from '@/components/PromotionalBannerSection';
+import NavigationMenuSection from '@/components/NavigationMenuSection';
+import HeroSection from '@/components/HeroSection';
+import HeaderSection from '@/components/HeaderSection';
+import NewsletterSection from '@/components/NewsletterSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
 import bikeCard1 from '@/assets/bike-card-1.jpg';
 
@@ -272,10 +277,22 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
         <DynamicTestimonialSection />
       </div>
     ),
-    affiliates: () => (
-      <div className={`relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
-        {selectedSection?.section_key === 'affiliates' && renderSelectedSectionHighlight()}
-        <AffiliatesSection />
+    header: () => (
+      <div className={`relative ${selectedSection?.section_key === 'header' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'header' && renderSelectedSectionHighlight()}
+        <Header />
+      </div>
+    ),
+    newsletter: () => (
+      <div className={`relative ${selectedSection?.section_key === 'newsletter' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'newsletter' && renderSelectedSectionHighlight()}
+        <Newsletter />
+      </div>
+    ),
+    footer: () => (
+      <div className={`relative ${selectedSection?.section_key === 'footer' ? 'ring-2 ring-primary' : ''}`}>
+        {selectedSection?.section_key === 'footer' && renderSelectedSectionHighlight()}
+        <Footer />
       </div>
     )
   };

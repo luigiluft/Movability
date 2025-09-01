@@ -21,6 +21,9 @@ import AffiliatesSection from '@/components/AffiliatesSection';
 import PromotionalBannerSection from '@/components/PromotionalBannerSection';
 import NavigationMenuSection from '@/components/NavigationMenuSection';
 import HeroSection from '@/components/HeroSection';
+import HeaderSection from '@/components/HeaderSection';
+import NewsletterSection from '@/components/NewsletterSection';
+import FooterSection from '@/components/FooterSection';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { useContentSync } from '@/hooks/useContentSync';
 import { useSiteSections } from '@/hooks/useSiteSections';
@@ -63,25 +66,6 @@ const Index = () => {
     enableRealTime: true
   });
 
-  // Get banner data - now comes directly from the synced hook
-  const bannerData = banner || {
-    title: getSectionContent('promotional_banner', 'title', 'Frete Grátis nas compras acima de R$ 2.500'),
-    background_color: getSectionContent('promotional_banner', 'background_color', '#000000'),
-    text_color: getSectionContent('promotional_banner', 'text_color', '#ffffff'),
-    is_active: true
-  };
-
-  // Get header data - now comes directly from the synced hook  
-  const headerCMSData = {
-    searchPlaceholder: headerData.searchPlaceholder || 'Buscar produtos...',
-    languageDisplay: headerData.languageDisplay || 'PT-BR',
-    loginButtonText: headerData.loginButtonText || 'Entrar',
-    showAdminLink: headerData.showAdminLink || true,
-    showLanguage: headerData.showLanguage || false,
-    brandName: getSectionContent('header', 'brand_name', 'Barcellos'),
-    logoUrl: getSectionContent('header', 'logo_url', '')
-  };
-
   // Format products for display with fallback image
   const formattedProducts = products.map(product => {
     const productImages = Array.isArray(product.images) ? product.images : [];
@@ -111,83 +95,42 @@ const Index = () => {
       isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
       inStock: product.available !== false,
       hasPrice: productPrice !== null && productPrice !== undefined,
-      
       tags: product.tags || [],
       vendor: product.vendor
     };
   });
 
+  // Get products for specific section
+  const getProductsForSection = (collectionId?: string) => {
+    if (!collectionId) return formattedProducts.slice(0, 6);
+    return formattedProducts.filter(product => 
+      product.category === collectionId || 
+      product.tags?.includes(collectionId)
+    ).slice(0, 6);
+  };
 
-  const topBrands = [
-    { name: "BMC", logo: bmcLogo },
-    { name: "Bianchi", logo: bianchiLogo },
-    { name: "Wilier", logo: wilierLogo },
-    { name: "Pinarello", logo: pinarelloLogo },
-    { name: "Scott", logo: scottLogo },
-    { name: "Giant", logo: giantLogo }
-  ];
+  const featuredProducts = formattedProducts.slice(0, 6);
 
   // Component mapping for dynamic sections
-  const sectionComponentMap: Record<string, () => JSX.Element | null> = {
+  const sectionComponentMap: Record<string, () => JSX.Element> = {
     promotional_banner: () => <PromotionalBannerSection />,
-    hero: () => <HeroSection />,
+    header: () => <HeaderSection />,
     navigation_menu: () => <NavigationMenuSection />,
+    hero: () => <HeroSection />,
     seminovas: () => <SeminovasSection />,
     most_requested: () => (
-      <section className="py-16" aria-labelledby="most-requested-heading">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <h2 id="most-requested-heading" className="text-3xl font-bold">
-              {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
-            </h2>
-            <Button 
-              variant="ghost" 
-              className="text-primary font-semibold hover:text-primary/80"
-              aria-label="Ver todas as bikes mais solicitadas"
-            >
-              {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
-            </Button>
-          </div>
-
-          <div className="mb-6">
-            <CollectionNav 
-              selectedCollection={selectedCollection}
-              onCollectionChange={handleCollectionChange}
-              productCount={productCount}
-            />
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {loading ? (
-              Array.from({ length: 6 }).map((_, index) => (
-                <SkeletonCard key={index} />
-              ))
-            ) : formattedProducts.length > 0 ? (
-              formattedProducts.slice(0, 6).map((bike, index) => (
-                <ProductCard key={index} {...bike} />
-              ))
-            ) : (
-              <div className="col-span-full text-center py-12">
-                <div className="max-w-md mx-auto">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
-                  <p className="text-muted-foreground">
-                    Os produtos estão sendo carregados. Tente novamente em alguns instantes.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <DynamicFeaturedSection
+        title="Mais Procuradas"
+        collectionId=""
+        sectionName="most_requested"
+        loadProductsForSection={loadProductsForSection}
+      />
     ),
     top_brands: () => <DynamicTopBrandsSection />,
     testimonials: () => <DynamicTestimonialSection />,
-    affiliates: () => <AffiliatesSection />
+    affiliates: () => <AffiliatesSection />,
+    newsletter: () => <NewsletterSection />,
+    footer: () => <FooterSection />
   };
 
   // Render dynamic sections based on site_sections
@@ -202,7 +145,6 @@ const Index = () => {
       return null;
     });
   };
-
 
   return (
     <>
@@ -219,102 +161,49 @@ const Index = () => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="canonical" href="https://barcellos.com" />
       </Helmet>
-      
-      <div className="min-h-screen bg-background pb-16 lg:pb-0">
-        <Header 
-          searchPlaceholder={headerCMSData.searchPlaceholder}
-          languageDisplay={headerCMSData.languageDisplay}
-          loginButtonText={headerCMSData.loginButtonText}
-          showAdminLink={headerCMSData.showAdminLink}
-          showLanguage={headerCMSData.showLanguage}
-        />
-        
-        {/* Dynamic Site Sections (ordered by sort_order, only active ones) */}
-        {renderDynamicSections()}
 
-        {/* Fallback: Featured Sections if no site sections exist */}
-        {!siteSectionsLoading && siteSections.length === 0 && sections.length > 0 && (
-          sections.map((section) => (
+      {/* Dynamic Sections */}
+      {renderDynamicSections()}
+
+      {/* Fallback content if no dynamic sections */}
+      {!siteSectionsLoading && siteSections.length === 0 && (
+        <>
+          <Header />
+          <DynamicFeaturedSection
+            title="Mais Procuradas"
+            collectionId=""
+            sectionName="most_requested"
+            loadProductsForSection={loadProductsForSection}
+          />
+
+          <DynamicTopBrandsSection />
+          
+          {sections?.map((section) => (
             <DynamicFeaturedSection
               key={section.id}
               title={section.title}
-              collectionId={section.collection_id!}
+              collectionId={section.collection_id || ""}
               sectionName={section.section_name}
-              visualSettings={section}
               loadProductsForSection={loadProductsForSection}
+              visualSettings={{
+                show_prices: section.show_prices,
+                show_discount: section.show_discount,
+                accent_color: section.accent_color,
+                visual_theme: section.visual_theme,
+                layout_style: section.layout_style,
+                spacing: section.spacing
+              }}
             />
-          ))
-        )}
-        
-        {/* Fallback: Default sections if nothing else exists */}
-        {!siteSectionsLoading && siteSections.length === 0 && sections.length === 0 && (
-          <>
-            <section className="py-16" aria-labelledby="most-requested-heading">
-              <div className="container mx-auto px-4">
-                <div className="flex items-center justify-between mb-8">
-                  <h2 id="most-requested-heading" className="text-3xl font-bold">
-                    {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
-                  </h2>
-                  <Button 
-                    variant="ghost" 
-                    className="text-primary font-semibold hover:text-primary/80"
-                    aria-label="Ver todas as bikes mais solicitadas"
-                  >
-                    {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
-                  </Button>
-                </div>
+          ))}
 
-                <div className="mb-6">
-                  <CollectionNav 
-                    selectedCollection={selectedCollection}
-                    onCollectionChange={handleCollectionChange}
-                    productCount={productCount}
-                  />
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {loading ? (
-                    Array.from({ length: 6 }).map((_, index) => (
-                      <SkeletonCard key={index} />
-                    ))
-                  ) : formattedProducts.length > 0 ? (
-                    formattedProducts.slice(0, 6).map((bike, index) => (
-                      <ProductCard key={index} {...bike} />
-                    ))
-                  ) : (
-                    <div className="col-span-full text-center py-12">
-                      <div className="max-w-md mx-auto">
-                        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                          <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                          </svg>
-                        </div>
-                        <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
-                        <p className="text-muted-foreground">
-                          Os produtos estão sendo carregados. Tente novamente em alguns instantes.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-            {sections.length > 0 && <SeminovasSection />}
-            <DynamicTopBrandsSection />
-            <DynamicTestimonialSection />
-            <AffiliatesSection />
-          </>
-        )}
+          <DynamicTestimonialSection />
+          <Newsletter />
+          <Footer />
+        </>
+      )}
 
-        <Newsletter />
-        <Footer />
-        
-        {/* Mobile Bottom Navigation */}
-        <MobileBottomNav activeTab="home" />
-        
-        {/* Scroll to Top */}
-        <ScrollToTop />
-      </div>
+      <MobileBottomNav />
+      <ScrollToTop />
     </>
   );
 };
