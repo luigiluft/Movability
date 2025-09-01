@@ -127,22 +127,22 @@ const DynamicNavigationMenu = () => {
       const config = { ...navigationConfig };
       
       data?.forEach(item => {
-        switch (item.field_key) {
+        console.log('Processing navigation config item:', item.key, item.value);
+        switch (item.key) {
           case 'selected_collections':
             try {
               config.selectedCollections = Array.isArray(item.value) 
                 ? item.value 
                 : JSON.parse(item.value || '[]');
             } catch (e) {
+              console.error('Error parsing selected_collections:', e);
               config.selectedCollections = [];
             }
             break;
           case 'max_visible_items':
-          case 'max_items_display':
             config.maxVisibleItems = parseInt(item.value) || 6;
             break;
           case 'show_icons':
-          case 'show_all_collections':
             config.showIcons = item.value !== 'false';
             break;
           case 'display_style':
