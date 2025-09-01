@@ -108,32 +108,27 @@ export const SectionManager = ({
   };
 
   const moveSectionUp = async (section: SiteSection) => {
-    const currentIndex = sections.findIndex(s => s.id === section.id);
-    if (currentIndex === 0) return;
-    
     try {
-      const sectionAbove = sections[currentIndex - 1];
-      
-      // Use temporary negative value to avoid unique constraint conflicts
-      const tempOrder = -Math.random() * 1000;
-      
-      // Step 1: Set temporary order for current section
-      await supabase
+      // Find the section with the next lower sort_order that should be active and visible
+      const { data: allSections, error: fetchError } = await supabase
         .from('site_sections')
-        .update({ sort_order: tempOrder })
-        .eq('id', section.id);
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order');
         
-      // Step 2: Move section above down
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: section.sort_order })
-        .eq('id', sectionAbove.id);
-
-      // Step 3: Set final order for current section
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: sectionAbove.sort_order })
-        .eq('id', section.id);
+      if (fetchError) throw fetchError;
+      
+      const currentIndex = allSections.findIndex(s => s.id === section.id);
+      if (currentIndex === 0) return; // Already at the top
+      
+      const sectionAbove = allSections[currentIndex - 1];
+      
+      // Swap the sort_order values
+      const tempOrder = -Math.random() * 1000; // Use negative to avoid conflicts
+      
+      await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionAbove.id);  
+      await supabase.from('site_sections').update({ sort_order: sectionAbove.sort_order }).eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -152,32 +147,27 @@ export const SectionManager = ({
   };
 
   const moveSectionDown = async (section: SiteSection) => {
-    const currentIndex = sections.findIndex(s => s.id === section.id);
-    if (currentIndex === sections.length - 1) return;
-    
     try {
-      const sectionBelow = sections[currentIndex + 1];
-      
-      // Use temporary negative value to avoid unique constraint conflicts
-      const tempOrder = -Math.random() * 1000;
-      
-      // Step 1: Set temporary order for current section
-      await supabase
+      // Find the section with the next higher sort_order that should be active and visible
+      const { data: allSections, error: fetchError } = await supabase
         .from('site_sections')
-        .update({ sort_order: tempOrder })
-        .eq('id', section.id);
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order');
         
-      // Step 2: Move section below up
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: section.sort_order })
-        .eq('id', sectionBelow.id);
-
-      // Step 3: Set final order for current section
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: sectionBelow.sort_order })
-        .eq('id', section.id);
+      if (fetchError) throw fetchError;
+      
+      const currentIndex = allSections.findIndex(s => s.id === section.id);
+      if (currentIndex === allSections.length - 1) return; // Already at the bottom
+      
+      const sectionBelow = allSections[currentIndex + 1];
+      
+      // Swap the sort_order values
+      const tempOrder = -Math.random() * 1000; // Use negative to avoid conflicts
+      
+      await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionBelow.id);
+      await supabase.from('site_sections').update({ sort_order: sectionBelow.sort_order }).eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -451,7 +441,7 @@ export const SectionManager = ({
                               e.stopPropagation();
                               moveSectionUp(section);
                             }}
-                            disabled={sections.findIndex(s => s.id === section.id) === 0}
+                            disabled={sections.filter(s => s.is_active).findIndex(s => s.id === section.id) === 0}
                             className="h-7 w-7 p-0"
                             title="Mover para cima"
                           >
@@ -464,7 +454,7 @@ export const SectionManager = ({
                               e.stopPropagation();
                               moveSectionDown(section);
                             }}
-                            disabled={sections.findIndex(s => s.id === section.id) === sections.length - 1}
+                            disabled={sections.filter(s => s.is_active).findIndex(s => s.id === section.id) === sections.filter(s => s.is_active).length - 1}
                             className="h-7 w-7 p-0"
                             title="Mover para baixo"
                           >

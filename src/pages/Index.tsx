@@ -10,7 +10,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { Button } from "@/components/ui/button";
 import SkeletonCard from "@/components/SkeletonCard";
 import { CollectionNav } from "@/components/CollectionNav";
-import { SeminovasSection } from "@/components/SeminovasSection";
+
 import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
 import { useFeaturedSections } from '@/hooks/useFeaturedSections';
 import { useProductFilter } from '@/hooks/useProductFilter';
@@ -56,11 +56,7 @@ const Index = () => {
   
   // Enable content synchronization with auto-reload on changes
   useContentSync({
-    enableRealTime: true,
-    onContentChange: () => {
-      // Auto-refresh when content changes from admin
-      window.location.reload();
-    }
+    enableRealTime: true
   });
 
   // Get banner data - now comes directly from the synced hook
@@ -129,7 +125,15 @@ const Index = () => {
 
   // Component mapping for dynamic sections
   const sectionComponentMap: Record<string, () => JSX.Element | null> = {
-    seminovas: () => <SeminovasSection />,
+    seminovas: () => (
+      <DynamicFeaturedSection
+        title="Coleção Seminova"
+        collectionId={sections.find(s => s.section_name === 'seminovas')?.collection_id || ''}
+        sectionName="seminovas"
+        visualSettings={sections.find(s => s.section_name === 'seminovas')}
+        loadProductsForSection={loadProductsForSection}
+      />
+    ),
     most_requested: () => (
       <section className="py-16" aria-labelledby="most-requested-heading">
         <div className="container mx-auto px-4">
@@ -298,7 +302,15 @@ const Index = () => {
                 </div>
               </div>
             </section>
-            <SeminovasSection />
+            {sections.length > 0 && (
+              <DynamicFeaturedSection
+                title="Coleção Seminova"
+                collectionId={sections.find(s => s.section_name === 'seminovas')?.collection_id || ''}
+                sectionName="seminovas"
+                visualSettings={sections.find(s => s.section_name === 'seminovas')}
+                loadProductsForSection={loadProductsForSection}
+              />
+            )}
             <DynamicTopBrandsSection />
             <DynamicTestimonialSection />
             <AffiliatesSection />

@@ -222,50 +222,6 @@ export const DynamicFeaturedSection = ({
             </div>
           )}
         </div>
-
-        {/* Benefits Section for Seminova */}
-        {sectionName === 'seminova' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div 
-                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Revisão Completa</h3>
-              <p className="text-muted-foreground text-sm">Todas as bikes passam por inspeção técnica de 67 pontos</p>
-            </div>
-            
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div 
-                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Garantia de 6 Meses</h3>
-              <p className="text-muted-foreground text-sm">Confiança total com garantia estendida</p>
-            </div>
-            
-            <div className="text-center p-6 bg-card rounded-lg">
-              <div 
-                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              </div>
-              <h3 className="font-bold mb-2">Parcelamento</h3>
-              <p className="text-muted-foreground text-sm">Até 12x sem juros no cartão</p>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

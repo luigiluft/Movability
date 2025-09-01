@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
 import { useSiteSections } from '@/hooks/useSiteSections';
-import { SeminovasSection } from '@/components/SeminovasSection';
+import { DynamicFeaturedSection } from '@/components/DynamicFeaturedSection';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
@@ -122,7 +122,7 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
       price: productPrice || 0,
       discount: discountPercent,
       isNew: new Date(product.created_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-      inStock: product.available !== false,
+      available: product.available !== false,
       hasPrice: productPrice !== null && productPrice !== undefined,
       tags: product.tags || [],
       vendor: product.vendor
@@ -220,7 +220,13 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     seminovas: () => (
       <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
-        <SeminovasSection />
+        <DynamicFeaturedSection
+          title="Coleção Seminova"
+          collectionId="" // Will be loaded from sections data
+          sectionName="seminovas"
+          visualSettings={{}}
+          loadProductsForSection={async () => formattedProducts.slice(0, 6).map(p => ({...p, available: p.available}))}
+        />
       </div>
     ),
     top_brands: () => (
@@ -338,7 +344,13 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
           
           <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
             {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
-            <SeminovasSection />
+            <DynamicFeaturedSection
+              title="Coleção Seminova"
+              collectionId=""
+              sectionName="seminovas"
+              visualSettings={{}}
+              loadProductsForSection={async () => formattedProducts.slice(0, 6).map(p => ({...p, available: p.available}))}
+            />
           </div>
 
           <div className={`relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
