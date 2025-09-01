@@ -49,24 +49,32 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
 
   const loadContent = async () => {
     try {
-      const { data: content, error } = await supabase
-        .from('site_content')
-        .select('field_key, value')
-        .eq('section', 'promotional_banner');
+      const { data: banners, error } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order')
+        .limit(1);
 
       if (error) throw error;
 
-      const contentMap: Record<string, string> = {};
-      content?.forEach(item => {
-        contentMap[item.field_key] = item.value || '';
-      });
-
-      setData({
-        banner_text: contentMap.title || 'Frete grátis para todo o Brasil em compras acima de R$ 500',
-        background_color: contentMap.background_color || '#000000',
-        text_color: contentMap.text_color || '#ffffff',
-        is_active: contentMap.is_active || 'true'
-      });
+      if (banners && banners.length > 0) {
+        const banner = banners[0];
+        setData({
+          banner_text: banner.title || 'Frete grátis para todo o Brasil em compras acima de R$ 500',
+          background_color: banner.background_color || '#000000',
+          text_color: banner.text_color || '#ffffff',
+          is_active: banner.is_active ? 'true' : 'false'
+        });
+      } else {
+        // Default values if no active banner exists
+        setData({
+          banner_text: 'Frete grátis para todo o Brasil em compras acima de R$ 500',
+          background_color: '#000000',
+          text_color: '#ffffff',
+          is_active: 'true'
+        });
+      }
     } catch (error) {
       console.error('Error loading promotional banner content:', error);
     }
@@ -75,35 +83,43 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   const handleSave = async () => {
     setIsLoading(true);
     try {
-      // Map data fields to correct field names for consistency
-      const fieldMapping = {
-        banner_text: 'title', // Use 'title' field consistently
-        background_color: 'background_color',
-        text_color: 'text_color',
-        is_active: 'is_active'
+      // First check if there's an existing active banner
+      const { data: existingBanners, error: fetchError } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order')
+        .limit(1);
+
+      if (fetchError) throw fetchError;
+
+      const bannerPayload = {
+        title: data.banner_text,
+        background_color: data.background_color,
+        text_color: data.text_color,
+        is_active: data.is_active === 'true',
+        sort_order: 0
       };
 
-      // Update each field directly to published site_content
-      for (const [localKey, value] of Object.entries(data)) {
-        const fieldKey = fieldMapping[localKey as keyof typeof fieldMapping] || localKey;
-        
+      if (existingBanners && existingBanners.length > 0) {
+        // Update existing banner
         const { error } = await supabase
-          .from('site_content')
-          .upsert({
-            key: `promotional_banner_${fieldKey}`,
-            value: value,
-            field_key: fieldKey,
-            section: 'promotional_banner',
-            is_active: true
-          }, {
-            onConflict: 'key'
-          });
+          .from('promotional_banners')
+          .update(bannerPayload)
+          .eq('id', existingBanners[0].id);
 
         if (error) throw error;
+      } else {
+        // Create new banner
+        const { error } = await supabase
+          .from('promotional_banners')
+          .insert(bannerPayload);
 
-        // Trigger the callback for real-time preview updates
-        onFieldUpdate(section.section_key, fieldKey, value);
+        if (error) throw error;
       }
+
+      // Trigger the callback for real-time preview updates
+      onFieldUpdate(section.section_key, 'promotional_banner', 'updated');
 
       toast({
         title: "✓ Publicado",

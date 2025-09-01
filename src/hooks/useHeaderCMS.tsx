@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useContentSync } from '@/hooks/useContentSync';
 
 interface PromotionalBanner {
   title: string;
@@ -36,9 +37,35 @@ export const useHeaderCMS = () => {
   const [banner, setBanner] = useState<PromotionalBanner | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Add real-time sync
+  const { triggerSync } = useContentSync({
+    onContentChange: () => {
+      loadHeaderData();
+      loadBannerData();
+    }
+  });
+
   useEffect(() => {
     loadHeaderData();
     loadBannerData();
+  }, []);
+
+  // Listen for promotional_banners changes
+  useEffect(() => {
+    const bannersChannel = supabase
+      .channel('promotional_banners_changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'promotional_banners'
+      }, () => {
+        loadBannerData();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(bannersChannel);
+    };
   }, []);
 
   const loadHeaderData = async () => {
