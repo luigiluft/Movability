@@ -907,7 +907,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      swap_section_order: {
+        Args: { section_id_1: string; section_id_2: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
