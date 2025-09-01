@@ -1,37 +1,33 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  Plus, 
-  Trash2, 
-  Copy, 
-  Eye, 
-  EyeOff, 
-  GripVertical,
-  Settings,
-  Type,
-  Image,
-  ChevronDown,
-  ChevronRight,
-  Building2,
-  Quote,
-  Mail,
-  MapPin,
-  Menu,
-  Star,
-  Package,
-  Recycle,
-  Megaphone,
-  Layout,
-  ArrowUp,
-  ArrowDown
-} from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { SectionPresetSelector } from './SectionPresetSelector';
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  ChevronUp, 
+  ChevronDown, 
+  Eye, 
+  EyeOff, 
+  Trash2, 
+  Package, 
+  Image, 
+  Navigation, 
+  Building2, 
+  MessageSquare, 
+  Mail, 
+  MapPin, 
+  Type,
+  Settings,
+  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Copy
+} from 'lucide-react';
 
 interface SiteSection {
   id: string;
@@ -72,33 +68,13 @@ export const SectionManager = ({
   onSidebarToggle
 }: SectionManagerProps) => {
   const { toast } = useToast();
-  const [deleteSection, setDeleteSection] = useState<SiteSection | null>(null);
 
-  const getSectionIcon = (sectionType: string, sectionKey?: string) => {
-    // Check for specific section keys first
-    switch (sectionKey) {
-      case 'header':
-        return Layout;
-      case 'navigation_menu':
-        return Menu;
-      case 'most_requested':
-        return Star;
-      case 'top_brands':
-        return Building2;
-      case 'seminovas':
-        return Recycle;
-      case 'promotional_banner':
-        return Megaphone;
-      default:
-        break;
-    }
-    
-    // Fallback to section type
+  const getSectionIcon = (sectionType: string) => {
     switch (sectionType) {
       case 'hero': return Image;
       case 'products': return Package;
       case 'brands': return Building2;
-      case 'testimonial': return Quote;
+      case 'testimonial': return MessageSquare;
       case 'newsletter': return Mail;
       case 'footer': return MapPin;
       case 'content': return Type;
@@ -117,194 +93,399 @@ export const SectionManager = ({
 
       toast({
         title: "✓ Status atualizado",
-        description: `Seção ${section.is_active ? 'desativada' : 'ativada'} e ao vivo.`,
+        description: `Seção ${section.is_active ? 'desativada' : 'ativada'} com sucesso.`,
       });
 
       onSectionsUpdate();
     } catch (error) {
       console.error('Error toggling section status:', error);
       toast({
-        title: "Erro",
+        title: "Erro ao alterar status",
         description: "Não foi possível alterar o status da seção.",
         variant: "destructive",
       });
     }
   };
 
-  const moveSectionUp = async (section: SiteSection, currentIndex: number) => {
+  const moveSectionUp = async (section: SiteSection) => {
+    const currentIndex = sections.findIndex(s => s.id === section.id);
     if (currentIndex === 0) return;
     
     try {
       const sectionAbove = sections[currentIndex - 1];
-      const tempOrder = section.sort_order;
       
-      // Use a temporary high value to avoid conflicts
-      const tempValue = 9999 + Date.now();
-      
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: tempValue })
-        .eq('id', section.id);
-        
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: tempOrder })
-        .eq('id', sectionAbove.id);
-        
+      // Swap sort orders
       await supabase
         .from('site_sections')
         .update({ sort_order: sectionAbove.sort_order })
         .eq('id', section.id);
+        
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: section.sort_order })
+        .eq('id', sectionAbove.id);
 
       toast({
         title: "✓ Seção movida",
-        description: "Alteração ao vivo no site.",
+        description: "Ordem atualizada com sucesso.",
       });
 
       onSectionsUpdate();
     } catch (error) {
       console.error('Error moving section up:', error);
       toast({
-        title: "Erro",
-        description: "Não foi possível mover a seção.",
+        title: "Erro ao mover seção",
+        description: "Não foi possível mover a seção para cima.",
         variant: "destructive",
       });
     }
   };
 
-  const moveSectionDown = async (section: SiteSection, currentIndex: number) => {
+  const moveSectionDown = async (section: SiteSection) => {
+    const currentIndex = sections.findIndex(s => s.id === section.id);
     if (currentIndex === sections.length - 1) return;
     
     try {
       const sectionBelow = sections[currentIndex + 1];
-      const tempOrder = section.sort_order;
       
-      // Use a temporary high value to avoid conflicts
-      const tempValue = 9999 + Date.now();
-      
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: tempValue })
-        .eq('id', section.id);
-        
-      await supabase
-        .from('site_sections')
-        .update({ sort_order: tempOrder })
-        .eq('id', sectionBelow.id);
-        
+      // Swap sort orders
       await supabase
         .from('site_sections')
         .update({ sort_order: sectionBelow.sort_order })
         .eq('id', section.id);
+        
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: section.sort_order })
+        .eq('id', sectionBelow.id);
 
       toast({
         title: "✓ Seção movida",
-        description: "Alteração ao vivo no site.",
+        description: "Ordem atualizada com sucesso.",
       });
 
       onSectionsUpdate();
     } catch (error) {
       console.error('Error moving section down:', error);
       toast({
-        title: "Erro",
-        description: "Não foi possível mover a seção.",
+        title: "Erro ao mover seção",
+        description: "Não foi possível mover a seção para baixo.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handlePresetSelection = async (preset: any) => {
+    try {
+      // Generate unique section key
+      const timestamp = Date.now();
+      const uniqueSectionKey = `${preset.section_key}_${timestamp}`;
+
+      // Create new section
+      const { data: newSection, error: sectionError } = await supabase
+        .from('site_sections')
+        .insert({
+          section_key: uniqueSectionKey,
+          section_title: preset.section_title,
+          section_type: preset.preset_type,
+          is_active: true,
+          sort_order: sections.length + 1
+        })
+        .select()
+        .single();
+
+      if (sectionError) throw sectionError;
+
+      // Create content fields for the new section
+      const fieldInserts = preset.fields.map((field: any, index: number) => ({
+        section_id: newSection.id,
+        field_key: field.field_key,
+        field_type: field.field_type,
+        field_label: field.field_label,
+        field_description: field.field_description || null,
+        is_required: field.is_required || false,
+        sort_order: index + 1
+      }));
+
+      const { error: fieldsError } = await supabase
+        .from('site_content_fields')
+        .insert(fieldInserts);
+
+      if (fieldsError) throw fieldsError;
+
+      // Create default content entries
+      const contentInserts = preset.fields.map((field: any) => ({
+        key: `${uniqueSectionKey}_${field.field_key}`,
+        value: field.default_value || '',
+        field_key: field.field_key,
+        section: uniqueSectionKey,
+        is_active: true
+      }));
+
+      const { error: contentError } = await supabase
+        .from('site_content')
+        .insert(contentInserts);
+
+      if (contentError) throw contentError;
+
+      await onSectionsUpdate();
+
+      toast({
+        title: "✓ Seção criada com sucesso",
+        description: `A seção "${preset.preset_name}" foi adicionada ao seu site.`,
+      });
+    } catch (error) {
+      console.error('Error creating section from preset:', error);
+      toast({
+        title: "Erro ao criar seção",
+        description: "Não foi possível criar a seção. Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const duplicateSection = async (section: SiteSection) => {
+    try {
+      const timestamp = Date.now();
+      const uniqueSectionKey = `${section.section_key}_copy_${timestamp}`;
+
+      // Create new section
+      const { data: newSection, error: sectionError } = await supabase
+        .from('site_sections')
+        .insert({
+          section_key: uniqueSectionKey,
+          section_title: `${section.section_title} (Cópia)`,
+          section_type: section.section_type,
+          is_active: false,
+          sort_order: sections.length + 1
+        })
+        .select()
+        .single();
+
+      if (sectionError) throw sectionError;
+
+      // Duplicate content fields
+      if (section.content_fields) {
+        const fieldInserts = section.content_fields.map((field, index) => ({
+          section_id: newSection.id,
+          field_key: field.field_key,
+          field_type: field.field_type,
+          field_label: field.field_label,
+          field_description: field.field_description || null,
+          is_required: field.is_required,
+          sort_order: index + 1
+        }));
+
+        const { error: fieldsError } = await supabase
+          .from('site_content_fields')
+          .insert(fieldInserts);
+
+        if (fieldsError) throw fieldsError;
+
+        // Duplicate content
+        const contentInserts = section.content_fields.map((field) => ({
+          key: `${uniqueSectionKey}_${field.field_key}`,
+          value: field.field_value,
+          field_key: field.field_key,
+          section: uniqueSectionKey,
+          is_active: true
+        }));
+
+        const { error: contentError } = await supabase
+          .from('site_content')
+          .insert(contentInserts);
+
+        if (contentError) throw contentError;
+      }
+
+      await onSectionsUpdate();
+
+      toast({
+        title: "✓ Seção duplicada",
+        description: `Cópia de "${section.section_title}" criada com sucesso.`,
+      });
+    } catch (error) {
+      console.error('Error duplicating section:', error);
+      toast({
+        title: "Erro ao duplicar seção",
+        description: "Não foi possível duplicar a seção. Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const deleteSection = async (section: SiteSection) => {
+    try {
+      // Delete content fields first (foreign key constraint)
+      const { error: fieldsError } = await supabase
+        .from('site_content_fields')
+        .delete()
+        .eq('section_id', section.id);
+
+      if (fieldsError) throw fieldsError;
+
+      // Delete site content
+      const { error: contentError } = await supabase
+        .from('site_content')
+        .delete()
+        .eq('section', section.section_key);
+
+      if (contentError) throw contentError;
+
+      // Delete section
+      const { error: sectionError } = await supabase
+        .from('site_sections')
+        .delete()
+        .eq('id', section.id);
+
+      if (sectionError) throw sectionError;
+
+      await onSectionsUpdate();
+
+      toast({
+        title: "✓ Seção excluída",
+        description: `A seção "${section.section_title}" foi removida.`,
+      });
+    } catch (error) {
+      console.error('Error deleting section:', error);
+      toast({
+        title: "Erro ao excluir seção",
+        description: "Não foi possível excluir a seção. Tente novamente.",
         variant: "destructive",
       });
     }
   };
 
   return (
-    <div className={`${sidebarCollapsed ? 'w-16' : 'w-[400px]'} border-r bg-card transition-all duration-300 flex flex-col`}>
-      {/* Header */}
-      <div className="p-4 border-b">
+    <div className={`${sidebarCollapsed ? 'w-16' : 'w-80'} bg-card border-r transition-all duration-200`}>
+      {/* Sidebar Header */}
+      <div className="p-4 border-b bg-background/50">
         <div className="flex items-center justify-between">
-          {!sidebarCollapsed && (
-            <div>
-              <h3 className="font-semibold">Seções do Site</h3>
-              <p className="text-sm text-muted-foreground">
-                {sections.length} seções • {sections.filter(s => s.is_active).length} ativas
-              </p>
-            </div>
-          )}
-          <Button
-            variant="ghost"
+          <div className={`${sidebarCollapsed ? 'hidden' : 'block'}`}>
+            <h3 className="text-lg font-semibold">Seções do Site</h3>
+            <p className="text-sm text-muted-foreground">
+              {sections.length} seções • {sections.filter(s => s.is_active).length} ativas
+            </p>
+          </div>
+          <Button 
+            variant="ghost" 
             size="sm"
             onClick={onSidebarToggle}
+            className="shrink-0"
           >
-            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </Button>
         </div>
+
+        {/* Add Section Button */}
+        {!sidebarCollapsed && (
+          <div className="mt-4">
+            <SectionPresetSelector onPresetSelect={handlePresetSelection} />
+          </div>
+        )}
       </div>
 
       {/* Sections List */}
       <ScrollArea className="flex-1">
-        <div className="p-3 space-y-2">
-          {sections.map((section, index) => {
+        <div className="p-2 space-y-2">
+          {sections.map((section) => {
             const Icon = getSectionIcon(section.section_type);
             const isSelected = selectedSection?.id === section.id;
             
             return (
-              <Card key={section.id} className={`${isSelected ? 'ring-2 ring-primary' : ''}`}>
+              <Card 
+                key={section.id}
+                className={`cursor-pointer transition-all hover:shadow-sm ${
+                  isSelected ? 'ring-2 ring-primary bg-primary/5' : ''
+                }`}
+                onClick={() => onSectionSelect(section)}
+              >
                 <CardContent className="p-3">
-                  <div className="flex items-center gap-3">
-                    {!sidebarCollapsed && <GripVertical className="w-4 h-4 text-muted-foreground cursor-move" />}
-                    {React.createElement(getSectionIcon(section.section_type, section.section_key), { className: "w-4 h-4 text-muted-foreground" })}
+                  <div className="flex items-start gap-3">
+                    <Icon className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
                     
                     {!sidebarCollapsed && (
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p 
-                            className="font-medium truncate cursor-pointer"
-                            onClick={() => onSectionSelect(section)}
-                          >
+                        <div className="flex items-center justify-between mb-1">
+                          <h4 className="font-medium text-sm truncate">
                             {section.section_title}
-                          </p>
-                          <div className="flex items-center gap-1">
-                            <Badge 
-                              variant={section.is_active ? "default" : "secondary"}
-                              className="text-xs"
-                            >
-                              {section.is_active ? 'Ao Vivo' : 'Inativo'}
-                            </Badge>
-                          </div>
+                          </h4>
+                          <Badge 
+                            variant={section.is_active ? "default" : "secondary"}
+                            className="text-xs shrink-0"
+                          >
+                            {section.is_active ? 'Ativo' : 'Inativo'}
+                          </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {section.content_fields?.length || 0} campos editáveis
+                        
+                        <p className="text-xs text-muted-foreground mb-2">
+                          {section.content_fields?.length || 0} campos • Tipo: {section.section_type}
                         </p>
                         
-                        {/* Section Actions */}
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => moveSectionUp(section, index)}
-                              disabled={index === 0}
-                              className="h-6 px-2 text-xs"
-                              title="Mover para cima"
-                            >
-                              <ArrowUp className="w-3 h-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => moveSectionDown(section, index)}
-                              disabled={index === sections.length - 1}
-                              className="h-6 px-2 text-xs"
-                              title="Mover para baixo"
-                            >
-                              <ArrowDown className="w-3 h-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => toggleSectionStatus(section)}
-                              className="h-6 px-2 text-xs"
-                              title={section.is_active ? 'Desativar' : 'Ativar'}
-                            >
-                              {section.is_active ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                            </Button>
-                          </div>
+                        {/* Action buttons */}
+                        <div className="flex items-center gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              moveSectionUp(section);
+                            }}
+                            disabled={sections.findIndex(s => s.id === section.id) === 0}
+                            className="h-7 w-7 p-0"
+                            title="Mover para cima"
+                          >
+                            <ChevronUp className="w-3 h-3" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              moveSectionDown(section);
+                            }}
+                            disabled={sections.findIndex(s => s.id === section.id) === sections.length - 1}
+                            className="h-7 w-7 p-0"
+                            title="Mover para baixo"
+                          >
+                            <ChevronDown className="w-3 h-3" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              duplicateSection(section);
+                            }}
+                            className="h-7 w-7 p-0"
+                            title="Duplicar seção"
+                          >
+                            <Copy className="w-3 h-3" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleSectionStatus(section);
+                            }}
+                            className="h-7 w-7 p-0"
+                            title={section.is_active ? "Ocultar seção" : "Mostrar seção"}
+                          >
+                            {section.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteSection(section);
+                            }}
+                            className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                            title="Excluir seção"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
                         </div>
                       </div>
                     )}

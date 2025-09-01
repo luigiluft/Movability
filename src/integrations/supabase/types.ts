@@ -510,6 +510,42 @@ export type Database = {
         }
         Relationships: []
       }
+      section_presets: {
+        Row: {
+          created_at: string | null
+          fields: Json
+          id: string
+          is_active: boolean | null
+          preset_name: string
+          preset_type: string
+          section_key: string
+          section_title: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          fields?: Json
+          id?: string
+          is_active?: boolean | null
+          preset_name: string
+          preset_type: string
+          section_key: string
+          section_title: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          fields?: Json
+          id?: string
+          is_active?: boolean | null
+          preset_name?: string
+          preset_type?: string
+          section_key?: string
+          section_title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       setup_status: {
         Row: {
           created_at: string
@@ -651,53 +687,102 @@ export type Database = {
       site_content: {
         Row: {
           alt_text: string | null
+          button_link: string | null
+          button_text: string | null
+          collection_id: string | null
           created_at: string
           description: string | null
+          display_style: string | null
           field_key: string | null
           field_type: string | null
           id: string
           is_active: boolean | null
           key: string
+          layout_style: string | null
           link_url: string | null
+          max_visible_items: number | null
           media_url: string | null
+          products_limit: number | null
           section: string | null
           section_id: string | null
+          selected_collections: string[] | null
+          show_add_to_cart: boolean | null
+          show_discount: boolean | null
+          show_icons: boolean | null
+          show_prices: boolean | null
+          show_quick_view: boolean | null
+          sort_order_setting: string | null
           updated_at: string
           value: string
         }
         Insert: {
           alt_text?: string | null
+          button_link?: string | null
+          button_text?: string | null
+          collection_id?: string | null
           created_at?: string
           description?: string | null
+          display_style?: string | null
           field_key?: string | null
           field_type?: string | null
           id?: string
           is_active?: boolean | null
           key: string
+          layout_style?: string | null
           link_url?: string | null
+          max_visible_items?: number | null
           media_url?: string | null
+          products_limit?: number | null
           section?: string | null
           section_id?: string | null
+          selected_collections?: string[] | null
+          show_add_to_cart?: boolean | null
+          show_discount?: boolean | null
+          show_icons?: boolean | null
+          show_prices?: boolean | null
+          show_quick_view?: boolean | null
+          sort_order_setting?: string | null
           updated_at?: string
           value: string
         }
         Update: {
           alt_text?: string | null
+          button_link?: string | null
+          button_text?: string | null
+          collection_id?: string | null
           created_at?: string
           description?: string | null
+          display_style?: string | null
           field_key?: string | null
           field_type?: string | null
           id?: string
           is_active?: boolean | null
           key?: string
+          layout_style?: string | null
           link_url?: string | null
+          max_visible_items?: number | null
           media_url?: string | null
+          products_limit?: number | null
           section?: string | null
           section_id?: string | null
+          selected_collections?: string[] | null
+          show_add_to_cart?: boolean | null
+          show_discount?: boolean | null
+          show_icons?: boolean | null
+          show_prices?: boolean | null
+          show_quick_view?: boolean | null
+          sort_order_setting?: string | null
           updated_at?: string
           value?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "site_content_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "site_content_section_id_fkey"
             columns: ["section_id"]

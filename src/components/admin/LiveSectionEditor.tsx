@@ -18,6 +18,8 @@ import { NavigationMenuSectionEditor } from './specialized/NavigationMenuSection
 import { MostRequestedSectionEditor } from './specialized/MostRequestedSectionEditor';
 import { PromotionalBannerSectionEditor } from './specialized/PromotionalBannerSectionEditor';
 import { AffiliatesSectionEditor } from './specialized/AffiliatesSectionEditor';
+import { StandardizedProductsSectionEditor } from './specialized/StandardizedProductsSectionEditor';
+import { StandardizedNavigationMenuEditor } from './specialized/StandardizedNavigationMenuEditor';
 import { 
   Type, 
   Image, 
@@ -70,16 +72,14 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
       return <HeaderSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'navigation_menu':
-      return <NavigationMenuSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'hero':
       return <HeroSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
     
     case 'most_requested':
-      return <MostRequestedSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
-      
     case 'seminovas':
-      return <SeminovasSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      return <StandardizedProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
       
     case 'top_brands':
       return <BrandsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
@@ -98,6 +98,21 @@ export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorP
       return <FooterSectionEditor section={section} onFieldUpdate={handleFieldUpdate} />;
       
     default:
+      // Check if it's a products section by type or key pattern
+      if (section.section_type === 'products' || 
+          section.section_key.includes('produtos') || 
+          section.section_key.includes('products') ||
+          section.section_key.includes('mais_solicitados') ||
+          section.section_key.includes('seminovas') ||
+          section.section_key.includes('products_section')) {
+        return <StandardizedProductsSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      }
+      
+      // Navigation sections
+      if (section.section_type === 'navigation') {
+        return <StandardizedNavigationMenuEditor section={section} onFieldUpdate={onFieldUpdate} />;
+      }
+      
       return <ContentSectionEditor section={section} onFieldUpdate={onFieldUpdate} />;
   }
 };
