@@ -18,16 +18,7 @@ import Contact from "./pages/Contact";
 import Support from "./pages/Support";
 import News from "./pages/News";
 import NewsArticle from "./pages/NewsArticle";
-import HowToBuy from "./pages/HowToBuy";
-import VerificationProcess from "./pages/VerificationProcess";
-import Shipping from "./pages/Shipping";
-import SpecializedServices from "./pages/SpecializedServices";
-import WhyChooseUs from "./pages/WhyChooseUs";
-import Careers from "./pages/Careers";
-import TermsOfService from "./pages/TermsOfService";
-import Blog from "./pages/Blog";
-import HelpCenter from "./pages/HelpCenter";
-import FindYourBike from "./pages/FindYourBike";
+import Institutional from "./pages/Institutional";
 
 // Component to render collection page using Search with collection filter
 const CollectionPage = () => {
@@ -51,18 +42,8 @@ const AppWithAutoSync = () => {
       <Route path="/suporte" element={<Support />} />
       <Route path="/noticias" element={<News />} />
       <Route path="/noticia/:slug" element={<NewsArticle />} />
-      
       {/* Institutional Pages */}
-      <Route path="/como-comprar" element={<HowToBuy />} />
-      <Route path="/processo-verificacao" element={<VerificationProcess />} />
-      <Route path="/como-enviamos" element={<Shipping />} />
-      <Route path="/servicos-especializados" element={<SpecializedServices />} />
-      <Route path="/por-que-escolher" element={<WhyChooseUs />} />
-      <Route path="/trabalhe-conosco" element={<Careers />} />
-      <Route path="/termos-de-servico" element={<TermsOfService />} />
-      <Route path="/blog" element={<Blog />} />
-      <Route path="/central-de-ajuda" element={<HelpCenter />} />
-      <Route path="/encontrar-sua-bike" element={<FindYourBike />} />
+      <Route path="/institucional" element={<Institutional />} />
       
       {/* Product filters redirect to search with parameters */}
       <Route path="/ofertas-do-dia" element={<Search />} />
