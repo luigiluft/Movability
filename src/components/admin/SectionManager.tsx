@@ -124,10 +124,12 @@ export const SectionManager = ({
       
       // Swap the sort_order values using transaction-safe approach
       const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
+      const originalSectionOrder = section.sort_order;
+      const originalAboveOrder = sectionAbove.sort_order;
       
       await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionAbove.id);  
-      await supabase.from('site_sections').update({ sort_order: sectionAbove.sort_order }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: originalSectionOrder }).eq('id', sectionAbove.id);  
+      await supabase.from('site_sections').update({ sort_order: originalAboveOrder }).eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -162,10 +164,12 @@ export const SectionManager = ({
       
       // Swap the sort_order values using transaction-safe approach
       const tempOrder = -Math.random() * 10000; // Use larger negative number to avoid conflicts
+      const originalSectionOrder = section.sort_order;
+      const originalBelowOrder = sectionBelow.sort_order;
       
       await supabase.from('site_sections').update({ sort_order: tempOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: section.sort_order }).eq('id', sectionBelow.id);
-      await supabase.from('site_sections').update({ sort_order: sectionBelow.sort_order }).eq('id', section.id);
+      await supabase.from('site_sections').update({ sort_order: originalSectionOrder }).eq('id', sectionBelow.id);
+      await supabase.from('site_sections').update({ sort_order: originalBelowOrder }).eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
