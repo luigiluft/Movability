@@ -26,15 +26,24 @@ const Header = () => {
   const loadBanner = async () => {
     try {
       const { data } = await supabase
-        .from('promotional_banners')
-        .select('*')
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true })
-        .limit(1)
-        .single();
+        .from('site_content_new')
+        .select('field_key, field_value')
+        .eq('section_key', 'promotional_banner');
 
-      if (data) {
-        setBanner(data);
+      if (data && data.length > 0) {
+        const bannerData: Record<string, string> = {};
+        data.forEach(item => {
+          bannerData[item.field_key] = item.field_value || '';
+        });
+
+        if (bannerData.is_active === 'true') {
+          setBanner({
+            title: bannerData.title || '',
+            background_color: bannerData.background_color || '#000000',
+            text_color: bannerData.text_color || '#ffffff',
+            is_active: true
+          });
+        }
       }
     } catch (error) {
       console.error('Error loading banner:', error);

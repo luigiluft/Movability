@@ -160,22 +160,15 @@ export const TestimonialSectionEditor = ({ section, onFieldUpdate }: Testimonial
           </div>
         </div>
 
-        {/* Preview */}
+        {/* Info Card */}
         <div className="border rounded-lg p-6 bg-muted/20">
-          <h4 className="font-medium mb-4 flex items-center gap-2">
-            <Quote className="w-4 h-4" />
-            Preview
-          </h4>
-          <div className="text-center space-y-4">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              {data.section_label}
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
             </p>
-            <blockquote className="text-lg md:text-xl font-medium leading-relaxed">
-              "{data.quote}"
-            </blockquote>
-            <cite className="text-muted-foreground">
-              — {data.source}
-            </cite>
+            <p className="text-xs text-muted-foreground">
+              Configure depoimentos, citações da imprensa ou testemunhos
+            </p>
           </div>
         </div>
 

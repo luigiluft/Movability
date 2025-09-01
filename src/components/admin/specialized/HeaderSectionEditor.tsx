@@ -121,46 +121,16 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
         </CardContent>
       </Card>
 
-      {/* Preview */}
+      {/* Info Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Preview do Header</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg p-4 bg-background">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                {getFieldValue('logo_url') ? (
-                  <img 
-                    src={getFieldValue('logo_url')} 
-                    alt="Logo" 
-                    className="h-8 w-auto"
-                  />
-                ) : (
-                  <div className="h-8 w-24 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
-                    Logo
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-4 text-sm">
-                {getFieldValue('show_language') === 'true' && (
-                  <span className="text-muted-foreground">
-                    {getFieldValue('language_display') || 'PT | BR'}
-                  </span>
-                )}
-                {getFieldValue('show_admin_link') === 'true' && (
-                  <span className="text-muted-foreground">⚙️</span>
-                )}
-                <span className="text-muted-foreground">👤</span>
-                <span className="text-muted-foreground">🛒</span>
-                <button className="px-3 py-1 border rounded text-sm">
-                  {getFieldValue('login_button_text') || 'Entrar'}
-                </button>
-              </div>
-            </div>
-            <div className="mt-3 p-2 bg-muted rounded text-sm text-muted-foreground">
-              {getFieldValue('search_placeholder') || 'O que você está procurando?'}
-            </div>
+        <CardContent className="pt-6">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Salve as alterações para ver as mudanças aplicadas no header do site
+            </p>
           </div>
         </CardContent>
       </Card>

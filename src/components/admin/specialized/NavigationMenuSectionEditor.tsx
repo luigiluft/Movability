@@ -122,46 +122,16 @@ export const NavigationMenuSectionEditor = ({ section, onFieldUpdate }: Navigati
         </CardContent>
       </Card>
 
-      {/* Preview */}
+      {/* Info Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Preview da Navegação</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg p-4 bg-background">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-sm font-medium">🔍 Coleções</span>
-            </div>
-            
-            <div className={`flex gap-2 ${getFieldValue('scroll_enabled') === 'true' ? 'overflow-x-auto' : 'flex-wrap'}`}>
-              {getFieldValue('show_all_collections') === 'true' && (
-                <button className="px-3 py-1 bg-primary text-primary-foreground rounded text-sm whitespace-nowrap">
-                  Todos
-                </button>
-              )}
-              
-              {/* Real collection buttons */}
-              {loading ? (
-                Array.from({ length: 4 }).map((_, index) => (
-                  <div key={index} className="px-3 py-1 bg-muted rounded text-sm animate-pulse h-7 w-20"></div>
-                ))
-              ) : (
-                collections.slice(0, parseInt(getFieldValue('max_items_display')) || 8).map((collection, index) => (
-                  <button 
-                    key={collection.id || index}
-                    className="px-3 py-1 border rounded text-sm whitespace-nowrap hover:bg-muted"
-                  >
-                    {collection.name}
-                  </button>
-                ))
-              )}
-            </div>
-            
-            {getFieldValue('scroll_enabled') === 'true' && (
-              <p className="text-xs text-muted-foreground mt-2">
-                ← Deslize para ver mais coleções →
-              </p>
-            )}
+        <CardContent className="pt-6">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {loading ? 'Carregando coleções...' : `${collections.length} coleções disponíveis`}
+            </p>
           </div>
         </CardContent>
       </Card>

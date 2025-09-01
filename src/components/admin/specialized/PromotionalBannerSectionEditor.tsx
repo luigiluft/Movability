@@ -50,20 +50,19 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   const loadContent = async () => {
     try {
       const { data: content, error } = await supabase
-        .from('site_content')
-        .select('field_key, value')
-        .eq('section_id', section.id)
-        .eq('is_active', true);
+        .from('site_content_new')
+        .select('field_key, field_value')
+        .eq('section_key', section.section_key);
 
       if (error) throw error;
 
       const contentMap: Record<string, string> = {};
       content?.forEach(item => {
-        contentMap[item.field_key] = item.value;
+        contentMap[item.field_key] = item.field_value || '';
       });
 
       setData({
-        banner_text: contentMap.banner_text || 'Frete grátis para todo o Brasil em compras acima de R$ 500',
+        banner_text: contentMap.title || 'Frete grátis para todo o Brasil em compras acima de R$ 500',
         background_color: contentMap.background_color || '#000000',
         text_color: contentMap.text_color || '#ffffff',
         is_active: contentMap.is_active || 'true'
@@ -76,18 +75,29 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   const handleSave = async () => {
     setIsLoading(true);
     try {
-      // Update each field in site_content
-      for (const [fieldKey, value] of Object.entries(data)) {
+      // Map data fields to correct field names for consistency
+      const fieldMapping = {
+        banner_text: 'title', // Use 'title' field consistently
+        background_color: 'background_color',
+        text_color: 'text_color',
+        is_active: 'is_active'
+      };
+
+      // Update each field in site_content_new
+      for (const [localKey, value] of Object.entries(data)) {
+        const fieldKey = fieldMapping[localKey as keyof typeof fieldMapping] || localKey;
+        
         const { error } = await supabase
-          .from('site_content')
+          .from('site_content_new')
           .upsert({
-            section_id: section.id,
-            key: fieldKey,
+            section_key: section.section_key,
             field_key: fieldKey,
-            value: value,
-            is_active: true
+            field_value: value,
+            field_label: fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1).replace('_', ' '),
+            field_type: fieldKey.includes('color') ? 'color' : fieldKey === 'is_active' ? 'boolean' : 'text',
+            sort_order: 0
           }, {
-            onConflict: 'section_id,field_key'
+            onConflict: 'section_key,field_key'
           });
 
         if (error) throw error;
@@ -211,27 +221,17 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         </CardContent>
       </Card>
 
-      {/* Preview */}
+      {/* Info Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Preview do Banner</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {data.is_active === 'true' ? (
-            <div 
-              className="w-full py-3 px-4 text-center text-sm font-medium rounded-lg"
-              style={{
-                backgroundColor: data.background_color,
-                color: data.text_color
-              }}
-            >
-              {data.banner_text || 'Texto do banner aparecerá aqui'}
-            </div>
-          ) : (
-            <div className="w-full py-3 px-4 text-center text-sm text-muted-foreground bg-muted rounded-lg">
-              Banner desativado - não será exibido no site
-            </div>
-          )}
+        <CardContent className="pt-6">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Salve as alterações para aplicá-las ao site
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

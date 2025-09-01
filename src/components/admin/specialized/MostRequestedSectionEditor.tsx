@@ -121,37 +121,16 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
         </CardContent>
       </Card>
 
-      {/* Preview */}
+      {/* Info Card */}
       <Card>
-        <CardHeader>
-          <CardTitle>Preview da Seção</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg p-6 bg-background">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold">
-                {getFieldValue('title') || 'Mais Solicitados'}
-              </h2>
-              {getFieldValue('button_text') && (
-                <button className="text-primary font-semibold hover:text-primary/80">
-                  {getFieldValue('button_text')}
-                </button>
-              )}
-            </div>
-
-            {getFieldValue('show_collection_nav') === 'true' && (
-              <div className="mb-6 p-3 bg-muted rounded">
-                <p className="text-sm text-muted-foreground">🔍 Navegação de Coleções</p>
-              </div>
-            )}
-
-            <div className="grid grid-cols-3 gap-4">
-              {Array.from({ length: Math.min(parseInt(getFieldValue('products_limit')) || 6, 6) }).map((_, index) => (
-                <div key={index} className="aspect-square bg-muted rounded flex items-center justify-center">
-                  <span className="text-muted-foreground text-sm">Produto {index + 1}</span>
-                </div>
-              ))}
-            </div>
+        <CardContent className="pt-6">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Seção configurada para mostrar {getFieldValue('products_limit') || '6'} produtos
+            </p>
           </div>
         </CardContent>
       </Card>

@@ -151,23 +151,15 @@ export const NewsletterSectionEditor = ({ section, onFieldUpdate }: NewsletterSe
           </div>
         </div>
 
-        {/* Preview */}
+        {/* Info Card */}
         <div className="border rounded-lg p-4 bg-muted/20">
-          <h4 className="font-medium mb-3 flex items-center gap-2">
-            <Mail className="w-4 h-4" />
-            Preview
-          </h4>
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 bg-primary/10 rounded-full px-4 py-2">
-              <Gift className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Clube Exclusivo de Ciclistas</span>
-            </div>
-            <h3 className="text-2xl font-bold">{data.title}</h3>
-            <p className="text-muted-foreground">{data.subtitle}</p>
-            <div className="flex gap-2 max-w-md mx-auto">
-              <Input placeholder="Digite seu melhor email" className="flex-1" />
-              <Button>{data.button_text}</Button>
-            </div>
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Configure o conteúdo da seção de newsletter do site
+            </p>
           </div>
         </div>
 

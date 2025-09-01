@@ -221,30 +221,15 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
           </div>
         </div>
 
-        {/* Preview */}
+        {/* Info Card */}
         <div className="border rounded-lg p-4 bg-muted/20">
-          <h4 className="font-medium mb-3">Preview</h4>
-          <div className="space-y-3 text-sm">
-            <p className="text-muted-foreground">{data.company_description}</p>
-            <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4" />
-              <span>{data.phone}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" />
-              <span>{data.address}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              <span>{data.hours}</span>
-            </div>
-            {(data.instagram_url || data.youtube_url || data.linkedin_url) && (
-              <div className="flex gap-2 pt-2">
-                {data.instagram_url && <Instagram className="w-4 h-4 text-muted-foreground" />}
-                {data.youtube_url && <Youtube className="w-4 h-4 text-muted-foreground" />}
-                {data.linkedin_url && <Linkedin className="w-4 h-4 text-muted-foreground" />}
-              </div>
-            )}
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              ✨ As alterações aparecerão automaticamente no preview global abaixo
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Configure as informações de contato que aparecerão no rodapé do site
+            </p>
           </div>
         </div>
 
