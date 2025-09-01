@@ -191,10 +191,7 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         <div className="border rounded-lg p-4 bg-muted/20">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground">
-              ✨ As alterações aparecerão automaticamente no preview e no site
-            </p>
-            <p className="text-xs text-muted-foreground">
-              O banner promocional aparece no topo de todas as páginas
+              💡 Alterações são salvas automaticamente e aparecem no preview em tempo real
             </p>
           </div>
         </div>

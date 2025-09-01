@@ -120,96 +120,82 @@ export const AffiliatesSectionEditor = ({ section, onFieldUpdate }: AffiliatesSe
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <CardTitle>Seção de Afiliados</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Configure a seção do programa de afiliados
-              </p>
-            </div>
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Users className="w-5 h-5 text-primary" />
           </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Title */}
           <div>
-            <Label htmlFor="title">Título da Seção</Label>
+            <CardTitle>Seção de Afiliados</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Configure a seção do programa de afiliados
+            </p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Title */}
+        <div>
+          <Label htmlFor="title">Título da Seção</Label>
+          <Input
+            id="title"
+            value={data.title}
+            onChange={(e) => handleFieldChange('title', e.target.value)}
+            placeholder="Programa de Afiliados"
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <Label htmlFor="description">Descrição</Label>
+          <Textarea
+            id="description"
+            value={data.description}
+            onChange={(e) => handleFieldChange('description', e.target.value)}
+            placeholder="Descrição do programa de afiliados..."
+            rows={4}
+          />
+        </div>
+
+        {/* Button Settings */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="button_text">Texto do Botão</Label>
             <Input
-              id="title"
-              value={data.title}
-              onChange={(e) => handleFieldChange('title', e.target.value)}
-              placeholder="Programa de Afiliados"
+              id="button_text"
+              value={data.button_text}
+              onChange={(e) => handleFieldChange('button_text', e.target.value)}
+              placeholder="Saiba Mais"
             />
           </div>
 
-          {/* Description */}
           <div>
-            <Label htmlFor="description">Descrição</Label>
-            <Textarea
-              id="description"
-              value={data.description}
-              onChange={(e) => handleFieldChange('description', e.target.value)}
-              placeholder="Descrição do programa de afiliados..."
-              rows={4}
+            <Label htmlFor="button_link">Link do Botão</Label>
+            <Input
+              id="button_link"
+              value={data.button_link}
+              onChange={(e) => handleFieldChange('button_link', e.target.value)}
+              placeholder="/afiliados"
             />
           </div>
+        </div>
 
-          {/* Button Settings */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="button_text">Texto do Botão</Label>
-              <Input
-                id="button_text"
-                value={data.button_text}
-                onChange={(e) => handleFieldChange('button_text', e.target.value)}
-                placeholder="Saiba Mais"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="button_link">Link do Botão</Label>
-              <Input
-                id="button_link"
-                value={data.button_link}
-                onChange={(e) => handleFieldChange('button_link', e.target.value)}
-                placeholder="/afiliados"
-              />
-            </div>
+        {/* Info Card */}
+        <div className="border rounded-lg p-4 bg-muted/20">
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              💡 Alterações são salvas automaticamente e aparecem no preview em tempo real
+            </p>
           </div>
+        </div>
 
-          {/* Save Button */}
-          <Button onClick={handleSave} disabled={isLoading} className="w-full gap-2">
-            <Save className="w-4 h-4" />
-            {isLoading ? 'Salvando...' : 'Salvar Alterações'}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* Preview */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Preview da Seção</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-gradient-to-br from-primary/5 to-secondary/5 rounded-lg p-8 text-center">
-            <div className="max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold mb-4">{data.title}</h2>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                {data.description}
-              </p>
-              <Button className="gap-2">
-                <Users className="w-4 h-4" />
-                {data.button_text}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        {/* Save Button */}
+        <Button onClick={handleSave} disabled={isLoading} className="w-full gap-2">
+          <Save className="w-4 h-4" />
+          {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+        </Button>
+      </CardContent>
+    </Card>
   );
 };

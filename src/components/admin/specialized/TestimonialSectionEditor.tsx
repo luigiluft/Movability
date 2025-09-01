@@ -161,13 +161,10 @@ export const TestimonialSectionEditor = ({ section, onFieldUpdate }: Testimonial
         </div>
 
         {/* Info Card */}
-        <div className="border rounded-lg p-6 bg-muted/20">
+        <div className="border rounded-lg p-4 bg-muted/20">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground">
-              ✨ As alterações aparecerão automaticamente no preview global abaixo
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Configure depoimentos, citações da imprensa ou testemunhos
+              💡 Alterações são salvas automaticamente e aparecem no preview em tempo real
             </p>
           </div>
         </div>
