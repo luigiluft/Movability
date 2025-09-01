@@ -177,6 +177,21 @@ export const HeroSlideEditor = ({ onClose }: HeroSlideEditorProps) => {
 
   return (
     <div className="h-full flex flex-col">
+      {/* Mensagem educativa sobre o preview */}
+      <Card className="border-0 shadow-none bg-muted/30 mb-4">
+        <CardContent className="p-4">
+          <div className="flex items-start space-x-3">
+            <div className="text-2xl">💡</div>
+            <div>
+              <h4 className="font-medium text-primary mb-1">Preview em Tempo Real</h4>
+              <p className="text-sm text-muted-foreground">
+                Todas as alterações de slides aparecem automaticamente no preview da página à direita. 
+                👉 Olhe para o lado direito da tela para ver como ficará no site oficial.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
       {/* Header */}
       <CardHeader className="pb-4 border-b">
         <div className="flex items-center justify-between">
