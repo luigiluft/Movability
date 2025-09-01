@@ -122,13 +122,13 @@ export const SectionManager = ({
       
       const sectionAbove = allSections[currentIndex - 1];
       
-      // Simple direct swap without temporary values
-      const sectionNewOrder = sectionAbove.sort_order;
-      const aboveNewOrder = section.sort_order;
-      
-      // Update both sections in the correct order
-      await supabase.from('site_sections').update({ sort_order: sectionNewOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: aboveNewOrder }).eq('id', sectionAbove.id);
+      // Use atomic RPC function to swap sections
+      const { error } = await supabase.rpc('swap_section_order', {
+        section_id_1: section.id,
+        section_id_2: sectionAbove.id
+      });
+
+      if (error) throw error;
 
       toast({
         title: "✓ Seção movida",
@@ -161,13 +161,13 @@ export const SectionManager = ({
       
       const sectionBelow = allSections[currentIndex + 1];
       
-      // Simple direct swap without temporary values
-      const sectionNewOrder = sectionBelow.sort_order;
-      const belowNewOrder = section.sort_order;
-      
-      // Update both sections in the correct order
-      await supabase.from('site_sections').update({ sort_order: sectionNewOrder }).eq('id', section.id);
-      await supabase.from('site_sections').update({ sort_order: belowNewOrder }).eq('id', sectionBelow.id);
+      // Use atomic RPC function to swap sections
+      const { error } = await supabase.rpc('swap_section_order', {
+        section_id_1: section.id,
+        section_id_2: sectionBelow.id
+      });
+
+      if (error) throw error;
 
       toast({
         title: "✓ Seção movida",
