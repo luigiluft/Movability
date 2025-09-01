@@ -42,7 +42,7 @@ const Index = () => {
   } = useProductFilter();
 
   // Load header and banner data from CMS
-  const { headerData, banner, loading: headerLoading } = useHeaderCMS('published');
+  const { headerData, banner, loading: headerLoading } = useHeaderCMS();
 
   // Format products for display with fallback image
   const formattedProducts = products.map(product => {

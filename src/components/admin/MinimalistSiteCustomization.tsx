@@ -60,7 +60,7 @@ export const MinimalistSiteCustomization = () => {
     setLoading(true);
     try {
       const { data: sectionsData, error: sectionsError } = await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .select('*')
         .order('sort_order');
 
@@ -69,14 +69,23 @@ export const MinimalistSiteCustomization = () => {
       const sectionsWithContent = await Promise.all(
         (sectionsData || []).map(async (section) => {
           const { data: contentData } = await supabase
-            .from('site_content_new')
+            .from('site_content')
             .select('*')
-            .eq('section_key', section.section_key)
-            .order('sort_order');
+            .eq('section', section.section_key)
+            .order('key');
 
           return {
             ...section,
-            content_fields: contentData || []
+            content_fields: (contentData || []).map(item => ({
+              id: item.id,
+              field_key: item.field_key || item.key,
+              field_type: item.field_type || 'text',
+              field_label: item.field_key || item.key,
+              field_value: item.value,
+              field_description: item.description,
+              is_required: false,
+              sort_order: 0
+            }))
           };
         })
       );
@@ -96,11 +105,18 @@ export const MinimalistSiteCustomization = () => {
 
   const handleSectionUpdate = async (sectionKey: string, fieldKey: string, value: string) => {
     try {
+      // Save directly to published site_content
       const { error } = await supabase
-        .from('site_content_new')
-        .update({ field_value: value })
-        .eq('section_key', sectionKey)
-        .eq('field_key', fieldKey);
+        .from('site_content')
+        .upsert({
+          key: `${sectionKey}_${fieldKey}`,
+          value: value,
+          field_key: fieldKey,
+          section: sectionKey,
+          is_active: true
+        }, { 
+          onConflict: 'key'
+        });
 
       if (error) throw error;
 
@@ -121,8 +137,8 @@ export const MinimalistSiteCustomization = () => {
       setRefreshKey(prev => prev + 1);
 
       toast({
-        title: "Conteúdo atualizado",
-        description: "As alterações foram salvas e o preview foi atualizado.",
+        title: "✓ Publicado",
+        description: "Alteração salva e ao vivo no site.",
       });
     } catch (error) {
       console.error('Error updating section:', error);

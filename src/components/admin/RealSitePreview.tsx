@@ -52,8 +52,8 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   const { products, loading: productsLoading } = useProductFilter();
   const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
   
-  // Use the same header CMS hook as the real homepage - but in draft mode for preview
-  const { headerData, banner, loading: headerLoading } = useHeaderCMS('draft');
+  // Use the same header CMS hook as the real homepage
+  const { headerData, banner, loading: headerLoading } = useHeaderCMS();
 
   useEffect(() => {
     loadHeroSlides();

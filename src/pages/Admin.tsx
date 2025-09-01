@@ -17,7 +17,6 @@ import { ContentManagement } from '@/components/admin/ContentManagement';
 import { AppearanceCustomization } from '@/components/AppearanceCustomization';
 import { CustomersManagement } from '@/components/CustomersManagement';
 import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
-import { PublishManager } from '@/components/admin/PublishManager';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -340,9 +339,6 @@ const Admin = () => {
 
       case 'appearance':
         return <AppearanceCustomization />;
-
-      case 'publish':
-        return <PublishManager />;
 
       case 'debug':
         return <DebugConsole />;

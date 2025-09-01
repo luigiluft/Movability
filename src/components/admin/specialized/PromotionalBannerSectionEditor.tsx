@@ -50,15 +50,15 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
   const loadContent = async () => {
     try {
       const { data: content, error } = await supabase
-        .from('site_content_new')
-        .select('field_key, field_value')
-        .eq('section_key', section.section_key);
+        .from('site_content')
+        .select('field_key, value')
+        .eq('section', 'promotional_banner');
 
       if (error) throw error;
 
       const contentMap: Record<string, string> = {};
       content?.forEach(item => {
-        contentMap[item.field_key] = item.field_value || '';
+        contentMap[item.field_key] = item.value || '';
       });
 
       setData({
@@ -83,21 +83,20 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         is_active: 'is_active'
       };
 
-      // Update each field in site_content_new
+      // Update each field directly to published site_content
       for (const [localKey, value] of Object.entries(data)) {
         const fieldKey = fieldMapping[localKey as keyof typeof fieldMapping] || localKey;
         
         const { error } = await supabase
-          .from('site_content_new')
+          .from('site_content')
           .upsert({
-            section_key: section.section_key,
+            key: `promotional_banner_${fieldKey}`,
+            value: value,
             field_key: fieldKey,
-            field_value: value,
-            field_label: fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1).replace('_', ' '),
-            field_type: fieldKey.includes('color') ? 'color' : fieldKey === 'is_active' ? 'boolean' : 'text',
-            sort_order: 0
+            section: 'promotional_banner',
+            is_active: true
           }, {
-            onConflict: 'section_key,field_key'
+            onConflict: 'key'
           });
 
         if (error) throw error;
@@ -107,8 +106,8 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
       }
 
       toast({
-        title: "Sucesso",
-        description: "Banner promocional atualizado com sucesso",
+        title: "✓ Publicado",
+        description: "Banner ao vivo no site.",
       });
     } catch (error) {
       console.error('Error saving promotional banner:', error);

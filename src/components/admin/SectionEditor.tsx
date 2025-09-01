@@ -57,20 +57,26 @@ export const SectionEditor = ({ section, onUpdate }: SectionEditorProps) => {
   const saveSection = async () => {
     setLoading(true);
     try {
-      // Update each content field individually  
+      // Update each content field directly to published site_content  
       await Promise.all(
         Object.entries(fieldValues).map(([fieldKey, fieldValue]) => 
           supabase
-            .from('site_content_new')
-            .update({ field_value: fieldValue })
-            .eq('section_key', section.section_key)
-            .eq('field_key', fieldKey)
+            .from('site_content')
+            .upsert({
+              key: `${section.section_key}_${fieldKey}`,
+              value: fieldValue,
+              field_key: fieldKey,
+              section: section.section_key,
+              is_active: true
+            }, { 
+              onConflict: 'key'
+            })
         )
       );
 
       toast({
-        title: 'Seção salva!',
-        description: `${section.section_title} foi atualizada com sucesso.`,
+        title: '✓ Publicado',
+        description: `${section.section_title} salva e ao vivo no site.`,
       });
 
       onUpdate();

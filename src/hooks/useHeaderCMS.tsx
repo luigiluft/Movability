@@ -23,7 +23,8 @@ interface BannerData {
   is_active: boolean;
 }
 
-export const useHeaderCMS = (mode: 'draft' | 'published' = 'published') => {
+// Simplified - no more dual mode, always published
+export const useHeaderCMS = () => {
   const [headerData, setHeaderData] = useState<HeaderData>({
     searchPlaceholder: "O que você está procurando?",
     languageDisplay: "PT | BR", 
@@ -38,56 +39,31 @@ export const useHeaderCMS = (mode: 'draft' | 'published' = 'published') => {
   useEffect(() => {
     loadHeaderData();
     loadBannerData();
-  }, [mode]);
+  }, []);
 
   const loadHeaderData = async () => {
     try {
-      if (mode === 'draft') {
-        // Load from site_content_new
-        const { data, error } = await supabase
-          .from('site_content_new')
-          .select('*')
-          .eq('section_key', 'header');
+      // Load from site_content (published)
+      const { data, error } = await supabase
+        .from('site_content')
+        .select('*')
+        .eq('section', 'header');
 
-        if (error) throw error;
+      if (error) throw error;
 
-        if (data && data.length > 0) {
-          const headerContent: Record<string, string> = {};
-          data.forEach(item => {
-            headerContent[item.field_key] = item.field_value || '';
-          });
+      if (data && data.length > 0) {
+        const headerContent: Record<string, string> = {};
+        data.forEach(item => {
+          headerContent[item.field_key || item.key] = item.value;
+        });
 
-          setHeaderData({
-            searchPlaceholder: headerContent.search_placeholder || "O que você está procurando?",
-            languageDisplay: headerContent.language_display || "PT | BR",
-            loginButtonText: headerContent.login_button_text || "Entrar",
-            showAdminLink: headerContent.show_admin_link !== 'false',
-            showLanguage: headerContent.show_language_selector !== 'false'
-          });
-        }
-      } else {
-        // Load from site_content (published)
-        const { data, error } = await supabase
-          .from('site_content')
-          .select('*')
-          .eq('section', 'header');
-
-        if (error) throw error;
-
-        if (data && data.length > 0) {
-          const headerContent: Record<string, string> = {};
-          data.forEach(item => {
-            headerContent[item.field_key || item.key] = item.value;
-          });
-
-          setHeaderData({
-            searchPlaceholder: headerContent.search_placeholder || "O que você está procurando?",
-            languageDisplay: headerContent.language_display || "PT | BR", 
-            loginButtonText: headerContent.login_button_text || "Entrar",
-            showAdminLink: headerContent.show_admin_link !== 'false',
-            showLanguage: headerContent.show_language_selector !== 'false'
-          });
-        }
+        setHeaderData({
+          searchPlaceholder: headerContent.search_placeholder || "O que você está procurando?",
+          languageDisplay: headerContent.language_display || "PT | BR", 
+          loginButtonText: headerContent.login_button_text || "Entrar",
+          showAdminLink: headerContent.show_admin_link !== 'false',
+          showLanguage: headerContent.show_language_selector !== 'false'
+        });
       }
     } catch (error) {
       console.error('Error loading header data:', error);
@@ -96,57 +72,26 @@ export const useHeaderCMS = (mode: 'draft' | 'published' = 'published') => {
 
   const loadBannerData = async () => {
     try {
-      if (mode === 'draft') {
-        // Load from site_content_new
-        const { data, error } = await supabase
-          .from('site_content_new')
-          .select('*')
-          .eq('section_key', 'promotional_banner');
+      // Load from promotional_banners table (published)
+      const { data, error } = await supabase
+        .from('promotional_banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order')
+        .limit(1);
 
-        if (error) throw error;
+      if (error) throw error;
 
-        if (data && data.length > 0) {
-          const bannerContent: Record<string, string> = {};
-          data.forEach(item => {
-            bannerContent[item.field_key] = item.field_value || '';
-          });
-
-          const isActive = bannerContent.is_active === 'true';
-          if (isActive && bannerContent.banner_text) {
-            setBanner({
-              title: bannerContent.banner_text,
-              background_color: bannerContent.background_color || '#000000',
-              text_color: bannerContent.text_color || '#ffffff',
-              is_active: true
-            });
-          } else {
-            setBanner(null);
-          }
-        } else {
-          setBanner(null);
-        }
+      if (data && data.length > 0) {
+        const bannerData = data[0];
+        setBanner({
+          title: bannerData.title,
+          background_color: bannerData.background_color,
+          text_color: bannerData.text_color,
+          is_active: bannerData.is_active
+        });
       } else {
-        // Load from promotional_banners table (published)
-        const { data, error } = await supabase
-          .from('promotional_banners')
-          .select('*')
-          .eq('is_active', true)
-          .order('sort_order')
-          .limit(1);
-
-        if (error) throw error;
-
-        if (data && data.length > 0) {
-          const bannerData = data[0];
-          setBanner({
-            title: bannerData.title,
-            background_color: bannerData.background_color,
-            text_color: bannerData.text_color,
-            is_active: bannerData.is_active
-          });
-        } else {
-          setBanner(null);
-        }
+        setBanner(null);
       }
     } catch (error) {
       console.error('Error loading banner data:', error);

@@ -109,15 +109,15 @@ export const SectionManager = ({
   const toggleSectionStatus = async (section: SiteSection) => {
     try {
       const { error } = await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .update({ is_active: !section.is_active })
         .eq('id', section.id);
 
       if (error) throw error;
 
       toast({
-        title: "Status atualizado",
-        description: `Seção ${section.is_active ? 'desativada' : 'ativada'} com sucesso.`,
+        title: "✓ Status atualizado",
+        description: `Seção ${section.is_active ? 'desativada' : 'ativada'} e ao vivo.`,
       });
 
       onSectionsUpdate();
@@ -131,113 +131,6 @@ export const SectionManager = ({
     }
   };
 
-  const duplicateSection = async (section: SiteSection) => {
-    try {
-      // Create new section
-      const newSectionKey = `${section.section_key}_copy_${Date.now()}`;
-      const { data: newSection, error: sectionError } = await supabase
-        .from('site_sections_new')
-        .insert({
-          section_key: newSectionKey,
-          section_title: `${section.section_title} (Cópia)`,
-          section_type: section.section_type,
-          is_active: false,
-          sort_order: sections.length
-        })
-        .select()
-        .single();
-
-      if (sectionError) throw sectionError;
-
-      // Duplicate content fields
-      if (section.content_fields && section.content_fields.length > 0) {
-        const fieldsToInsert = section.content_fields.map(field => ({
-          section_key: newSectionKey,
-          field_key: field.field_key,
-          field_type: field.field_type,
-          field_label: field.field_label,
-          field_value: field.field_value,
-          field_description: field.field_description,
-          is_required: field.is_required,
-          sort_order: field.sort_order
-        }));
-
-        const { error: fieldsError } = await supabase
-          .from('site_content_new')
-          .insert(fieldsToInsert);
-
-        if (fieldsError) throw fieldsError;
-      }
-
-      toast({
-        title: "Seção duplicada",
-        description: "A seção foi duplicada com sucesso.",
-      });
-
-      onSectionsUpdate();
-    } catch (error) {
-      console.error('Error duplicating section:', error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível duplicar a seção.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleDeleteSection = async () => {
-    if (!deleteSection) return;
-
-    try {
-      // Delete content fields first
-      await supabase
-        .from('site_content_new')
-        .delete()
-        .eq('section_key', deleteSection.section_key);
-
-      // Delete section
-      const { error } = await supabase
-        .from('site_sections_new')
-        .delete()
-        .eq('id', deleteSection.id);
-
-      if (error) throw error;
-
-      toast({
-        title: "Seção removida",
-        description: "A seção foi removida com sucesso.",
-      });
-
-      if (selectedSection?.id === deleteSection.id) {
-        onSectionSelect(sections.filter(s => s.id !== deleteSection.id)[0] || sections[0]);
-      }
-
-      onSectionsUpdate();
-      setDeleteSection(null);
-    } catch (error) {
-      console.error('Error deleting section:', error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível remover a seção.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const availableSections = [
-    { key: 'hero', title: 'Seção Hero', type: 'hero' },
-    { key: 'promotional_banner', title: 'Banner Promocional', type: 'content' },
-    { key: 'most_requested', title: 'Mais Procurados', type: 'products' },
-    { key: 'seminovas', title: 'Seminovas', type: 'products' },
-    { key: 'top_brands', title: 'Principais Marcas', type: 'brands' },
-    { key: 'testimonial', title: 'Depoimentos', type: 'testimonial' },
-    { key: 'press', title: 'Imprensa', type: 'content' },
-    { key: 'affiliates', title: 'Afiliados', type: 'content' },
-    { key: 'newsletter', title: 'Newsletter', type: 'newsletter' },
-    { key: 'header', title: 'Cabeçalho', type: 'content' },
-    { key: 'footer', title: 'Rodapé', type: 'footer' },
-  ];
-
   const moveSectionUp = async (section: SiteSection, currentIndex: number) => {
     if (currentIndex === 0) return;
     
@@ -246,18 +139,18 @@ export const SectionManager = ({
       
       // Swap sort orders
       await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .update({ sort_order: sectionAbove.sort_order })
         .eq('id', section.id);
         
       await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .update({ sort_order: section.sort_order })
         .eq('id', sectionAbove.id);
 
       toast({
-        title: "Seção movida",
-        description: "A seção foi movida para cima com sucesso.",
+        title: "✓ Seção movida",
+        description: "Alteração ao vivo no site.",
       });
 
       onSectionsUpdate();
@@ -279,18 +172,18 @@ export const SectionManager = ({
       
       // Swap sort orders
       await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .update({ sort_order: sectionBelow.sort_order })
         .eq('id', section.id);
         
       await supabase
-        .from('site_sections_new')
+        .from('site_sections')
         .update({ sort_order: section.sort_order })
         .eq('id', sectionBelow.id);
 
       toast({
-        title: "Seção movida",
-        description: "A seção foi movida para baixo com sucesso.",
+        title: "✓ Seção movida",
+        description: "Alteração ao vivo no site.",
       });
 
       onSectionsUpdate();
@@ -299,37 +192,6 @@ export const SectionManager = ({
       toast({
         title: "Erro",
         description: "Não foi possível mover a seção.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const addSection = async (sectionTemplate: any) => {
-    try {
-      const newSectionKey = `${sectionTemplate.key}_${Date.now()}`;
-      const { error } = await supabase
-        .from('site_sections_new')
-        .insert({
-          section_key: newSectionKey,
-          section_title: sectionTemplate.title,
-          section_type: sectionTemplate.type,
-          is_active: true,
-          sort_order: sections.length
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Seção adicionada",
-        description: `A seção "${sectionTemplate.title}" foi adicionada com sucesso.`,
-      });
-
-      onSectionsUpdate();
-    } catch (error) {
-      console.error('Error adding section:', error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível adicionar a seção.",
         variant: "destructive",
       });
     }
@@ -357,34 +219,6 @@ export const SectionManager = ({
           </Button>
         </div>
       </div>
-
-      {/* Add Section Button */}
-      {!sidebarCollapsed && (
-        <div className="p-4 border-b">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="w-full" size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Adicionar Seção
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
-              {availableSections.map((section) => (
-                <DropdownMenuItem
-                  key={section.key}
-                  onClick={() => addSection(section)}
-                  className="flex items-center gap-2"
-                >
-                  <div className="w-4 h-4 flex items-center justify-center">
-                    {React.createElement(getSectionIcon(section.type), { className: "w-3 h-3" })}
-                  </div>
-                  {section.title}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )}
 
       {/* Sections List */}
       <ScrollArea className="flex-1">
@@ -414,7 +248,7 @@ export const SectionManager = ({
                               variant={section.is_active ? "default" : "secondary"}
                               className="text-xs"
                             >
-                              {section.is_active ? 'Ativo' : 'Inativo'}
+                              {section.is_active ? 'Ao Vivo' : 'Inativo'}
                             </Badge>
                           </div>
                         </div>
@@ -450,49 +284,11 @@ export const SectionManager = ({
                               size="sm"
                               onClick={() => toggleSectionStatus(section)}
                               className="h-6 px-2 text-xs"
+                              title={section.is_active ? 'Desativar' : 'Ativar'}
                             >
                               {section.is_active ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => duplicateSection(section)}
-                              className="h-6 px-2 text-xs"
-                            >
-                              <Copy className="w-3 h-3" />
-                            </Button>
                           </div>
-                          
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-6 px-2 text-xs text-destructive hover:text-destructive"
-                                onClick={() => setDeleteSection(section)}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Remover Seção</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Tem certeza que deseja remover a seção "{section.section_title}"? 
-                                  Esta ação não pode ser desfeita e todos os conteúdos da seção serão perdidos.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={handleDeleteSection}
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                >
-                                  Remover
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
                         </div>
                       </div>
                     )}
