@@ -114,16 +114,26 @@ export const SectionManager = ({
     try {
       const sectionAbove = sections[currentIndex - 1];
       
-      // Swap sort orders
+      // Use temporary negative value to avoid unique constraint conflicts
+      const tempOrder = -Math.random() * 1000;
+      
+      // Step 1: Set temporary order for current section
       await supabase
         .from('site_sections')
-        .update({ sort_order: sectionAbove.sort_order })
+        .update({ sort_order: tempOrder })
         .eq('id', section.id);
         
+      // Step 2: Move section above down
       await supabase
         .from('site_sections')
         .update({ sort_order: section.sort_order })
         .eq('id', sectionAbove.id);
+
+      // Step 3: Set final order for current section
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: sectionAbove.sort_order })
+        .eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -148,16 +158,26 @@ export const SectionManager = ({
     try {
       const sectionBelow = sections[currentIndex + 1];
       
-      // Swap sort orders
+      // Use temporary negative value to avoid unique constraint conflicts
+      const tempOrder = -Math.random() * 1000;
+      
+      // Step 1: Set temporary order for current section
       await supabase
         .from('site_sections')
-        .update({ sort_order: sectionBelow.sort_order })
+        .update({ sort_order: tempOrder })
         .eq('id', section.id);
         
+      // Step 2: Move section below up
       await supabase
         .from('site_sections')
         .update({ sort_order: section.sort_order })
         .eq('id', sectionBelow.id);
+
+      // Step 3: Set final order for current section
+      await supabase
+        .from('site_sections')
+        .update({ sort_order: sectionBelow.sort_order })
+        .eq('id', section.id);
 
       toast({
         title: "✓ Seção movida",
@@ -189,7 +209,7 @@ export const SectionManager = ({
           section_title: preset.section_title,
           section_type: preset.preset_type,
           is_active: true,
-          sort_order: sections.length + 1
+          sort_order: sections.length
         })
         .select()
         .single();
@@ -257,7 +277,7 @@ export const SectionManager = ({
           section_title: `${section.section_title} (Cópia)`,
           section_type: section.section_type,
           is_active: false,
-          sort_order: sections.length + 1
+          sort_order: sections.length
         })
         .select()
         .single();

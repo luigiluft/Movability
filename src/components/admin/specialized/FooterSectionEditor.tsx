@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { MapPin, Phone, Clock, Instagram, Youtube, Linkedin, Save, Copyright, Mail, Info, Headphones, Zap } from 'lucide-react';
+import { MapPin, Phone, Mail, Instagram, Facebook, Save, Info, Copyright } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -13,93 +13,35 @@ interface FooterData {
   // Company Information
   company_description: string;
   company_phone: string;
+  company_email: string;
   company_address: string;
-  company_hours: string;
+  company_hours_weekday: string;
+  company_hours_weekend: string;
 
   // Social Media
   instagram_url: string;
-  youtube_url: string;
-  linkedin_url: string;
+  facebook_url: string;
 
   // Newsletter
   newsletter_title: string;
-  newsletter_description: string;
+  newsletter_placeholder: string;
   newsletter_button_text: string;
-  newsletter_terms_text: string;
 
-  // Copyright
+  // Copyright and Legal
   copyright_text: string;
-  privacy_policy_text: string;
-  terms_of_use_text: string;
-  cookies_text: string;
+  privacy_policy_link: string;
+  terms_link: string;
+  returns_link: string;
 
-  // Top Brands
-  brand_1: string;
-  brand_2: string;
-  brand_3: string;
-  brand_4: string;
-  brand_5: string;
-  brand_6: string;
-
-  // Top Categories
-  category_1: string;
-  category_2: string;
-  category_3: string;
-  category_4: string;
-  category_5: string;
-  category_6: string;
-
-  // Price Ranges
-  price_range_1: string;
-  price_range_2: string;
-  price_range_3: string;
-  price_range_4: string;
-
-  // Buy Section Links
-  buy_link_1_text: string;
-  buy_link_1_url: string;
-  buy_link_2_text: string;
-  buy_link_2_url: string;
-  buy_link_3_text: string;
-  buy_link_3_url: string;
-  buy_link_4_text: string;
-  buy_link_4_url: string;
-  buy_link_5_text: string;
-  buy_link_5_url: string;
-
-  // About Section Links
-  about_link_1_text: string;
-  about_link_1_url: string;
-  about_link_2_text: string;
-  about_link_2_url: string;
-  about_link_3_text: string;
-  about_link_3_url: string;
-  about_link_4_text: string;
-  about_link_4_url: string;
-
-  // Support Section Links
-  support_link_1_text: string;
-  support_link_1_url: string;
-  support_link_2_text: string;
-  support_link_2_url: string;
-  support_link_3_text: string;
-  support_link_3_url: string;
-  support_link_4_text: string;
-  support_link_4_url: string;
-  support_link_5_text: string;
-  support_link_5_url: string;
-  support_link_6_text: string;
-  support_link_6_url: string;
-
-  // Quick Links Section
-  quick_link_1_text: string;
-  quick_link_1_url: string;
-  quick_link_2_text: string;
-  quick_link_2_url: string;
-  quick_link_3_text: string;
-  quick_link_3_url: string;
-  quick_link_4_text: string;
-  quick_link_4_url: string;
+  // Trust Indicators
+  trust_shipping_text: string;
+  trust_shipping_desc: string;
+  trust_warranty_text: string;
+  trust_warranty_desc: string;
+  trust_payment_text: string;
+  trust_payment_desc: string;
+  trust_support_text: string;
+  trust_support_desc: string;
 }
 
 interface FooterSectionEditorProps {
@@ -110,98 +52,41 @@ interface FooterSectionEditorProps {
 export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorProps) => {
   const [data, setData] = useState<FooterData>({
     // Company Information
-    company_description: 'Há mais de 10 anos conectando pessoas ao mundo do ciclismo.',
+    company_description: 'Especializada em bicicletas premium das melhores marcas mundiais. Oferecemos qualidade WorldTour para ciclistas que buscam performance e excelência.',
     company_phone: '(11) 99999-9999',
-    company_address: 'Rua das Bicicletas, 123 - Centro, São Paulo - SP',
-    company_hours: 'Segunda a Sexta: 9h às 18h | Sábado: 9h às 17h | Domingo: 10h às 16h',
+    company_email: 'contato@barcellos.com',
+    company_address: 'São Paulo, SP',
+    company_hours_weekday: 'Seg a Sex: 9h às 18h',
+    company_hours_weekend: 'Sáb: 9h às 14h',
 
     // Social Media
     instagram_url: '',
-    youtube_url: '',
-    linkedin_url: '',
+    facebook_url: '',
 
     // Newsletter
-    newsletter_title: 'Newsletter',
-    newsletter_description: 'Receba dicas exclusivas e novidades',
-    newsletter_button_text: 'Inscrever-se',
-    newsletter_terms_text: 'Aceito receber comunicações por email',
+    newsletter_title: 'Fique por dentro das novidades',
+    newsletter_placeholder: 'Seu e-mail',
+    newsletter_button_text: 'Inscrever',
 
-    // Copyright
-    copyright_text: '© 2025 Bike Store. Todos os direitos reservados.',
-    privacy_policy_text: 'Política de Privacidade',
-    terms_of_use_text: 'Termos de Uso',
-    cookies_text: 'Cookies',
+    // Copyright and Legal
+    copyright_text: '© 2024 Barcellos Bikes. Todos os direitos reservados.',
+    privacy_policy_link: 'Política de Privacidade',
+    terms_link: 'Termos de Uso',
+    returns_link: 'Trocas e Devoluções',
 
-    // Top Brands
-    brand_1: 'BMC',
-    brand_2: 'Bianchi',
-    brand_3: 'Wilier',
-    brand_4: 'Giant',
-    brand_5: 'Scott',
-    brand_6: 'Pinarello',
-
-    // Top Categories
-    category_1: 'Speed',
-    category_2: 'MTB',
-    category_3: 'Gravel',
-    category_4: 'E-Bike',
-    category_5: 'Componentes',
-    category_6: 'Acessórios',
-
-    // Price Ranges
-    price_range_1: 'Econômicas',
-    price_range_2: 'Intermediárias',
-    price_range_3: 'Alto Padrão',
-    price_range_4: 'Premium',
-
-    // Buy Section Links
-    buy_link_1_text: 'Como Comprar',
-    buy_link_1_url: '/institucional#como-comprar',
-    buy_link_2_text: 'Processo de Verificação',
-    buy_link_2_url: '/institucional#como-comprar',
-    buy_link_3_text: 'Políticas de Entrega',
-    buy_link_3_url: '/institucional#politicas',
-    buy_link_4_text: 'Serviços Especializados',
-    buy_link_4_url: '/institucional#servicos',
-    buy_link_5_text: 'Perguntas Frequentes',
-    buy_link_5_url: '/suporte',
-
-    // About Section Links
-    about_link_1_text: 'Sobre Nós',
-    about_link_1_url: '/institucional#sobre',
-    about_link_2_text: 'Por que Escolher a Gente',
-    about_link_2_url: '/institucional#sobre',
-    about_link_3_text: 'Trabalhe Conosco',
-    about_link_3_url: '/institucional#sobre',
-    about_link_4_text: 'Revista e Blog',
-    about_link_4_url: '/blog',
-
-    // Support Section Links
-    support_link_1_text: 'Termos de Serviço',
-    support_link_1_url: '/institucional#politicas',
-    support_link_2_text: 'Suporte',
-    support_link_2_url: '/suporte',
-    support_link_3_text: 'Contate-nos',
-    support_link_3_url: '/contato',
-    support_link_4_text: 'Central de Ajuda',
-    support_link_4_url: '/suporte',
-    support_link_5_text: 'Encontrar sua bike',
-    support_link_5_url: '/busca',
-    support_link_6_text: 'Guia de tamanhos',
-    support_link_6_url: '/suporte#guia-de-tamanhos',
-
-    // Quick Links Section
-    quick_link_1_text: 'Ofertas do dia',
-    quick_link_1_url: '/busca?filter=ofertas',
-    quick_link_2_text: 'Lançamentos',
-    quick_link_2_url: '/busca?filter=novos',
-    quick_link_3_text: 'Mais vendidos',
-    quick_link_3_url: '/busca?sort=populares',
-    quick_link_4_text: 'Avaliações',
-    quick_link_4_url: '/busca?filter=avaliados',
+    // Trust Indicators
+    trust_shipping_text: 'Frete Grátis',
+    trust_shipping_desc: 'Acima de R$ 2.500',
+    trust_warranty_text: 'Garantia',
+    trust_warranty_desc: 'Produtos originais',
+    trust_payment_text: 'Parcelamento',
+    trust_payment_desc: 'Até 12x sem juros',
+    trust_support_text: 'Atendimento',
+    trust_support_desc: 'Seg a Sex 9h-18h',
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [pendingChanges, setPendingChanges] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadContent();
@@ -236,33 +121,60 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
 
   const handleFieldChange = (key: keyof FooterData, value: string) => {
     setData(prev => ({ ...prev, [key]: value }));
+    setPendingChanges(prev => new Set([...prev, key]));
   };
 
-  const handleSave = async () => {
+  const handleFieldSave = async (key: keyof FooterData) => {
+    try {
+      const { error } = await supabase
+        .from('site_content')
+        .upsert({
+          section: 'footer',
+          key,
+          value: data[key] || '',
+          is_active: true
+        }, { 
+          onConflict: 'section,key' 
+        });
+
+      if (error) throw error;
+
+      setPendingChanges(prev => {
+        const updated = new Set(prev);
+        updated.delete(key);
+        return updated;
+      });
+
+      toast.success(`${key} salvo com sucesso!`);
+      onUpdate();
+    } catch (error) {
+      console.error('Error saving field:', error);
+      toast.error(`Erro ao salvar ${key}`);
+    }
+  };
+
+  const saveAllChanges = async () => {
     try {
       setIsLoading(true);
-
-      const updates = Object.entries(data).map(([key, value]) => ({
+      const updates = Array.from(pendingChanges).map(key => ({
         section: 'footer',
         key,
-        value: value || '',
+        value: data[key as keyof FooterData] || '',
         is_active: true
       }));
 
       const { error } = await supabase
         .from('site_content')
-        .upsert(updates, { 
-          onConflict: 'section,key',
-          ignoreDuplicates: false 
-        });
+        .upsert(updates, { onConflict: 'section,key' });
 
       if (error) throw error;
 
-      toast.success('Configurações do rodapé salvas com sucesso!');
+      setPendingChanges(new Set());
+      toast.success('Todas as alterações salvas!');
       onUpdate();
     } catch (error) {
-      console.error('Error saving footer content:', error);
-      toast.error('Erro ao salvar as configurações do rodapé');
+      console.error('Error saving all changes:', error);
+      toast.error('Erro ao salvar alterações');
     } finally {
       setIsLoading(false);
     }
@@ -271,15 +183,79 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Editor do Rodapé</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle>Editor do Rodapé</CardTitle>
+          {pendingChanges.size > 0 && (
+            <Button 
+              onClick={saveAllChanges} 
+              disabled={isLoading}
+              size="sm"
+              className="bg-yellow-500 hover:bg-yellow-600"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Salvar {pendingChanges.size} alterações
+            </Button>
+          )}
+        </div>
       </CardHeader>
-      <CardContent className="space-y-8">
+      <CardContent className="space-y-6">
+        
+        {/* Trust Indicators Section */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold">Indicadores de Confiança</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="trust_shipping_text">Frete - Título</Label>
+              <Input
+                id="trust_shipping_text"
+                value={data.trust_shipping_text}
+                onChange={(e) => handleFieldChange('trust_shipping_text', e.target.value)}
+                onBlur={() => pendingChanges.has('trust_shipping_text') && handleFieldSave('trust_shipping_text')}
+                className={pendingChanges.has('trust_shipping_text') ? 'border-yellow-500' : ''}
+                placeholder="Frete Grátis"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="trust_shipping_desc">Frete - Descrição</Label>
+              <Input
+                id="trust_shipping_desc"
+                value={data.trust_shipping_desc}
+                onChange={(e) => handleFieldChange('trust_shipping_desc', e.target.value)}
+                onBlur={() => pendingChanges.has('trust_shipping_desc') && handleFieldSave('trust_shipping_desc')}
+                className={pendingChanges.has('trust_shipping_desc') ? 'border-yellow-500' : ''}
+                placeholder="Acima de R$ 2.500"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="trust_warranty_text">Garantia - Título</Label>
+              <Input
+                id="trust_warranty_text"
+                value={data.trust_warranty_text}
+                onChange={(e) => handleFieldChange('trust_warranty_text', e.target.value)}
+                onBlur={() => pendingChanges.has('trust_warranty_text') && handleFieldSave('trust_warranty_text')}
+                className={pendingChanges.has('trust_warranty_text') ? 'border-yellow-500' : ''}
+                placeholder="Garantia"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="trust_warranty_desc">Garantia - Descrição</Label>
+              <Input
+                id="trust_warranty_desc"
+                value={data.trust_warranty_desc}
+                onChange={(e) => handleFieldChange('trust_warranty_desc', e.target.value)}
+                onBlur={() => pendingChanges.has('trust_warranty_desc') && handleFieldSave('trust_warranty_desc')}
+                className={pendingChanges.has('trust_warranty_desc') ? 'border-yellow-500' : ''}
+                placeholder="Produtos originais"
+              />
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+
         {/* Company Information Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Info className="w-5 h-5" />
-            Informações da Empresa
-          </h3>
+          <h3 className="text-lg font-semibold">Informações da Empresa</h3>
           
           <div className="space-y-2">
             <Label htmlFor="company_description">Descrição da Empresa</Label>
@@ -287,6 +263,8 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
               id="company_description"
               value={data.company_description}
               onChange={(e) => handleFieldChange('company_description', e.target.value)}
+              onBlur={() => pendingChanges.has('company_description') && handleFieldSave('company_description')}
+              className={pendingChanges.has('company_description') ? 'border-yellow-500' : ''}
               placeholder="Descrição da empresa"
               rows={3}
             />
@@ -302,34 +280,40 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
                 id="company_phone"
                 value={data.company_phone}
                 onChange={(e) => handleFieldChange('company_phone', e.target.value)}
+                onBlur={() => pendingChanges.has('company_phone') && handleFieldSave('company_phone')}
+                className={pendingChanges.has('company_phone') ? 'border-yellow-500' : ''}
                 placeholder="(11) 9999-9999"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="company_address">
-                <MapPin className="w-4 h-4 mr-2 inline" />
-                Endereço
+              <Label htmlFor="company_email">
+                <Mail className="w-4 h-4 mr-2 inline" />
+                E-mail
               </Label>
               <Input
-                id="company_address"
-                value={data.company_address}
-                onChange={(e) => handleFieldChange('company_address', e.target.value)}
-                placeholder="Endereço completo"
+                id="company_email"
+                value={data.company_email}
+                onChange={(e) => handleFieldChange('company_email', e.target.value)}
+                onBlur={() => pendingChanges.has('company_email') && handleFieldSave('company_email')}
+                className={pendingChanges.has('company_email') ? 'border-yellow-500' : ''}
+                placeholder="contato@empresa.com"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="company_hours">
-              <Clock className="w-4 h-4 mr-2 inline" />
-              Horário de Funcionamento
+            <Label htmlFor="company_address">
+              <MapPin className="w-4 h-4 mr-2 inline" />
+              Endereço
             </Label>
             <Input
-              id="company_hours"
-              value={data.company_hours}
-              onChange={(e) => handleFieldChange('company_hours', e.target.value)}
-              placeholder="Seg-Sex: 9h-18h"
+              id="company_address"
+              value={data.company_address}
+              onChange={(e) => handleFieldChange('company_address', e.target.value)}
+              onBlur={() => pendingChanges.has('company_address') && handleFieldSave('company_address')}
+              className={pendingChanges.has('company_address') ? 'border-yellow-500' : ''}
+              placeholder="São Paulo, SP"
             />
           </div>
         </div>
@@ -339,11 +323,7 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
         {/* Social Media Section */}
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Redes Sociais</h3>
-          <p className="text-sm text-muted-foreground">
-            Os ícones aparecerão apenas se os links estiverem preenchidos
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="instagram_url">
                 <Instagram className="w-4 h-4 mr-2 inline" />
@@ -353,33 +333,24 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
                 id="instagram_url"
                 value={data.instagram_url}
                 onChange={(e) => handleFieldChange('instagram_url', e.target.value)}
+                onBlur={() => pendingChanges.has('instagram_url') && handleFieldSave('instagram_url')}
+                className={pendingChanges.has('instagram_url') ? 'border-yellow-500' : ''}
                 placeholder="https://instagram.com/suaempresa"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="youtube_url">
-                <Youtube className="w-4 h-4 mr-2 inline" />
-                YouTube URL
+              <Label htmlFor="facebook_url">
+                <Facebook className="w-4 h-4 mr-2 inline" />
+                Facebook URL
               </Label>
               <Input
-                id="youtube_url"
-                value={data.youtube_url}
-                onChange={(e) => handleFieldChange('youtube_url', e.target.value)}
-                placeholder="https://youtube.com/@suaempresa"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="linkedin_url">
-                <Linkedin className="w-4 h-4 mr-2 inline" />
-                LinkedIn URL
-              </Label>
-              <Input
-                id="linkedin_url"
-                value={data.linkedin_url}
-                onChange={(e) => handleFieldChange('linkedin_url', e.target.value)}
-                placeholder="https://linkedin.com/company/suaempresa"
+                id="facebook_url"
+                value={data.facebook_url}
+                onChange={(e) => handleFieldChange('facebook_url', e.target.value)}
+                onBlur={() => pendingChanges.has('facebook_url') && handleFieldSave('facebook_url')}
+                className={pendingChanges.has('facebook_url') ? 'border-yellow-500' : ''}
+                placeholder="https://facebook.com/suaempresa"
               />
             </div>
           </div>
@@ -389,11 +360,7 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
 
         {/* Newsletter Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Mail className="w-5 h-5" />
-            Newsletter
-          </h3>
-
+          <h3 className="text-lg font-semibold">Newsletter</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="newsletter_title">Título da Newsletter</Label>
@@ -401,7 +368,9 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
                 id="newsletter_title"
                 value={data.newsletter_title}
                 onChange={(e) => handleFieldChange('newsletter_title', e.target.value)}
-                placeholder="Newsletter"
+                onBlur={() => pendingChanges.has('newsletter_title') && handleFieldSave('newsletter_title')}
+                className={pendingChanges.has('newsletter_title') ? 'border-yellow-500' : ''}
+                placeholder="Fique por dentro das novidades"
               />
             </div>
 
@@ -411,223 +380,10 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
                 id="newsletter_button_text"
                 value={data.newsletter_button_text}
                 onChange={(e) => handleFieldChange('newsletter_button_text', e.target.value)}
-                placeholder="Inscrever-se"
+                onBlur={() => pendingChanges.has('newsletter_button_text') && handleFieldSave('newsletter_button_text')}
+                className={pendingChanges.has('newsletter_button_text') ? 'border-yellow-500' : ''}
+                placeholder="Inscrever"
               />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="newsletter_description">Descrição</Label>
-            <Input
-              id="newsletter_description"
-              value={data.newsletter_description}
-              onChange={(e) => handleFieldChange('newsletter_description', e.target.value)}
-              placeholder="Receba dicas exclusivas e novidades"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="newsletter_terms_text">Texto dos Termos</Label>
-            <Input
-              id="newsletter_terms_text"
-              value={data.newsletter_terms_text}
-              onChange={(e) => handleFieldChange('newsletter_terms_text', e.target.value)}
-              placeholder="Aceito receber comunicações por email"
-            />
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Top Brands Section */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Top Marcas</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((num) => (
-              <div key={num} className="space-y-2">
-                <Label htmlFor={`brand_${num}`}>Marca {num}</Label>
-                <Input
-                  id={`brand_${num}`}
-                  value={data[`brand_${num}` as keyof FooterData] as string}
-                  onChange={(e) => handleFieldChange(`brand_${num}` as keyof FooterData, e.target.value)}
-                  placeholder={`Marca ${num}`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Top Categories Section */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Top Categorias</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((num) => (
-              <div key={num} className="space-y-2">
-                <Label htmlFor={`category_${num}`}>Categoria {num}</Label>
-                <Input
-                  id={`category_${num}`}
-                  value={data[`category_${num}` as keyof FooterData] as string}
-                  onChange={(e) => handleFieldChange(`category_${num}` as keyof FooterData, e.target.value)}
-                  placeholder={`Categoria ${num}`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Price Ranges Section */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Faixas de Preço</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[1, 2, 3, 4].map((num) => (
-              <div key={num} className="space-y-2">
-                <Label htmlFor={`price_range_${num}`}>Faixa {num}</Label>
-                <Input
-                  id={`price_range_${num}`}
-                  value={data[`price_range_${num}` as keyof FooterData] as string}
-                  onChange={(e) => handleFieldChange(`price_range_${num}` as keyof FooterData, e.target.value)}
-                  placeholder={`Faixa ${num}`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Navigation Links Sections */}
-        <div className="space-y-6">
-          <h3 className="text-lg font-semibold">Seções de Navegação</h3>
-
-          {/* Buy Section Links */}
-          <div className="space-y-4">
-            <h4 className="font-medium flex items-center gap-2">
-              <Info className="w-4 h-4" />
-              Seção "Comprar" - Links Editáveis
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4, 5].map((num) => (
-                <div key={num} className="grid grid-cols-2 gap-2">
-                  <div className="space-y-2">
-                    <Label htmlFor={`buy_link_${num}_text`}>Texto {num}</Label>
-                    <Input
-                      id={`buy_link_${num}_text`}
-                      value={data[`buy_link_${num}_text` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`buy_link_${num}_text` as keyof FooterData, e.target.value)}
-                      placeholder={`Link ${num}`}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor={`buy_link_${num}_url`}>URL {num}</Label>
-                    <Input
-                      id={`buy_link_${num}_url`}
-                      value={data[`buy_link_${num}_url` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`buy_link_${num}_url` as keyof FooterData, e.target.value)}
-                      placeholder={`/url-${num}`}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* About Section Links */}
-          <div className="space-y-4">
-            <h4 className="font-medium flex items-center gap-2">
-              <Info className="w-4 h-4" />
-              Seção "Sobre Nós" - Links Editáveis
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4].map((num) => (
-                <div key={num} className="grid grid-cols-2 gap-2">
-                  <div className="space-y-2">
-                    <Label htmlFor={`about_link_${num}_text`}>Texto {num}</Label>
-                    <Input
-                      id={`about_link_${num}_text`}
-                      value={data[`about_link_${num}_text` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`about_link_${num}_text` as keyof FooterData, e.target.value)}
-                      placeholder={`Link ${num}`}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor={`about_link_${num}_url`}>URL {num}</Label>
-                    <Input
-                      id={`about_link_${num}_url`}
-                      value={data[`about_link_${num}_url` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`about_link_${num}_url` as keyof FooterData, e.target.value)}
-                      placeholder={`/url-${num}`}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Support Section Links */}
-          <div className="space-y-4">
-            <h4 className="font-medium flex items-center gap-2">
-              <Headphones className="w-4 h-4" />
-              Seção "Suporte" - Links Editáveis
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((num) => (
-                <div key={num} className="grid grid-cols-2 gap-2">
-                  <div className="space-y-2">
-                    <Label htmlFor={`support_link_${num}_text`}>Texto {num}</Label>
-                    <Input
-                      id={`support_link_${num}_text`}
-                      value={data[`support_link_${num}_text` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`support_link_${num}_text` as keyof FooterData, e.target.value)}
-                      placeholder={`Link ${num}`}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor={`support_link_${num}_url`}>URL {num}</Label>
-                    <Input
-                      id={`support_link_${num}_url`}
-                      value={data[`support_link_${num}_url` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`support_link_${num}_url` as keyof FooterData, e.target.value)}
-                      placeholder={`/url-${num}`}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Links Section */}
-          <div className="space-y-4">
-            <h4 className="font-medium flex items-center gap-2">
-              <Zap className="w-4 h-4" />
-              Seção "Links Rápidos" - Links Editáveis
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4].map((num) => (
-                <div key={num} className="grid grid-cols-2 gap-2">
-                  <div className="space-y-2">
-                    <Label htmlFor={`quick_link_${num}_text`}>Texto {num}</Label>
-                    <Input
-                      id={`quick_link_${num}_text`}
-                      value={data[`quick_link_${num}_text` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`quick_link_${num}_text` as keyof FooterData, e.target.value)}
-                      placeholder={`Link ${num}`}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor={`quick_link_${num}_url`}>URL {num}</Label>
-                    <Input
-                      id={`quick_link_${num}_url`}
-                      value={data[`quick_link_${num}_url` as keyof FooterData] as string}
-                      onChange={(e) => handleFieldChange(`quick_link_${num}_url` as keyof FooterData, e.target.value)}
-                      placeholder={`/url-${num}`}
-                    />
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -647,38 +403,46 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
               id="copyright_text"
               value={data.copyright_text}
               onChange={(e) => handleFieldChange('copyright_text', e.target.value)}
-              placeholder="© 2025 Bike Store. Todos os direitos reservados."
+              onBlur={() => pendingChanges.has('copyright_text') && handleFieldSave('copyright_text')}
+              className={pendingChanges.has('copyright_text') ? 'border-yellow-500' : ''}
+              placeholder="© 2024 Barcellos Bikes. Todos os direitos reservados."
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="privacy_policy_text">Política de Privacidade</Label>
+              <Label htmlFor="privacy_policy_link">Política de Privacidade</Label>
               <Input
-                id="privacy_policy_text"
-                value={data.privacy_policy_text}
-                onChange={(e) => handleFieldChange('privacy_policy_text', e.target.value)}
+                id="privacy_policy_link"
+                value={data.privacy_policy_link}
+                onChange={(e) => handleFieldChange('privacy_policy_link', e.target.value)}
+                onBlur={() => pendingChanges.has('privacy_policy_link') && handleFieldSave('privacy_policy_link')}
+                className={pendingChanges.has('privacy_policy_link') ? 'border-yellow-500' : ''}
                 placeholder="Política de Privacidade"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="terms_of_use_text">Termos de Uso</Label>
+              <Label htmlFor="terms_link">Termos de Uso</Label>
               <Input
-                id="terms_of_use_text"
-                value={data.terms_of_use_text}
-                onChange={(e) => handleFieldChange('terms_of_use_text', e.target.value)}
+                id="terms_link"
+                value={data.terms_link}
+                onChange={(e) => handleFieldChange('terms_link', e.target.value)}
+                onBlur={() => pendingChanges.has('terms_link') && handleFieldSave('terms_link')}
+                className={pendingChanges.has('terms_link') ? 'border-yellow-500' : ''}
                 placeholder="Termos de Uso"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="cookies_text">Cookies</Label>
+              <Label htmlFor="returns_link">Trocas e Devoluções</Label>
               <Input
-                id="cookies_text"
-                value={data.cookies_text}
-                onChange={(e) => handleFieldChange('cookies_text', e.target.value)}
-                placeholder="Cookies"
+                id="returns_link"
+                value={data.returns_link}
+                onChange={(e) => handleFieldChange('returns_link', e.target.value)}
+                onBlur={() => pendingChanges.has('returns_link') && handleFieldSave('returns_link')}
+                className={pendingChanges.has('returns_link') ? 'border-yellow-500' : ''}
+                placeholder="Trocas e Devoluções"
               />
             </div>
           </div>
@@ -696,7 +460,7 @@ export const FooterSectionEditor = ({ section, onUpdate }: FooterSectionEditorPr
           </div>
         </div>
 
-        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+        <Button onClick={saveAllChanges} disabled={isLoading} className="w-full">
           <Save className="w-4 h-4 mr-2" />
           {isLoading ? 'Salvando...' : 'Salvar Todas as Alterações'}
         </Button>
