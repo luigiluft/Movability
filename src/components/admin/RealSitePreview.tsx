@@ -13,13 +13,11 @@ import { useProductFilter } from '@/hooks/useProductFilter';
 import { useHeaderCMS } from '@/hooks/useHeaderCMS';
 import { useContentSync } from '@/hooks/useContentSync';
 import { useCMSContentDual } from '@/hooks/useCMSContentDual';
+import { SeminovasSection } from '@/components/SeminovasSection';
+import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
+import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
+import AffiliatesSection from '@/components/AffiliatesSection';
 import bikeCard1 from '@/assets/bike-card-1.jpg';
-import bmcLogo from '/lovable-uploads/c3986245-5ece-4984-9e5a-855201aee6a7.png';
-import bianchiLogo from '/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png';
-import wilierLogo from '/lovable-uploads/689b6f7b-b63c-4100-a0fe-6675e01e4f7f.png';
-import pinarelloLogo from '/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea.png';
-import scottLogo from '/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png';
-import { useSeminovasProducts } from '@/hooks/useSeminovasProducts';
 
 interface SiteSection {
   id: string;
@@ -52,7 +50,6 @@ interface RealSitePreviewProps {
 export const RealSitePreview = ({ sections, selectedSection, refreshKey, previewMode = 'desktop' }: RealSitePreviewProps) => {
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const { products, loading: productsLoading } = useProductFilter();
-  const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
   
   // Use the same CMS content hooks as the real homepage for consistent data
   const { headerData, banner, loading: headerLoading } = useHeaderCMS();
@@ -134,14 +131,6 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     };
   });
 
-  const topBrands = [
-    { name: "BMC", logo: bmcLogo },
-    { name: "Bianchi", logo: bianchiLogo },
-    { name: "Wilier", logo: wilierLogo },
-    { name: "Pinarello", logo: pinarelloLogo },
-    { name: "Scott", logo: scottLogo },
-    { name: "Giant", logo: '/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png' }
-  ];
 
   const getFieldValue = (sectionKey: string, fieldKey: string, defaultValue: string = '') => {
     // First try to get from CMS content (real-time data)
@@ -180,14 +169,6 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
     return defaultClass;
   };
 
-  const getBrandsGridClass = () => {
-    if (previewMode === 'mobile') {
-      return 'grid grid-cols-2 gap-4';
-    } else if (previewMode === 'tablet') {
-      return 'grid grid-cols-3 gap-4';
-    }
-    return 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4';
-  };
 
   return (
     <div className={`relative bg-background rounded-lg border overflow-hidden ${previewMode === 'mobile' ? 'max-w-sm' : previewMode === 'tablet' ? 'max-w-2xl' : ''}`}>
@@ -263,116 +244,29 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
         </div>
       </section>
 
-      {/* Seminovas Section */}
+      {/* Seminovas Section - Use real component */}
       <div className={`relative ${selectedSection?.section_key === 'seminovas' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'seminovas' && renderSelectedSectionHighlight()}
-        <section className="py-16 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold">
-                {getFieldValue('seminovas', 'title', 'Coleção Seminova')}
-              </h2>
-              <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
-                {getFieldValue('seminovas', 'button_text', 'Ver Todas')} →
-              </Button>
-            </div>
-            
-            <div className={getResponsiveGridClass('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6')}>
-              {seminovasLoading ? (
-                Array.from({ length: 6 }).map((_, index) => (
-                  <Card key={index} className="animate-pulse">
-                    <div className="aspect-[4/3] bg-muted"></div>
-                    <CardContent className="p-4">
-                      <div className="h-4 bg-muted rounded mb-2"></div>
-                      <div className="h-6 bg-muted rounded"></div>
-                    </CardContent>
-                  </Card>
-                ))
-              ) : seminovasProducts.length > 0 ? (
-                seminovasProducts.slice(0, 6).map((product, index) => (
-                  <div key={index} className="relative">
-                    <ProductCard {...product} />
-                    <div className="absolute top-4 left-4 z-10">
-                      <span className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium">
-                        Seminova
-                      </span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full text-center py-12">
-                  <div className="max-w-md mx-auto">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">Nenhum produto seminova disponível</h3>
-                    <p className="text-muted-foreground">
-                      Os produtos seminova estão temporariamente indisponíveis.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+        <SeminovasSection />
       </div>
 
-      {/* Top Brands Section */}
-      <section className={`py-16 bg-secondary/30 relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
+      {/* Top Brands Section - Use real component */}
+      <div className={`relative ${selectedSection?.section_key === 'top_brands' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'top_brands' && renderSelectedSectionHighlight()}
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">
-            {getFieldValue('top_brands', 'title', 'Top Marcas')}
-          </h2>
-          
-          <div className={getBrandsGridClass()}>
-            {topBrands.map((brand, index) => (
-              <BrandCard key={index} {...brand} />
-            ))}
-          </div>
-        </div>
-      </section>
+        <DynamicTopBrandsSection />
+      </div>
 
-      {/* Testimonial Section */}
-      <section className={`py-16 bg-background relative ${selectedSection?.section_key === 'testimonial' ? 'ring-2 ring-primary' : ''}`}>
+      {/* Testimonial Section - Use real component */}
+      <div className={`relative ${selectedSection?.section_key === 'testimonial' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'testimonial' && renderSelectedSectionHighlight()}
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-4xl mx-auto">
-            <p className="text-sm uppercase tracking-wide text-muted-foreground mb-6">
-              {getFieldValue('testimonial', 'section_label', 'NA IMPRENSA')}
-            </p>
-            <blockquote className="text-2xl md:text-3xl font-medium leading-relaxed mb-8">
-              "{getFieldValue('testimonial', 'quote', 'Para dar confiança aos compradores, a Barcellos também inspeciona, testa e autentica cada bike que passa por aqui. No "Programa de Certificação" do site, um mecânico do WorldTour examina cada bicicleta.')}"
-            </blockquote>
-            <cite className="text-muted-foreground">
-              — {getFieldValue('testimonial', 'source', 'Bikerumor.com')}
-            </cite>
-          </div>
-        </div>
-      </section>
+        <DynamicTestimonialSection />
+      </div>
 
-      {/* Affiliates Section */}
-      <section className={`py-16 bg-gradient-to-br from-primary/5 to-secondary/5 relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
+      {/* Affiliates Section - Use real component */}
+      <div className={`relative ${selectedSection?.section_key === 'affiliates' ? 'ring-2 ring-primary' : ''}`}>
         {selectedSection?.section_key === 'affiliates' && renderSelectedSectionHighlight()}
-        <div className="container mx-auto px-4 text-center">
-          <div className="max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold mb-4">
-              {getFieldValue('affiliates', 'title', 'Programa de Afiliados')}
-            </h2>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              {getFieldValue('affiliates', 'description', 'Torne-se nosso parceiro e ganhe comissões vendendo nossas bicicletas premium.')}
-            </p>
-            <Button className="gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              {getFieldValue('affiliates', 'button_text', 'Saiba Mais')}
-            </Button>
-          </div>
-        </div>
-      </section>
+        <AffiliatesSection />
+      </div>
 
       {/* Newsletter Section */}
       <div className={`relative ${selectedSection?.section_key === 'newsletter' ? 'ring-2 ring-primary' : ''}`}>

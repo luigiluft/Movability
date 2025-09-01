@@ -18,6 +18,8 @@ import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
 import { useHeaderCMS } from '@/hooks/useHeaderCMS';
+import { useCMSContentDual } from '@/hooks/useCMSContentDual';
+import { useContentSync } from '@/hooks/useContentSync';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -43,6 +45,18 @@ const Index = () => {
 
   // Load header and banner data from CMS
   const { headerData, banner, loading: headerLoading } = useHeaderCMS();
+  
+  // Load CMS content for sections
+  const { getContent, getSectionContent } = useCMSContentDual('homepage');
+  
+  // Enable content synchronization
+  useContentSync({
+    enableRealTime: true,
+    onContentChange: () => {
+      // Auto-refresh when content changes from admin
+      window.location.reload();
+    }
+  });
 
   // Format products for display with fallback image
   const formattedProducts = products.map(product => {
@@ -121,13 +135,15 @@ const Index = () => {
         <section className="py-16" aria-labelledby="most-requested-heading">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
-              <h2 id="most-requested-heading" className="text-3xl font-bold">Mais Solicitados</h2>
+            <h2 id="most-requested-heading" className="text-3xl font-bold">
+              {getSectionContent('most_requested', 'title', 'Mais Solicitados')}
+            </h2>
               <Button 
                 variant="ghost" 
                 className="text-primary font-semibold hover:text-primary/80"
                 aria-label="Ver todas as bikes mais solicitadas"
               >
-                Ver Bikes Mais Solicitadas →
+                {getSectionContent('most_requested', 'button_text', 'Ver Bikes Mais Solicitadas')} →
               </Button>
             </div>
 
