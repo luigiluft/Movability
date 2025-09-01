@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { ImageUpload } from '@/components/ImageUpload';
-import { Layout, Save, Search, Tag } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { SaveStatusIndicator } from '@/components/SaveStatusIndicator';
+import { supabase } from '@/integrations/supabase/client';
 import { useSyncedCMSContent } from '@/hooks/useSyncedCMSContent';
+import { toast } from '@/hooks/use-toast';
+import { Layout, Save, Search, Tag, Settings, Globe, Shield } from 'lucide-react';
 
 interface HeaderData {
   logo_url: string;
   brand_name: string;
   search_placeholder: string;
+  show_admin_link: boolean;
+  show_language: boolean;
 }
 
 interface HeaderSectionEditorProps {
@@ -32,72 +35,154 @@ interface HeaderSectionEditorProps {
 }
 
 export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEditorProps) => {
-  const { toast } = useToast();
-  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error' | 'idle'>('idle');
-  
-  // Use synced CMS content for consistency with homepage and preview
-  const { headerData, refreshContent } = useSyncedCMSContent();
-  
   const [data, setData] = useState<HeaderData>({
     logo_url: '',
-    brand_name: 'Barcellos',
-    search_placeholder: 'Buscar produtos...'
+    brand_name: '',
+    search_placeholder: '',
+    show_admin_link: false,
+    show_language: false
   });
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [searchStatus, setSearchStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  
+  // Usar hook centralizado para dados do header
+  const { headerData, refreshContent } = useSyncedCMSContent();
 
-  // Sync with global header data
+  // Sincronizar com dados globais do header
   useEffect(() => {
-    setData(prev => ({
-      ...prev,
-      brand_name: headerData.searchPlaceholder || 'Barcellos',
-      search_placeholder: headerData.searchPlaceholder || 'Buscar produtos...'
-    }));
+    if (headerData) {
+      setData(prev => ({
+        ...prev,
+        search_placeholder: headerData.searchPlaceholder || 'Buscar produtos...',
+        show_admin_link: headerData.showAdminLink || false,
+        show_language: headerData.showLanguage || false
+      }));
+    }
   }, [headerData]);
+
+  // Carregar dados específicos do header (logo e brand_name)
+  useEffect(() => {
+    const loadHeaderData = async () => {
+      try {
+        const { data: headerContent } = await supabase
+          .from('site_content')
+          .select('key, value')
+          .in('key', ['logo_url', 'brand_name'])
+          .eq('is_active', true);
+
+        if (headerContent) {
+          const logoUrl = headerContent.find(h => h.key === 'logo_url')?.value || '';
+          const brandName = headerContent.find(h => h.key === 'brand_name')?.value || '';
+          
+          setData(prev => ({
+            ...prev,
+            logo_url: logoUrl,
+            brand_name: brandName
+          }));
+        }
+      } catch (error) {
+        console.error('Error loading header data:', error);
+      }
+    };
+
+    loadHeaderData();
+  }, []);
 
   const handleSave = async () => {
     setSaveStatus('saving');
     try {
-      const updates = Object.entries(data).map(([key, value]) => ({
-        section_id: section.id,
-        field_key: key,
-        key: `header_${key}`,
-        section: 'header',
-        value,
-        is_active: true
-      }));
+      // Salvar brand_name e logo_url
+      const updates = [
+        {
+          key: 'brand_name',
+          value: data.brand_name,
+          section: 'header',
+          is_active: true
+        },
+        {
+          key: 'logo_url', 
+          value: data.logo_url,
+          section: 'header',
+          is_active: true
+        }
+      ];
 
       for (const update of updates) {
-        const { error } = await supabase
+        await supabase
           .from('site_content')
-          .upsert(update, { onConflict: 'section_id,field_key' });
-        
-        if (error) throw error;
-        onFieldUpdate(update.field_key, update.value);
+          .upsert(update, { onConflict: 'key' });
       }
 
       setSaveStatus('saved');
-      refreshContent(); // Trigger sync across all components
+      setTimeout(() => setSaveStatus('idle'), 2000);
+      refreshContent();
       
       toast({
         title: "Header atualizado",
         description: "As alterações foram aplicadas automaticamente em todo o site.",
       });
-      
-      setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error saving header:', error);
       setSaveStatus('error');
+      setTimeout(() => setSaveStatus('idle'), 3000);
       toast({
         title: "Erro",
         description: "Não foi possível salvar as alterações.",
         variant: "destructive",
       });
-      setTimeout(() => setSaveStatus('idle'), 3000);
     }
   };
 
-  const handleFieldChange = (field: keyof HeaderData, value: string) => {
+  const handleFieldChange = (field: keyof HeaderData, value: string | boolean) => {
     setData(prev => ({ ...prev, [field]: value }));
-    setSaveStatus('idle'); // Reset status when user makes changes
+  };
+
+  const handleSearchPlaceholderChange = async (value: string) => {
+    handleFieldChange('search_placeholder', value);
+    
+    setSearchStatus('saving');
+    try {
+      await supabase
+        .from('site_content')
+        .upsert({
+          key: 'search_placeholder',
+          value: value,
+          section: 'header',
+          is_active: true
+        }, { onConflict: 'key' });
+
+      setSearchStatus('saved');
+      setTimeout(() => setSearchStatus('idle'), 2000);
+      refreshContent();
+    } catch (error) {
+      console.error('Error saving search placeholder:', error);
+      setSearchStatus('error');
+      setTimeout(() => setSearchStatus('idle'), 3000);
+    }
+  };
+
+  const handleToggleChange = async (field: 'show_admin_link' | 'show_language', value: boolean) => {
+    handleFieldChange(field, value);
+    
+    setSaveStatus('saving');
+    try {
+      await supabase
+        .from('site_content')
+        .upsert({
+          key: field,
+          value: value.toString(),
+          section: 'header',
+          is_active: true
+        }, { onConflict: 'key' });
+
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus('idle'), 2000);
+      refreshContent();
+    } catch (error) {
+      console.error(`Error saving ${field}:`, error);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus('idle'), 3000);
+    }
   };
 
   return (
@@ -109,69 +194,120 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
             Header - Logo e Marca
           </CardTitle>
           <CardDescription>
-            Configure o logo, nome da marca e outras informações do cabeçalho
+            Configure o logo, nome da marca e configurações do cabeçalho
           </CardDescription>
         </div>
         <SaveStatusIndicator status={saveStatus} />
       </CardHeader>
       <CardContent className="space-y-6">
-        <div>
-          <Label htmlFor="brand_name" className="flex items-center gap-2">
-            <Tag className="w-4 h-4" />
-            Nome da Marca
-          </Label>
-          <Input
-            id="brand_name"
-            value={data.brand_name}
-            onChange={(e) => handleFieldChange('brand_name', e.target.value)}
-            placeholder="Barcellos"
-          />
-        </div>
+        <div className="grid gap-6">
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="brand_name" className="flex items-center gap-2">
+                <Tag className="w-4 h-4" />
+                Nome da Marca
+              </Label>
+              <Input
+                id="brand_name"
+                value={data.brand_name}
+                onChange={(e) => handleFieldChange('brand_name', e.target.value)}
+                placeholder="Nome da sua marca"
+              />
+            </div>
 
-        <div>
-          <Label className="flex items-center gap-2 mb-2">
-            <Layout className="w-4 h-4" />
-            Logo da Marca
-          </Label>
-          <ImageUpload
-            value={data.logo_url}
-            onChange={(url) => handleFieldChange('logo_url', url)}
-            label="Logo da Marca"
-          />
-          <p className="text-xs text-muted-foreground mt-2">
-            Recomendado: PNG transparente, 200x60px ou similar
-          </p>
-        </div>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="search_placeholder" className="flex items-center gap-2">
+                  <Search className="w-4 h-4" />
+                  Placeholder da Busca
+                </Label>
+                <SaveStatusIndicator status={searchStatus} />
+              </div>
+              <Input
+                id="search_placeholder"
+                value={data.search_placeholder}
+                onChange={(e) => handleSearchPlaceholderChange(e.target.value)}
+                placeholder="Ex: Buscar produtos..."
+              />
+              <p className="text-sm text-muted-foreground mt-1">
+                Salvo automaticamente conforme você digita
+              </p>
+            </div>
 
-        <div>
-          <Label htmlFor="search_placeholder" className="flex items-center gap-2">
-            <Search className="w-4 h-4" />
-            Texto do Campo de Busca
-          </Label>
-          <Input
-            id="search_placeholder"
-            value={data.search_placeholder}
-            onChange={(e) => handleFieldChange('search_placeholder', e.target.value)}
-            placeholder="Buscar produtos..."
-          />
-        </div>
+            <div>
+              <Label className="flex items-center gap-2 mb-2">
+                <Layout className="w-4 h-4" />
+                Logo da Marca
+              </Label>
+              <ImageUpload
+                value={data.logo_url}
+                onChange={(url) => handleFieldChange('logo_url', url)}
+              />
+              <p className="text-xs text-muted-foreground mt-2">
+                Recomendado: PNG transparente, 200x60px ou similar
+              </p>
+            </div>
 
-        {/* Info Card */}
-        <div className="border rounded-lg p-4 bg-muted/20">
-          <div className="text-center space-y-2">
-            <p className="text-sm text-muted-foreground">
-              🔄 Sincronização em tempo real ativa
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Alterações aparecem automaticamente na homepage, preview e editor
-            </p>
+            <div className="space-y-4 pt-4 border-t">
+              <div className="flex items-center gap-2">
+                <Settings className="w-4 h-4" />
+                <h4 className="text-sm font-medium">Configurações do Header</h4>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="show_admin_link" className="flex items-center gap-2">
+                    <Shield className="w-4 h-4" />
+                    Mostrar Link Admin
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Exibir ícone de administração no header
+                  </p>
+                </div>
+                <Switch
+                  id="show_admin_link"
+                  checked={data.show_admin_link}
+                  onCheckedChange={(checked) => handleToggleChange('show_admin_link', checked)}
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="show_language" className="flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    Mostrar Seletor de Idioma
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Exibir seletor de idioma/país no header
+                  </p>
+                </div>
+                <Switch
+                  id="show_language"
+                  checked={data.show_language}
+                  onCheckedChange={(checked) => handleToggleChange('show_language', checked)}
+                />
+              </div>
+            </div>
           </div>
-        </div>
 
-        <Button onClick={handleSave} disabled={saveStatus === 'saving'} className="w-full">
-          <Save className="w-4 h-4 mr-2" />
-          {saveStatus === 'saving' ? 'Salvando...' : 'Salvar Alterações'}
-        </Button>
+          {/* Info Card */}
+          <div className="border rounded-lg p-4 bg-muted/20">
+            <div className="text-center space-y-2">
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                <p className="text-sm font-medium">Sincronização em tempo real ativa</p>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Alterações aparecem automaticamente na homepage, preview e editor
+              </p>
+            </div>
+          </div>
+
+          <Button onClick={handleSave} disabled={saveStatus === 'saving'} className="w-full">
+            <Save className="w-4 h-4 mr-2" />
+            {saveStatus === 'saving' ? 'Salvando...' : 'Salvar Logo e Marca'}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
