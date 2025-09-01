@@ -49,14 +49,48 @@ const Admin = () => {
   useEffect(() => {
     checkAuth();
     loadShopifyConfig();
+    
+    // Listen for auth state changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (event === 'SIGNED_OUT') {
+          setAuthenticated(false);
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          // Check admin role
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('user_id', session.user.id)
+            .single();
+          
+          if (profile?.role === 'admin') {
+            setAuthenticated(true);
+          } else {
+            await supabase.auth.signOut();
+          }
+        }
+      }
+    );
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const checkAuth = async () => {
-    // Simple auth check - in production, implement proper admin authentication
-    const adminToken = localStorage.getItem('admin-token');
-    if (adminToken === 'admin-authenticated') {
-      setAuthenticated(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      // Check if user has admin role
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .single();
+      
+      if (profile?.role === 'admin') {
+        setAuthenticated(true);
+        return;
+      }
     }
+    setAuthenticated(false);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -64,21 +98,38 @@ const Admin = () => {
     setLoading(true);
 
     try {
-      // Simple hardcoded auth - replace with proper authentication
-      if (loginData.email === 'admin@exemplo.com' && loginData.password === 'admin123') {
-        localStorage.setItem('admin-token', 'admin-authenticated');
-        setAuthenticated(true);
-        toast({
-          title: 'Login realizado com sucesso!',
-          description: 'Bem-vindo à área administrativa.',
-        });
-      } else {
-        throw new Error('Credenciais inválidas');
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginData.email,
+        password: loginData.password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.user) {
+        // Check if user has admin role
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('user_id', data.user.id)
+          .single();
+        
+        if (profile?.role === 'admin') {
+          setAuthenticated(true);
+          toast({
+            title: 'Login realizado com sucesso!',
+            description: 'Bem-vindo à área administrativa.',
+          });
+        } else {
+          await supabase.auth.signOut();
+          throw new Error('Acesso negado: privilégios de administrador necessários');
+        }
       }
     } catch (error) {
       toast({
         title: 'Erro no login',
-        description: 'Email ou senha incorretos.',
+        description: error instanceof Error ? error.message : 'Email ou senha incorretos.',
         variant: 'destructive',
       });
     } finally {
@@ -245,9 +296,13 @@ const Admin = () => {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('admin-token');
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     setAuthenticated(false);
+    toast({
+      title: 'Logout realizado com sucesso!',
+      description: 'Você foi desconectado do painel administrativo.',
+    });
   };
 
   if (!authenticated) {

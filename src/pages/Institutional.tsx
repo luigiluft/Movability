@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useCMSContent } from "@/hooks/useCMSContent";
+import { createSafeHtml } from "@/lib/sanitize";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -52,12 +53,12 @@ const Institutional = () => {
                   <h2 className="text-3xl font-bold mb-8">{getContent('history_title', 'Nossa História')}</h2>
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                     <div>
-                      <div 
-                        className="prose prose-lg max-w-none text-muted-foreground"
-                        dangerouslySetInnerHTML={{ __html: getContent('history_content', 
-                          '<p>Fundada em 2014, a Bike Store nasceu da paixão pelo ciclismo e do desejo de oferecer as melhores bicicletas e acessórios para ciclistas de todos os níveis.</p><p>Começamos como uma pequena loja física e crescemos para nos tornar uma das principais referências em bicicletas no Brasil.</p>'
-                        ) }}
-                      />
+                       <div 
+                         className="prose prose-lg max-w-none text-muted-foreground"
+                         dangerouslySetInnerHTML={createSafeHtml(getContent('history_content', 
+                           '<p>Fundada em 2014, a Bike Store nasceu da paixão pelo ciclismo e do desejo de oferecer as melhores bicicletas e acessórios para ciclistas de todos os níveis.</p><p>Começamos como uma pequena loja física e crescemos para nos tornar uma das principais referências em bicicletas no Brasil.</p>'
+                         ))}
+                       />
                     </div>
                     <div className="bg-gradient-subtle rounded-xl p-8">
                       <div className="grid grid-cols-2 gap-6">
@@ -116,12 +117,12 @@ const Institutional = () => {
                         <CardTitle>Valores</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="text-muted-foreground text-center"
-                          dangerouslySetInnerHTML={{ __html: getContent('values', 
-                            '• Qualidade em primeiro lugar<br>• Atendimento personalizado<br>• Paixão pelo ciclismo<br>• Sustentabilidade<br>• Inovação constante'
-                          ) }}
-                        />
+                         <div 
+                           className="text-muted-foreground text-center"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('values', 
+                             '• Qualidade em primeiro lugar<br>• Atendimento personalizado<br>• Paixão pelo ciclismo<br>• Sustentabilidade<br>• Inovação constante'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
                   </div>
@@ -180,12 +181,12 @@ const Institutional = () => {
                       <CardTitle>Processo de Verificação</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div 
-                        className="prose prose-lg max-w-none text-muted-foreground"
-                        dangerouslySetInnerHTML={{ __html: getContent('verification_process', 
-                          '<p>Todos os nossos produtos passam por rigoroso processo de verificação de qualidade e autenticidade antes do envio.</p>'
-                        ) }}
-                      />
+                       <div 
+                         className="prose prose-lg max-w-none text-muted-foreground"
+                         dangerouslySetInnerHTML={createSafeHtml(getContent('verification_process', 
+                           '<p>Todos os nossos produtos passam por rigoroso processo de verificação de qualidade e autenticidade antes do envio.</p>'
+                         ))}
+                       />
                     </CardContent>
                   </Card>
                 </section>
@@ -204,12 +205,12 @@ const Institutional = () => {
                         <CardTitle>Entrega</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="text-muted-foreground text-center"
-                          dangerouslySetInnerHTML={{ __html: getContent('shipping_policy', 
-                            '<p>Frete grátis acima de R$ 500</p><p>Prazo: 3-10 dias úteis</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="text-muted-foreground text-center"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('shipping_policy', 
+                             '<p>Frete grátis acima de R$ 500</p><p>Prazo: 3-10 dias úteis</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
 
@@ -219,12 +220,12 @@ const Institutional = () => {
                         <CardTitle>Garantia</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="text-muted-foreground text-center"
-                          dangerouslySetInnerHTML={{ __html: getContent('warranty_policy', 
-                            '<p>12 meses para bicicletas</p><p>6 meses acessórios</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="text-muted-foreground text-center"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('warranty_policy', 
+                             '<p>12 meses para bicicletas</p><p>6 meses acessórios</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
 
@@ -234,12 +235,12 @@ const Institutional = () => {
                         <CardTitle>Trocas</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="text-muted-foreground text-center"
-                          dangerouslySetInnerHTML={{ __html: getContent('exchange_policy', 
-                            '<p>7 dias para arrependimento</p><p>30 dias por defeito</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="text-muted-foreground text-center"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('exchange_policy', 
+                             '<p>7 dias para arrependimento</p><p>30 dias por defeito</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
 
@@ -249,12 +250,12 @@ const Institutional = () => {
                         <CardTitle>Atendimento</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="text-muted-foreground text-center"
-                          dangerouslySetInnerHTML={{ __html: getContent('support_policy', 
-                            '<p>Segunda a Sexta: 9h às 18h</p><p>WhatsApp e Email</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="text-muted-foreground text-center"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('support_policy', 
+                             '<p>Segunda a Sexta: 9h às 18h</p><p>WhatsApp e Email</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
                   </div>
@@ -267,12 +268,12 @@ const Institutional = () => {
                         <CardTitle>Termos de Serviço</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="prose max-w-none text-muted-foreground"
-                          dangerouslySetInnerHTML={{ __html: getContent('terms_content', 
-                            '<p>Nossos termos de serviço estabelecem as condições de uso de nossos serviços e produtos.</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="prose max-w-none text-muted-foreground"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('terms_content', 
+                             '<p>Nossos termos de serviço estabelecem as condições de uso de nossos serviços e produtos.</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
 
@@ -281,12 +282,12 @@ const Institutional = () => {
                         <CardTitle>Política de Privacidade</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div 
-                          className="prose max-w-none text-muted-foreground"
-                          dangerouslySetInnerHTML={{ __html: getContent('privacy_content', 
-                            '<p>Respeitamos sua privacidade e protegemos seus dados pessoais conforme a LGPD.</p>'
-                          ) }}
-                        />
+                         <div 
+                           className="prose max-w-none text-muted-foreground"
+                           dangerouslySetInnerHTML={createSafeHtml(getContent('privacy_content', 
+                             '<p>Respeitamos sua privacidade e protegemos seus dados pessoais conforme a LGPD.</p>'
+                           ))}
+                         />
                       </CardContent>
                     </Card>
                   </div>
@@ -356,12 +357,12 @@ const Institutional = () => {
                       <CardTitle>Por Que Escolher a Bike Store?</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div 
-                        className="prose prose-lg max-w-none text-muted-foreground"
-                        dangerouslySetInnerHTML={{ __html: getContent('why_choose_us', 
-                          '<p>Oferecemos qualidade excepcional, experiência comprovada, comunidade ativa e suporte especializado para todos os ciclistas.</p>'
-                        ) }}
-                      />
+                       <div 
+                         className="prose prose-lg max-w-none text-muted-foreground"
+                         dangerouslySetInnerHTML={createSafeHtml(getContent('why_choose_us', 
+                           '<p>Oferecemos qualidade excepcional, experiência comprovada, comunidade ativa e suporte especializado para todos os ciclistas.</p>'
+                         ))}
+                       />
                     </CardContent>
                   </Card>
                 </section>

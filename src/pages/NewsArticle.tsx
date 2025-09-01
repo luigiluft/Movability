@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, User, Clock, ArrowLeft, Share2, Facebook, Twitter, Linkedin, ArrowRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { createSafeHtml } from '@/lib/sanitize';
 
 const NewsArticle = () => {
   useScrollToTop();
@@ -145,10 +146,10 @@ const NewsArticle = () => {
 
             {/* Article Content */}
             <div className="prose max-w-none mb-16">
-              <div 
-                className="text-foreground leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: article.content }}
-              />
+               <div 
+                 className="text-foreground leading-relaxed"
+                 dangerouslySetInnerHTML={createSafeHtml(article.content)}
+               />
             </div>
 
             {/* Author Info */}
