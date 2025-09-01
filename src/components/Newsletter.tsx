@@ -70,23 +70,24 @@ const Newsletter = () => {
     );
   }
 
-  // Get all editable content
-  const title = getContent('title', 'Junte-se ao Clube');
-  const subtitle = getContent('subtitle', 'Ofertas exclusivas, novidades em primeira mão e conteúdo premium alimentando sua paixão.');
-  const buttonText = getContent('button_text', 'Inscrever-se');
+  // Get all editable content with correct field names from database
+  const title = getContent('main_title', 'Fique por dentro das novidades');
+  const subtitle = getContent('subtitle', 'Receba primeiro as promoções exclusivas, lançamentos e dicas');
+  const buttonText = getContent('button_text', 'Quero me inscrever');
   const badgeText = getContent('badge_text', 'Clube Exclusivo de Ciclistas');
-  const emailPlaceholder = getContent('email_placeholder', 'Digite seu melhor email');
-  const privacyPolicyText = getContent('privacy_policy_text', 'Política de Privacidade');
+  const emailPlaceholder = getContent('email_placeholder', 'Digite seu melhor e-mail');
+  const privacyText = getContent('privacy_text', 'Concordo em receber comunicações por email');
+  const privacyLink = getContent('privacy_link', '/privacidade');
   const confirmationText = getContent('confirmation_text', 'Sem spam, apenas BIKES!');
+  const successMessage = getContent('success_message', 'Inscrição realizada com sucesso!');
+  const errorMessage = getContent('error_message', 'Erro ao processar inscrição. Tente novamente.');
   const showBadge = getContent('show_badge', 'true') === 'true';
   const showTrustBadges = getContent('show_trust_badges', 'true') === 'true';
-  const showPrivacyPolicy = getContent('show_privacy_policy', 'true') === 'true';
-  const trustBadge1Value = getContent('trust_badge_1_value', '50k+');
-  const trustBadge1Label = getContent('trust_badge_1_label', 'Inscritos');
-  const trustBadge2Value = getContent('trust_badge_2_value', '98%');
-  const trustBadge2Label = getContent('trust_badge_2_label', 'Satisfação');
-  const trustBadge3Value = getContent('trust_badge_3_value', '0');
-  const trustBadge3Label = getContent('trust_badge_3_label', 'Spam');
+  const showPrivacyPolicy = getContent('show_privacy', 'true') === 'true';
+  const subscribersCount = getContent('subscribers_count', '50k+');
+  const satisfactionRate = getContent('satisfaction_rate', '98%');
+  const spamRate = getContent('spam_rate', '0');
+  const primaryColor = getContent('primary_color', '#6BA14A');
 
   return (
     <section className="relative bg-gradient-to-br from-muted/50 via-muted/30 to-background border-t py-20 overflow-hidden">
@@ -178,9 +179,9 @@ const Newsletter = () => {
                     <label htmlFor="privacy" className="text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
                       <div className="flex items-center gap-2 mb-1">
                         <Shield className="w-4 h-4 text-primary" />
-                        <span className="font-medium text-foreground">{privacyPolicyText}</span>
+                        <span className="font-medium text-foreground">Política de Privacidade</span>
                       </div>
-                      Concordo em receber emails de marketing e ofertas especiais. Seus dados estão seguros conosco.
+                      {privacyText} e aceito a <a href={privacyLink} className="text-primary hover:underline">política de privacidade</a>
                     </label>
                   </div>
                 )}
@@ -189,7 +190,7 @@ const Newsletter = () => {
               <div className="bg-primary/10 border border-primary/20 rounded-lg p-6 animate-scale-in">
                 <div className="flex items-center justify-center gap-3 text-primary">
                   <Check className="w-6 h-6" />
-                  <span className="font-semibold text-lg">Inscrição realizada com sucesso!</span>
+                  <span className="font-semibold text-lg">{successMessage}</span>
                 </div>
                 <p className="text-muted-foreground mt-2">
                   Você receberá nossas novidades em breve.
@@ -202,16 +203,16 @@ const Newsletter = () => {
           {showTrustBadges && (
             <div className="flex items-center justify-center gap-8 pt-6 border-t border-border animate-fade-in" style={{animationDelay: '0.6s'}}>
               <div className="text-center hover:scale-105 transition-transform duration-200">
-                <div className="font-bold text-2xl text-primary">{trustBadge1Value}</div>
-                <div className="text-xs text-muted-foreground">{trustBadge1Label}</div>
+                <div className="font-bold text-2xl text-primary">{subscribersCount}</div>
+                <div className="text-xs text-muted-foreground">Ciclistas inscritos</div>
               </div>
               <div className="text-center hover:scale-105 transition-transform duration-200">
-                <div className="font-bold text-2xl text-primary">{trustBadge2Value}</div>
-                <div className="text-xs text-muted-foreground">{trustBadge2Label}</div>
+                <div className="font-bold text-2xl text-primary">{satisfactionRate}</div>
+                <div className="text-xs text-muted-foreground">Taxa de satisfação</div>
               </div>
               <div className="text-center hover:scale-105 transition-transform duration-200">
-                <div className="font-bold text-2xl text-primary">{trustBadge3Value}</div>
-                <div className="text-xs text-muted-foreground">{trustBadge3Label}</div>
+                <div className="font-bold text-2xl text-primary">{spamRate}</div>
+                <div className="text-xs text-muted-foreground">Spam enviado</div>
               </div>
             </div>
           )}
