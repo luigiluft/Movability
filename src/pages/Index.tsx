@@ -17,6 +17,7 @@ import { useProductFilter } from '@/hooks/useProductFilter';
 import DynamicTestimonialSection from '@/components/DynamicTestimonialSection';
 import DynamicTopBrandsSection from '@/components/DynamicTopBrandsSection';
 import AffiliatesSection from '@/components/AffiliatesSection';
+import { useHeaderCMS } from '@/hooks/useHeaderCMS';
 import bikeCard1 from "@/assets/bike-card-1.jpg";
 import bikeCard2 from "@/assets/bike-card-2.jpg";
 import bikeCard3 from "@/assets/bike-card-3.jpg";
@@ -39,6 +40,9 @@ const Index = () => {
     handleCollectionChange,
     productCount
   } = useProductFilter();
+
+  // Load header and banner data from CMS
+  const { headerData, banner, loading: headerLoading } = useHeaderCMS('published');
 
   // Format products for display with fallback image
   const formattedProducts = products.map(product => {
@@ -103,7 +107,14 @@ const Index = () => {
       </Helmet>
       
       <div className="min-h-screen bg-background pb-16 lg:pb-0">
-        <Header />
+        <Header 
+          banner={banner}
+          searchPlaceholder={headerData.searchPlaceholder}
+          languageDisplay={headerData.languageDisplay}
+          loginButtonText={headerData.loginButtonText}
+          showAdminLink={headerData.showAdminLink}
+          showLanguage={headerData.showLanguage}
+        />
         <Hero />
         
         {/* Most Requested Section */}
