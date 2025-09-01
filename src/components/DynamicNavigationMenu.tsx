@@ -16,6 +16,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from "@/components/ui/skeleton";
 import SyncButton from './SyncButton';
+import { useContentSync } from '@/hooks/useContentSync';
 
 interface Collection {
   id: string;
@@ -51,9 +52,25 @@ const DynamicNavigationMenu = () => {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [navigationConfig, setNavigationConfig] = useState({
+    selectedCollections: [] as string[],
+    maxVisibleItems: 6,
+    showIcons: true,
+    displayStyle: 'horizontal'
+  });
+
+  // Enable real-time sync for navigation menu updates
+  useContentSync({
+    enableRealTime: true,
+    onContentChange: () => {
+      loadCollections();
+      loadNavigationConfig();
+    }
+  });
 
   useEffect(() => {
     loadCollections();
+    loadNavigationConfig();
 
     // Listen for collection updates from sync button
     const handleCollectionsUpdate = () => {
@@ -93,6 +110,49 @@ const DynamicNavigationMenu = () => {
       setError('Falha ao carregar coleções');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadNavigationConfig = async () => {
+    try {
+      // Load navigation menu configuration
+      const { data, error } = await supabase
+        .from('site_content')
+        .select('*')
+        .eq('section', 'navigation_menu')
+        .eq('is_active', true);
+
+      if (error) throw error;
+
+      const config = { ...navigationConfig };
+      
+      data?.forEach(item => {
+        switch (item.field_key) {
+          case 'selected_collections':
+            try {
+              config.selectedCollections = Array.isArray(item.value) 
+                ? item.value 
+                : JSON.parse(item.value || '[]');
+            } catch (e) {
+              config.selectedCollections = [];
+            }
+            break;
+          case 'max_visible_items':
+            config.maxVisibleItems = parseInt(item.value) || 6;
+            break;
+          case 'show_icons':
+            config.showIcons = item.value !== 'false';
+            break;
+          case 'display_style':
+            config.displayStyle = item.value || 'horizontal';
+            break;
+        }
+      });
+
+      setNavigationConfig(config);
+      console.log('Navigation config loaded:', config);
+    } catch (error) {
+      console.error('Error loading navigation config:', error);
     }
   };
 
@@ -158,9 +218,15 @@ const DynamicNavigationMenu = () => {
     );
   }
 
-  // Get main collections (limit to avoid overcrowding)
-  const mainCollections = collections.slice(0, 6);
-  const additionalCollections = collections.slice(6);
+  // Filter collections based on admin configuration
+  const filteredCollections = navigationConfig.selectedCollections.length > 0
+    ? collections.filter(collection => navigationConfig.selectedCollections.includes(collection.id))
+    : collections;
+  
+  // Get main collections (limit based on config)
+  const maxVisible = navigationConfig.maxVisibleItems;
+  const mainCollections = filteredCollections.slice(0, maxVisible);
+  const additionalCollections = filteredCollections.slice(maxVisible);
 
   return (
     <NavigationMenu className="hidden lg:block">
@@ -175,7 +241,7 @@ const DynamicNavigationMenu = () => {
                   variant="ghost" 
                   className="h-10 px-3 text-sm font-medium hover:bg-accent/50 gap-2"
                 >
-                  <IconComponent className="w-4 h-4" />
+                  {navigationConfig.showIcons && <IconComponent className="w-4 h-4" />}
                   {collection.name}
                 </Button>
               </Link>

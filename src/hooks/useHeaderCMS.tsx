@@ -40,6 +40,7 @@ export const useHeaderCMS = () => {
   // Add real-time sync
   const { triggerSync } = useContentSync({
     onContentChange: () => {
+      console.log('Header content changed, reloading...');
       loadHeaderData();
       loadBannerData();
     }
@@ -50,7 +51,7 @@ export const useHeaderCMS = () => {
     loadBannerData();
   }, []);
 
-  // Listen for promotional_banners changes
+  // Listen for real-time changes
   useEffect(() => {
     const bannersChannel = supabase
       .channel('promotional_banners_changes')
@@ -59,12 +60,28 @@ export const useHeaderCMS = () => {
         schema: 'public',
         table: 'promotional_banners'
       }, () => {
+        console.log('Banner changed via real-time');
         loadBannerData();
+      })
+      .subscribe();
+
+    // Listen for site_content changes (header settings)
+    const contentChannel = supabase
+      .channel('header_content_changes')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'site_content',
+        filter: 'section=eq.header'
+      }, () => {
+        console.log('Header content changed via real-time');
+        loadHeaderData();
       })
       .subscribe();
 
     return () => {
       supabase.removeChannel(bannersChannel);
+      supabase.removeChannel(contentChannel);
     };
   }, []);
 
