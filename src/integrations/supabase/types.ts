@@ -549,6 +549,45 @@ export type Database = {
         }
         Relationships: []
       }
+      security_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          error_message: string | null
+          id: string
+          ip_address: unknown | null
+          record_id: string | null
+          success: boolean
+          table_name: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          ip_address?: unknown | null
+          record_id?: string | null
+          success?: boolean
+          table_name: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          ip_address?: unknown | null
+          record_id?: string | null
+          success?: boolean
+          table_name?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       setup_status: {
         Row: {
           created_at: string
@@ -594,12 +633,14 @@ export type Database = {
           currency: string | null
           domain: string | null
           id: string
+          is_encrypted: boolean | null
           logo_url: string | null
           primary_color: string | null
           secondary_color: string | null
           store_name: string | null
           store_url: string
           storefront_access_token: string
+          storefront_access_token_encrypted: string | null
           updated_at: string
         }
         Insert: {
@@ -607,12 +648,14 @@ export type Database = {
           currency?: string | null
           domain?: string | null
           id?: string
+          is_encrypted?: boolean | null
           logo_url?: string | null
           primary_color?: string | null
           secondary_color?: string | null
           store_name?: string | null
           store_url: string
           storefront_access_token: string
+          storefront_access_token_encrypted?: string | null
           updated_at?: string
         }
         Update: {
@@ -620,12 +663,14 @@ export type Database = {
           currency?: string | null
           domain?: string | null
           id?: string
+          is_encrypted?: boolean | null
           logo_url?: string | null
           primary_color?: string | null
           secondary_color?: string | null
           store_name?: string | null
           store_url?: string
           storefront_access_token?: string
+          storefront_access_token_encrypted?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -910,9 +955,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      decrypt_sensitive_data: {
+        Args: { encrypted_data: string; key_name?: string }
+        Returns: string
+      }
+      encrypt_sensitive_data: {
+        Args: { data: string; key_name?: string }
+        Returns: string
+      }
       is_admin: {
         Args: { user_id?: string }
         Returns: boolean
+      }
+      is_admin_enhanced: {
+        Args: { user_id?: string }
+        Returns: boolean
+      }
+      mask_email: {
+        Args: { email: string }
+        Returns: string
+      }
+      mask_phone: {
+        Args: { phone: string }
+        Returns: string
       }
       swap_section_order: {
         Args: { section_id_1: string; section_id_2: string }
