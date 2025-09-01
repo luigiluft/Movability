@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { useProductFilter } from '@/hooks/useProductFilter';
 import { useHeaderCMS } from '@/hooks/useHeaderCMS';
 import { useContentSync } from '@/hooks/useContentSync';
+import { useCMSContentDual } from '@/hooks/useCMSContentDual';
 import bikeCard1 from '@/assets/bike-card-1.jpg';
 import bmcLogo from '/lovable-uploads/c3986245-5ece-4984-9e5a-855201aee6a7.png';
 import bianchiLogo from '/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png';
@@ -53,12 +54,17 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   const { products, loading: productsLoading } = useProductFilter();
   const { products: seminovasProducts, loading: seminovasLoading } = useSeminovasProducts();
   
-  // Use the same header CMS hook as the real homepage
+  // Use the same CMS content hooks as the real homepage for consistent data
   const { headerData, banner, loading: headerLoading } = useHeaderCMS();
+  const { content: cmsContent, loading: cmsLoading } = useCMSContentDual('homepage');
   
-  // Enable content synchronization
+  // Enable content synchronization with refresh key dependency
   const { triggerSync } = useContentSync({
-    enableRealTime: true
+    enableRealTime: true,
+    onContentChange: () => {
+      // Auto-refresh when content changes from other sources
+      loadHeroSlides();
+    }
   });
 
   useEffect(() => {
@@ -138,6 +144,13 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
   ];
 
   const getFieldValue = (sectionKey: string, fieldKey: string, defaultValue: string = '') => {
+    // First try to get from CMS content (real-time data)
+    const cmsKey = `${sectionKey}_${fieldKey}`;
+    if (cmsContent && cmsContent[cmsKey]) {
+      return cmsContent[cmsKey];
+    }
+    
+    // Fallback to sections prop
     const section = sections.find(s => s.section_key === sectionKey);
     const field = section?.content_fields?.find(f => f.field_key === fieldKey);
     return field?.field_value || defaultValue;

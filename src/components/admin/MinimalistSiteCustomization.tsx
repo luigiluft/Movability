@@ -59,13 +59,26 @@ export const MinimalistSiteCustomization = () => {
   const loadSections = async () => {
     setLoading(true);
     try {
+      // Load sections with their content fields using proper JOIN
       const { data: sectionsData, error: sectionsError } = await supabase
         .from('site_sections')
-        .select('*')
+        .select(`
+          *,
+          content_fields:site_content_fields(
+            id,
+            field_key,
+            field_type,
+            field_label,
+            field_description,
+            is_required,
+            sort_order
+          )
+        `)
         .order('sort_order');
 
       if (sectionsError) throw sectionsError;
 
+      // Load content values for each section
       const sectionsWithContent = await Promise.all(
         (sectionsData || []).map(async (section) => {
           const { data: contentData } = await supabase
@@ -74,23 +87,40 @@ export const MinimalistSiteCustomization = () => {
             .eq('section', section.section_key)
             .order('key');
 
+          // Map content fields with their values
+          const fieldsWithValues = (section.content_fields || []).map(field => ({
+            ...field,
+            field_value: contentData?.find(content => content.field_key === field.field_key)?.value || ''
+          }));
+
           return {
             ...section,
-            content_fields: (contentData || []).map(item => ({
-              id: item.id,
-              field_key: item.field_key || item.key,
-              field_type: item.field_type || 'text',
-              field_label: item.field_key || item.key,
-              field_value: item.value,
-              field_description: item.description,
-              is_required: false,
-              sort_order: 0
-            }))
+            content_fields: fieldsWithValues
           };
         })
       );
 
-      setSections(sectionsWithContent);
+      // Filter sections to only show those with editable fields or specialized editors
+      const editableSections = sectionsWithContent.filter(section => {
+        const hasContentFields = section.content_fields && section.content_fields.length > 0;
+        const hasSpecializedEditor = [
+          'promotional_banner',
+          'header', 
+          'navigation_menu',
+          'hero',
+          'most_requested',
+          'seminovas',
+          'top_brands',
+          'testimonial',
+          'affiliates',
+          'newsletter',
+          'footer'
+        ].includes(section.section_key);
+        
+        return hasContentFields || hasSpecializedEditor;
+      });
+
+      setSections(editableSections);
     } catch (error) {
       console.error('Error loading sections:', error);
       toast({
@@ -120,7 +150,7 @@ export const MinimalistSiteCustomization = () => {
 
       if (error) throw error;
 
-      // Update local state
+      // Update local state immediately
       setSections(prev => prev.map(section => {
         if (section.section_key === sectionKey) {
           return {
@@ -133,8 +163,10 @@ export const MinimalistSiteCustomization = () => {
         return section;
       }));
 
-      // Refresh preview
-      setRefreshKey(prev => prev + 1);
+      // Trigger preview refresh with slight delay to ensure content sync
+      setTimeout(() => {
+        setRefreshKey(prev => prev + 1);
+      }, 100);
 
       toast({
         title: "✓ Publicado",
