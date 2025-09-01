@@ -1,5 +1,6 @@
 import { Phone, Mail, MapPin, Instagram, Facebook, Shield, Truck, CreditCard, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Logo from "@/components/Logo";
 
 const Footer = () => {
   return (
@@ -58,7 +59,7 @@ const Footer = () => {
           {/* Company Info */}
           <div className="space-y-4 lg:col-span-2">
             <div className="space-y-3">
-              <h3 className="font-bold text-lg text-foreground">Barcellos</h3>
+              <Logo size="md" />
               <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
                 Especializada em bicicletas premium das melhores marcas mundiais. 
                 Oferecemos qualidade WorldTour para ciclistas que buscam performance e excelência.
