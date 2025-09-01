@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { MapPin, Phone, Clock, Instagram, Youtube, Linkedin, Save, Copyright, Mail } from 'lucide-react';
+import { MapPin, Phone, Clock, Instagram, Youtube, Linkedin, Save, Copyright, Mail, Info, Headphones, Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface FooterData {
@@ -493,6 +493,431 @@ export const FooterSectionEditor = ({ section, onFieldUpdate }: FooterSectionEdi
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="price_range_1">Faixa 1</Label>
+              <Input
+                id="price_range_1"
+                value={data.price_range_1}
+                onChange={(e) => handleFieldChange('price_range_1', e.target.value)}
+                placeholder="Econômicas"
+              />
+            </div>
+            <div>
+              <Label htmlFor="price_range_2">Faixa 2</Label>
+              <Input
+                id="price_range_2"
+                value={data.price_range_2}
+                onChange={(e) => handleFieldChange('price_range_2', e.target.value)}
+                placeholder="Intermediárias"
+              />
+            </div>
+            <div>
+              <Label htmlFor="price_range_3">Faixa 3</Label>
+              <Input
+                id="price_range_3"
+                value={data.price_range_3}
+                onChange={(e) => handleFieldChange('price_range_3', e.target.value)}
+                placeholder="Alto Padrão"
+              />
+            </div>
+            <div>
+              <Label htmlFor="price_range_4">Faixa 4</Label>
+              <Input
+                id="price_range_4"
+                value={data.price_range_4}
+                onChange={(e) => handleFieldChange('price_range_4', e.target.value)}
+                placeholder="Premium"
+              />
+            </div>
+              <Input
+                id="buy_link_1_text"
+                value={data.buy_link_1_text}
+                onChange={(e) => handleFieldChange('buy_link_1_text', e.target.value)}
+                placeholder="Como Comprar"
+              />
+            </div>
+            <div>
+              <Label htmlFor="buy_link_1_url">URL Link 1</Label>
+              <Input
+                id="buy_link_1_url"
+                value={data.buy_link_1_url}
+                onChange={(e) => handleFieldChange('buy_link_1_url', e.target.value)}
+                placeholder="/como-comprar"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="buy_link_2_text">Texto Link 2 (ex: Processo de Verificação)</Label>
+              <Input
+                id="buy_link_2_text"
+                value={data.buy_link_2_text}
+                onChange={(e) => handleFieldChange('buy_link_2_text', e.target.value)}
+                placeholder="Processo de Verificação"
+              />
+            </div>
+            <div>
+              <Label htmlFor="buy_link_2_url">URL Link 2</Label>
+              <Input
+                id="buy_link_2_url"
+                value={data.buy_link_2_url}
+                onChange={(e) => handleFieldChange('buy_link_2_url', e.target.value)}
+                placeholder="/processo-verificacao"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="buy_link_3_text">Texto Link 3 (ex: Como Enviamos)</Label>
+              <Input
+                id="buy_link_3_text"
+                value={data.buy_link_3_text}
+                onChange={(e) => handleFieldChange('buy_link_3_text', e.target.value)}
+                placeholder="Como Enviamos"
+              />
+            </div>
+            <div>
+              <Label htmlFor="buy_link_3_url">URL Link 3</Label>
+              <Input
+                id="buy_link_3_url"
+                value={data.buy_link_3_url}
+                onChange={(e) => handleFieldChange('buy_link_3_url', e.target.value)}
+                placeholder="/como-enviamos"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="buy_link_4_text">Texto Link 4 (ex: Serviços Especializados)</Label>
+              <Input
+                id="buy_link_4_text"
+                value={data.buy_link_4_text}
+                onChange={(e) => handleFieldChange('buy_link_4_text', e.target.value)}
+                placeholder="Serviços Especializados"
+              />
+            </div>
+            <div>
+              <Label htmlFor="buy_link_4_url">URL Link 4</Label>
+              <Input
+                id="buy_link_4_url"
+                value={data.buy_link_4_url}
+                onChange={(e) => handleFieldChange('buy_link_4_url', e.target.value)}
+                placeholder="/servicos-especializados"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="buy_link_5_text">Texto Link 5 (ex: Perguntas Frequentes)</Label>
+              <Input
+                id="buy_link_5_text"
+                value={data.buy_link_5_text}
+                onChange={(e) => handleFieldChange('buy_link_5_text', e.target.value)}
+                placeholder="Perguntas Frequentes"
+              />
+            </div>
+            <div>
+              <Label htmlFor="buy_link_5_url">URL Link 5</Label>
+              <Input
+                id="buy_link_5_url"
+                value={data.buy_link_5_url}
+                onChange={(e) => handleFieldChange('buy_link_5_url', e.target.value)}
+                placeholder="/suporte"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* About Us Links Section */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Info className="w-5 h-5" />
+            Seção "Sobre Nós" - Links Editáveis
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="about_link_1_text">Texto Link 1 (ex: Sobre Nós)</Label>
+              <Input
+                id="about_link_1_text"
+                value={data.about_link_1_text}
+                onChange={(e) => handleFieldChange('about_link_1_text', e.target.value)}
+                placeholder="Sobre Nós"
+              />
+            </div>
+            <div>
+              <Label htmlFor="about_link_1_url">URL Link 1</Label>
+              <Input
+                id="about_link_1_url"
+                value={data.about_link_1_url}
+                onChange={(e) => handleFieldChange('about_link_1_url', e.target.value)}
+                placeholder="/sobre"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="about_link_2_text">Texto Link 2 (ex: Por que Escolher a Gente)</Label>
+              <Input
+                id="about_link_2_text"
+                value={data.about_link_2_text}
+                onChange={(e) => handleFieldChange('about_link_2_text', e.target.value)}
+                placeholder="Por que Escolher a Gente"
+              />
+            </div>
+            <div>
+              <Label htmlFor="about_link_2_url">URL Link 2</Label>
+              <Input
+                id="about_link_2_url"
+                value={data.about_link_2_url}
+                onChange={(e) => handleFieldChange('about_link_2_url', e.target.value)}
+                placeholder="/por-que-escolher"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="about_link_3_text">Texto Link 3 (ex: Trabalhe Conosco)</Label>
+              <Input
+                id="about_link_3_text"
+                value={data.about_link_3_text}
+                onChange={(e) => handleFieldChange('about_link_3_text', e.target.value)}
+                placeholder="Trabalhe Conosco"
+              />
+            </div>
+            <div>
+              <Label htmlFor="about_link_3_url">URL Link 3</Label>
+              <Input
+                id="about_link_3_url"
+                value={data.about_link_3_url}
+                onChange={(e) => handleFieldChange('about_link_3_url', e.target.value)}
+                placeholder="/trabalhe-conosco"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="about_link_4_text">Texto Link 4 (ex: Revista e Blog)</Label>
+              <Input
+                id="about_link_4_text"
+                value={data.about_link_4_text}
+                onChange={(e) => handleFieldChange('about_link_4_text', e.target.value)}
+                placeholder="Revista e Blog"
+              />
+            </div>
+            <div>
+              <Label htmlFor="about_link_4_url">URL Link 4</Label>
+              <Input
+                id="about_link_4_url"
+                value={data.about_link_4_url}
+                onChange={(e) => handleFieldChange('about_link_4_url', e.target.value)}
+                placeholder="/blog"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Support Links Section */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Headphones className="w-5 h-5" />
+            Seção "Suporte" - Links Editáveis
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="support_link_1_text">Texto Link 1 (ex: Termos de Serviço)</Label>
+              <Input
+                id="support_link_1_text"
+                value={data.support_link_1_text}
+                onChange={(e) => handleFieldChange('support_link_1_text', e.target.value)}
+                placeholder="Termos de Serviço"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_1_url">URL Link 1</Label>
+              <Input
+                id="support_link_1_url"
+                value={data.support_link_1_url}
+                onChange={(e) => handleFieldChange('support_link_1_url', e.target.value)}
+                placeholder="/termos-de-servico"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="support_link_2_text">Texto Link 2 (ex: Suporte)</Label>
+              <Input
+                id="support_link_2_text"
+                value={data.support_link_2_text}
+                onChange={(e) => handleFieldChange('support_link_2_text', e.target.value)}
+                placeholder="Suporte"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_2_url">URL Link 2</Label>
+              <Input
+                id="support_link_2_url"
+                value={data.support_link_2_url}
+                onChange={(e) => handleFieldChange('support_link_2_url', e.target.value)}
+                placeholder="/suporte"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="support_link_3_text">Texto Link 3 (ex: Contate-nos)</Label>
+              <Input
+                id="support_link_3_text"
+                value={data.support_link_3_text}
+                onChange={(e) => handleFieldChange('support_link_3_text', e.target.value)}
+                placeholder="Contate-nos"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_3_url">URL Link 3</Label>
+              <Input
+                id="support_link_3_url"
+                value={data.support_link_3_url}
+                onChange={(e) => handleFieldChange('support_link_3_url', e.target.value)}
+                placeholder="/contato"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="support_link_4_text">Texto Link 4 (ex: Central de Ajuda)</Label>
+              <Input
+                id="support_link_4_text"
+                value={data.support_link_4_text}
+                onChange={(e) => handleFieldChange('support_link_4_text', e.target.value)}
+                placeholder="Central de Ajuda"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_4_url">URL Link 4</Label>
+              <Input
+                id="support_link_4_url"
+                value={data.support_link_4_url}
+                onChange={(e) => handleFieldChange('support_link_4_url', e.target.value)}
+                placeholder="/central-de-ajuda"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="support_link_5_text">Texto Link 5 (ex: Encontrar sua bike)</Label>
+              <Input
+                id="support_link_5_text"
+                value={data.support_link_5_text}
+                onChange={(e) => handleFieldChange('support_link_5_text', e.target.value)}
+                placeholder="Encontrar sua bike"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_5_url">URL Link 5</Label>
+              <Input
+                id="support_link_5_url"
+                value={data.support_link_5_url}
+                onChange={(e) => handleFieldChange('support_link_5_url', e.target.value)}
+                placeholder="/encontrar-sua-bike"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="support_link_6_text">Texto Link 6 (ex: Guia de tamanhos)</Label>
+              <Input
+                id="support_link_6_text"
+                value={data.support_link_6_text}
+                onChange={(e) => handleFieldChange('support_link_6_text', e.target.value)}
+                placeholder="Guia de tamanhos"
+              />
+            </div>
+            <div>
+              <Label htmlFor="support_link_6_url">URL Link 6</Label>
+              <Input
+                id="support_link_6_url"
+                value={data.support_link_6_url}
+                onChange={(e) => handleFieldChange('support_link_6_url', e.target.value)}
+                placeholder="/suporte#guia-de-tamanhos"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Links Section */}
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Zap className="w-5 h-5" />
+            Seção "Links Rápidos" - Links Editáveis
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="quick_link_1_text">Texto Link 1 (ex: Ofertas do dia)</Label>
+              <Input
+                id="quick_link_1_text"
+                value={data.quick_link_1_text}
+                onChange={(e) => handleFieldChange('quick_link_1_text', e.target.value)}
+                placeholder="Ofertas do dia"
+              />
+            </div>
+            <div>
+              <Label htmlFor="quick_link_1_url">URL Link 1</Label>
+              <Input
+                id="quick_link_1_url"
+                value={data.quick_link_1_url}
+                onChange={(e) => handleFieldChange('quick_link_1_url', e.target.value)}
+                placeholder="/busca?filter=ofertas"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="quick_link_2_text">Texto Link 2 (ex: Lançamentos)</Label>
+              <Input
+                id="quick_link_2_text"
+                value={data.quick_link_2_text}
+                onChange={(e) => handleFieldChange('quick_link_2_text', e.target.value)}
+                placeholder="Lançamentos"
+              />
+            </div>
+            <div>
+              <Label htmlFor="quick_link_2_url">URL Link 2</Label>
+              <Input
+                id="quick_link_2_url"
+                value={data.quick_link_2_url}
+                onChange={(e) => handleFieldChange('quick_link_2_url', e.target.value)}
+                placeholder="/busca?filter=novos"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="quick_link_3_text">Texto Link 3 (ex: Mais vendidos)</Label>
+              <Input
+                id="quick_link_3_text"
+                value={data.quick_link_3_text}
+                onChange={(e) => handleFieldChange('quick_link_3_text', e.target.value)}
+                placeholder="Mais vendidos"
+              />
+            </div>
+            <div>
+              <Label htmlFor="quick_link_3_url">URL Link 3</Label>
+              <Input
+                id="quick_link_3_url"
+                value={data.quick_link_3_url}
+                onChange={(e) => handleFieldChange('quick_link_3_url', e.target.value)}
+                placeholder="/busca?sort=populares"
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="quick_link_4_text">Texto Link 4 (ex: Avaliações)</Label>
+              <Input
+                id="quick_link_4_text"
+                value={data.quick_link_4_text}
+                onChange={(e) => handleFieldChange('quick_link_4_text', e.target.value)}
+                placeholder="Avaliações"
+              />
+            </div>
+            <div>
+              <Label htmlFor="quick_link_4_url">URL Link 4</Label>
+              <Input
+                id="quick_link_4_url"
+                value={data.quick_link_4_url}
+                onChange={(e) => handleFieldChange('quick_link_4_url', e.target.value)}
+                placeholder="/busca?filter=avaliados"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Sections */}
+        <div className="space-y-6">
+          <h4 className="font-medium text-lg">Seções de Navegação</h4>
               <Input
                 id="price_range_1"
                 value={data.price_range_1}
