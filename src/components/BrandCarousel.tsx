@@ -158,10 +158,6 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
                         )}
                       </div>
 
-                      {/* Active indicator for center card */}
-                      {position === 0 && (
-                        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-1 bg-primary rounded-full" />
-                      )}
                     </div>
                   </div>
                 </TooltipTrigger>
