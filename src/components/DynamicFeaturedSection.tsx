@@ -174,9 +174,10 @@ export const DynamicFeaturedSection = ({
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
+          <div className="flex-1"></div>
           <h2 
             id={`${sectionName}-heading`} 
-            className="text-3xl font-bold"
+            className="text-3xl font-bold text-center flex-1"
             style={{ color: visualTheme === 'colorful' ? accentColor : undefined }}
           >
             {title}

@@ -214,7 +214,8 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
         {selectedSection?.section_key === 'most_requested' && renderSelectedSectionHighlight()}
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold">
+            <div className="flex-1"></div>
+            <h2 className="text-3xl font-bold text-center flex-1">
               {getFieldValue('most_requested', 'title', 'Todos os Produtos')}
             </h2>
             <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
@@ -320,7 +321,8 @@ export const RealSitePreview = ({ sections, selectedSection, refreshKey, preview
             {selectedSection?.section_key === 'most_requested' && renderSelectedSectionHighlight()}
             <div className="container mx-auto px-4">
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-3xl font-bold">
+                <div className="flex-1"></div>
+                <h2 className="text-3xl font-bold text-center flex-1">
                   {getFieldValue('most_requested', 'title', 'Todos os Produtos')}
                 </h2>
                 <Button variant="ghost" className="text-primary font-semibold hover:text-primary/80">
