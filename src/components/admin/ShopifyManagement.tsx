@@ -78,12 +78,12 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
       // Get total products
       const { count: totalProducts } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true });
+        .select('id', { count: 'exact' });
 
       // Get total collections
       const { count: totalCategories } = await supabase
         .from('collections')
-        .select('*', { count: 'exact', head: true });
+        .select('id', { count: 'exact' });
 
       // Get products by collection
       const { data: categoriesData } = await supabase
@@ -96,17 +96,17 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
           // Get count of products for each collection
           const { count } = await supabase
             .from('product_collections')
-            .select('*', { count: 'exact', head: true })
+            .select('id', { count: 'exact' })
             .eq('collection_id', category.id);
           productsByCategory[category.name] = count || 0;
         }
       }
 
-      // Get seminovas count
+      // Get seminovas count - fix array query
       const { count: seminovasCount } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true })
-        .ilike('tags', '%seminova%');
+        .select('id', { count: 'exact' })
+        .contains('tags', ['seminova']);
 
       setSyncStats({
         totalProducts: totalProducts || 0,

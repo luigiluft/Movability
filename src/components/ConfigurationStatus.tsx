@@ -70,7 +70,7 @@ export const ConfigurationStatus: React.FC<ConfigurationStatusProps> = ({
       console.log('📊 Contando produtos no banco de dados...');
       const { count } = await supabase
         .from('products')
-        .select('*', { count: 'exact', head: true });
+        .select('id', { count: 'exact' });
       
       setProductCount(count || 0);
 
