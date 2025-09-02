@@ -12,22 +12,30 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { ConversationDetails } from './ConversationDetails';
 
+interface Message {
+  id: string;
+  content: string;
+  author: 'visitor' | 'agent' | 'system';
+  timestamp: string;
+  type: 'visitor' | 'agent' | 'system';
+}
+
 interface Conversation {
   id: string;
   tidio_conversation_id: string;
-  visitor_name: string;
-  visitor_email: string;
-  visitor_phone: string;
+  visitor_name: string | null;
+  visitor_email: string | null;
+  visitor_phone: string | null;
   status: string;
-  agent_name: string;
-  agent_email: string;
+  agent_name: string | null;
+  agent_email: string | null;
   created_at: string;
   updated_at: string;
-  last_message_at: string;
+  last_message_at: string | null;
   rating: number | null;
-  messages: any;
-  tags: string[];
-  custom_properties: any;
+  messages: Message[];
+  tags: string[] | null;
+  custom_properties: Record<string, any>;
 }
 
 interface ConversationsListProps {
@@ -57,9 +65,9 @@ export function ConversationsList({ onStatsUpdate }: ConversationsListProps) {
       if (error) throw error;
       setConversations((data || []).map(d => ({
         ...d,
-        messages: Array.isArray(d.messages) ? d.messages : [],
+        messages: Array.isArray(d.messages) ? d.messages : d.messages ? (typeof d.messages === 'string' ? JSON.parse(d.messages) : []) : [],
         tags: d.tags || [],
-        custom_properties: d.custom_properties || {}
+        custom_properties: typeof d.custom_properties === 'object' ? d.custom_properties : {}
       })));
     } catch (error) {
       console.error('Erro ao carregar conversas:', error);

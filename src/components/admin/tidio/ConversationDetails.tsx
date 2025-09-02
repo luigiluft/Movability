@@ -9,9 +9,9 @@ import { User, Mail, Phone, MapPin, Clock, Star, MessageSquare } from 'lucide-re
 interface Message {
   id: string;
   content: string;
-  author: string;
-  type: 'visitor' | 'agent' | 'system';
+  author: 'visitor' | 'agent' | 'system';
   timestamp: string;
+  type: 'visitor' | 'agent' | 'system';
 }
 
 interface ConversationDetailsProps {

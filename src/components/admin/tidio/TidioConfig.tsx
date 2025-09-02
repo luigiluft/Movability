@@ -53,18 +53,25 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
 
     setTesting(true);
     try {
-      // Simular teste de conexão com a API do Tidio
-      // Em um ambiente real, faria uma chamada para uma edge function
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      toast({
-        title: 'Conexão testada',
-        description: 'Conexão com a API do Tidio funcionando corretamente.',
+      const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
+        body: { api_token: formData.api_token }
       });
+
+      if (error) throw error;
+
+      if (data.success) {
+        toast({
+          title: 'Conexão testada',
+          description: `Conexão com a API do Tidio funcionando corretamente. ${data.conversations_count || 0} conversas encontradas.`,
+        });
+      } else {
+        throw new Error(data.error || 'Falha na conexão');
+      }
     } catch (error) {
+      console.error('Erro no teste de conexão:', error);
       toast({
         title: 'Erro na conexão',
-        description: 'Não foi possível conectar com a API do Tidio.',
+        description: error.message || 'Não foi possível conectar com a API do Tidio.',
         variant: 'destructive',
       });
     } finally {

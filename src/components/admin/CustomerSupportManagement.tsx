@@ -89,15 +89,56 @@ export function CustomerSupportManagement() {
   const refreshData = async () => {
     setLoading(true);
     try {
-      await Promise.all([loadTidioConfig(), loadStats()]);
+      await Promise.all([
+        loadTidioConfig(),
+        loadStats()
+      ]);
+      
       toast({
         title: 'Dados atualizados',
-        description: 'Informações de atendimento foram atualizadas.',
+        description: 'Estatísticas do atendimento foram atualizadas.',
       });
     } catch (error) {
       toast({
         title: 'Erro ao atualizar',
         description: 'Não foi possível atualizar os dados.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const syncWithTidio = async () => {
+    if (!tidioConfig?.api_token) {
+      toast({
+        title: 'Token necessário',
+        description: 'Configure o token da API do Tidio antes de sincronizar.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('tidio-sync');
+
+      if (error) throw error;
+
+      if (data.success) {
+        await loadStats(); // Recarregar estatísticas
+        toast({
+          title: 'Sincronização concluída',
+          description: `${data.synced || 0} novas conversas e ${data.updated || 0} atualizadas.`,
+        });
+      } else {
+        throw new Error(data.error || 'Falha na sincronização');
+      }
+    } catch (error) {
+      console.error('Erro na sincronização:', error);
+      toast({
+        title: 'Erro na sincronização',
+        description: error.message || 'Não foi possível sincronizar com o Tidio.',
         variant: 'destructive',
       });
     } finally {
@@ -113,10 +154,19 @@ export function CustomerSupportManagement() {
           <h1 className="text-2xl font-bold">Gestão de Atendimento</h1>
           <p className="text-muted-foreground">Tidio Chat - Conversas e Analytics</p>
         </div>
-        <Button onClick={refreshData} disabled={loading} variant="outline">
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-          Atualizar
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={refreshData} disabled={loading} variant="outline">
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Atualizar
+          </Button>
+          <Button 
+            onClick={syncWithTidio} 
+            disabled={loading || !tidioConfig?.api_token}
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Sincronizar Tidio
+          </Button>
+        </div>
       </div>
 
       {/* Cards de estatísticas */}
