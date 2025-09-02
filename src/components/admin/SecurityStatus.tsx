@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Shield, AlertTriangle, CheckCircle, Settings, ExternalLink, Activity, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { CheckCircle, Settings, AlertTriangle } from 'lucide-react';
 import { useSecurityMonitoringContext } from '@/contexts/SecurityMonitoringContext';
+import { ExecutiveSecurityDashboard } from './security/ExecutiveSecurityDashboard';
+import { SecurityRecommendations } from './security/SecurityRecommendations';
+import { SecuritySummaryReport } from './security/SecuritySummaryReport';
 import { FlowHealthCard } from './monitoring/FlowHealthCard';
 import { SecurityAlertsCard } from './monitoring/SecurityAlertsCard';
 import { SecurityMetricsCard } from './monitoring/SecurityMetricsCard';
@@ -94,164 +95,54 @@ export const SecurityStatus = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Real-time Security Dashboard */}
-      <div className="grid gap-6">
-        {/* Security Metrics Overview */}
-        <SecurityMetricsCard metrics={metrics} />
+    <Tabs defaultValue="dashboard" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-4">
+        <TabsTrigger value="dashboard">Visão Geral</TabsTrigger>
+        <TabsTrigger value="recommendations">Recomendações</TabsTrigger>
+        <TabsTrigger value="report">Relatório</TabsTrigger>
+        <TabsTrigger value="technical">Técnico</TabsTrigger>
+      </TabsList>
 
-        {/* Active Security Alerts */}
-        <SecurityAlertsCard 
+      <TabsContent value="dashboard" className="space-y-6">
+        <ExecutiveSecurityDashboard 
+          metrics={metrics}
           alerts={alerts}
-          resolvedAlerts={resolvedAlerts}
-          onResolveAlert={resolveAlert}
+          flowHealth={flowHealth}
         />
+      </TabsContent>
 
-        {/* Flow Health Monitoring */}
-        <FlowHealthCard 
-          flows={flowHealth}
-          onRefresh={handleRefresh}
-          loading={isRefreshing}
+      <TabsContent value="recommendations" className="space-y-6">
+        <SecurityRecommendations 
+          criticalAlerts={metrics.criticalAlerts}
+          systemHealth={metrics.systemHealth}
         />
-      </div>
+      </TabsContent>
 
-      {/* Traditional Security Status */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              Status de Segurança da Plataforma
-            </CardTitle>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isRefreshing || loading}
-            >
-              <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing || loading ? 'animate-spin' : ''}`} />
-              Atualizar
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4">
-            {securityChecks.map((check, index) => (
-              <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                <div className="flex-1">
-                  <h4 className="font-medium">{check.name}</h4>
-                  <p className="text-sm text-muted-foreground">{check.description}</p>
-                </div>
-                <div className="ml-4">
-                  {getStatusBadge(check.status)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <TabsContent value="report" className="space-y-6">
+        <SecuritySummaryReport 
+          metrics={metrics}
+          alerts={alerts}
+        />
+      </TabsContent>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="w-5 h-5" />
-            Configurações Manuais Necessárias
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Alert>
-            <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>
-              As seguintes configurações precisam ser feitas manualmente no Supabase Dashboard para completar a implementação de segurança.
-            </AlertDescription>
-          </Alert>
+      <TabsContent value="technical" className="space-y-6">
+        {/* Technical Dashboard - Original Content */}
+        <div className="grid gap-6">
+          <SecurityMetricsCard metrics={metrics} />
+          
+          <SecurityAlertsCard 
+            alerts={alerts}
+            resolvedAlerts={resolvedAlerts}
+            onResolveAlert={resolveAlert}
+          />
 
-          <div className="grid gap-4">
-            {manualConfigurations.map((config, index) => (
-              <div 
-                key={index} 
-                className={`flex items-center justify-between p-3 border rounded-lg ${
-                  config.status === 'completed' 
-                    ? 'bg-green-50 border-green-200' 
-                    : 'bg-amber-50 border-amber-200'
-                }`}
-              >
-                <div className="flex-1">
-                  <h4 className="font-medium">{config.name}</h4>
-                  <p className="text-sm text-muted-foreground">{config.description}</p>
-                </div>
-                <div className="ml-4 flex items-center gap-2">
-                  {getStatusBadge(config.status)}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => window.open(config.link, '_blank')}
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    {config.action}
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <Alert>
-            <CheckCircle className="h-4 w-4" />
-            <AlertDescription>
-              <strong>Status Atualizado:</strong>
-              <br />
-              ✅ <strong>OTP Expiry:</strong> Configurado para 600 segundos (10 minutos)
-              <br />
-              ✅ <strong>Access Token:</strong> Configurado para 3600 segundos (1 hora)
-              <br />
-              ✅ <strong>Leaked Password Protection:</strong> Ativada proteção contra senhas vazadas
-              <br />
-              ✅ <strong>Monitoramento Ativo:</strong> Sistema de alertas em tempo real implementado
-            </AlertDescription>
-          </Alert>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-5 h-5" />
-            Melhorias Implementadas
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Criptografia AES-256</h4>
-                <p className="text-sm text-muted-foreground">Tokens do Shopify são criptografados em repouso</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Mascaramento de Dados</h4>
-                <p className="text-sm text-muted-foreground">Informações sensíveis são mascaradas para não-admins</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Auditoria Completa</h4>
-                <p className="text-sm text-muted-foreground">Logs de todas as ações administrativas e acesso a dados sensíveis</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-              <div>
-                <h4 className="font-medium">RLS Fortalecido</h4>
-                <p className="text-sm text-muted-foreground">Políticas de segurança a nível de linha com validações aprimoradas</p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          <FlowHealthCard 
+            flows={flowHealth}
+            onRefresh={handleRefresh}
+            loading={isRefreshing}
+          />
+        </div>
+      </TabsContent>
+    </Tabs>
   );
 };
