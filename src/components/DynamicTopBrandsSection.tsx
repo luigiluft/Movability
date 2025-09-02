@@ -47,21 +47,10 @@ const DynamicTopBrandsSection = () => {
         <div className="container mx-auto px-4">
           <div className="animate-pulse">
             <div className="h-8 bg-muted rounded w-48 mb-8"></div>
-            <div className="grid grid-cols-6 md:grid-cols-12 gap-4 auto-rows-[120px]">
-              {Array.from({ length: 6 }).map((_, index) => {
-                const sizePattern = [
-                  'col-span-3 md:col-span-4', // Large
-                  'col-span-2 md:col-span-3', // Medium  
-                  'col-span-1 md:col-span-2', // Small
-                  'col-span-1 md:col-span-2', // Small
-                  'col-span-2 md:col-span-3', // Medium
-                  'col-span-3 md:col-span-4', // Large
-                ];
-                const cardSize = sizePattern[index % sizePattern.length];
-                return (
-                  <div key={index} className={`${cardSize} h-full bg-muted rounded`}></div>
-                );
-              })}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="h-20 bg-muted rounded"></div>
+              ))}
             </div>
           </div>
         </div>
@@ -78,29 +67,15 @@ const DynamicTopBrandsSection = () => {
           {title}
         </h2>
         
-        <div className="grid grid-cols-6 md:grid-cols-12 gap-4 auto-rows-[120px]">
-          {brands.map((brand, index) => {
-            // Define card sizes based on position (repeating pattern)
-            const sizePattern = [
-              'col-span-3 md:col-span-4', // Large
-              'col-span-2 md:col-span-3', // Medium  
-              'col-span-1 md:col-span-2', // Small
-              'col-span-1 md:col-span-2', // Small
-              'col-span-2 md:col-span-3', // Medium
-              'col-span-3 md:col-span-4', // Large
-            ];
-            const cardSize = sizePattern[index % sizePattern.length];
-            
-            return (
-              <div key={brand.id} className={cardSize}>
-                <BrandCard 
-                  name={brand.brand_name}
-                  logo={brand.custom_logo_url || brand.logo_url || ''}
-                  vendorName={brand.vendor_name || brand.brand_name}
-                />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {brands.map((brand) => (
+            <BrandCard 
+              key={brand.id} 
+              name={brand.brand_name}
+              logo={brand.custom_logo_url || brand.logo_url || ''}
+              vendorName={brand.vendor_name || brand.brand_name}
+            />
+          ))}
         </div>
       </div>
     </section>
