@@ -40,32 +40,15 @@ const IntegrationStatusCard = () => {
     try {
       // Test Tidio specifically
       if (integration.testFunction === 'test-tidio-connection') {
-        // Get Tidio config first
-        const { data: configData } = await supabase
-          .from('tidio_config')
-          .select('client_id, client_secret')
-          .maybeSingle();
-
-        if (!configData?.client_id || !configData?.client_secret) {
-          toast.error('Credenciais do Tidio não configuradas');
-          updateIntegrationStatus(index, 'error');
-          return;
-        }
-
-        const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
-          body: { 
-            client_id: configData.client_id,
-            client_secret: configData.client_secret 
-          }
-        });
+        const { data, error } = await supabase.functions.invoke('test-tidio-connection');
         
         if (error) throw error;
         
         if (data?.success) {
-          toast.success(`✅ ${integration.name} funcionando!`);
+          toast.success(`✅ ${integration.name} funcionando! ${data.operators_count || 0} operadores encontrados.`);
           updateIntegrationStatus(index, 'connected');
         } else {
-          toast.error(`❌ Erro no ${integration.name}: ${data?.error || 'Erro desconhecido'}`);
+          toast.error(`❌ Erro no ${integration.name}: ${data?.error || 'Credenciais não configuradas nos secrets do Supabase'}`);
           updateIntegrationStatus(index, 'error');
         }
       } else {
@@ -96,7 +79,7 @@ const IntegrationStatusCard = () => {
       }
     } catch (error) {
       console.error(`Test ${integration.name} error:`, error);
-      toast.error(`Erro ao testar ${integration.name}`);
+      toast.error(`Erro ao testar ${integration.name}: ${error.message || 'Erro desconhecido'}`);
       updateIntegrationStatus(index, 'error');
     } finally {
       setLoading(false);
