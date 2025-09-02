@@ -187,7 +187,6 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
             </div>
             
             {/* Decorative elements */}
-            <div className="absolute -bottom-1 -right-1 w-2 h-2 bg-primary/60 rounded-full animate-pulse delay-1000" />
           </div>
         </div>
 
