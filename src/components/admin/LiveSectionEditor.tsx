@@ -58,9 +58,13 @@ interface LiveSectionEditorProps {
 }
 
 export const LiveSectionEditor = ({ section, onFieldUpdate }: LiveSectionEditorProps) => {
-  // Wrapper function to adapt the signature for the new editors
+  // Standardized wrapper function to ensure consistent signature
   const handleFieldUpdate = (fieldKey: string, value: string) => {
-    onFieldUpdate(section.section_key, fieldKey, value);
+    try {
+      onFieldUpdate(section.section_key, fieldKey, value);
+    } catch (error) {
+      console.error(`Error updating field ${fieldKey} in section ${section.section_key}:`, error);
+    }
   };
 
     // Route to specific editors based on section key

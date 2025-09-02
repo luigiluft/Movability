@@ -45,7 +45,7 @@ interface SiteSection {
 
 interface ProductsSectionEditorProps {
   section: SiteSection;
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const ProductsSectionEditor = ({ section, onFieldUpdate }: ProductsSectionEditorProps) => {
@@ -92,7 +92,7 @@ export const ProductsSectionEditor = ({ section, onFieldUpdate }: ProductsSectio
   };
 
   const handleFieldSave = (fieldKey: string) => {
-    onFieldUpdate(section.section_key, fieldKey, fieldValues[fieldKey]);
+    onFieldUpdate(fieldKey, fieldValues[fieldKey]);
     setPendingChanges(prev => {
       const newSet = new Set(prev);
       newSet.delete(fieldKey);
@@ -108,7 +108,7 @@ export const ProductsSectionEditor = ({ section, onFieldUpdate }: ProductsSectio
 
   const saveAllChanges = () => {
     pendingChanges.forEach(fieldKey => {
-      onFieldUpdate(section.section_key, fieldKey, fieldValues[fieldKey]);
+      onFieldUpdate(fieldKey, fieldValues[fieldKey]);
     });
     setPendingChanges(new Set());
   };

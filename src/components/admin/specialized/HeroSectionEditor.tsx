@@ -11,7 +11,7 @@ interface SiteSection {
 
 interface HeroSectionEditorProps {
   section: SiteSection;
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const HeroSectionEditor = ({ section, onFieldUpdate }: HeroSectionEditorProps) => {

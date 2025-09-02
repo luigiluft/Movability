@@ -30,7 +30,7 @@ interface AffiliatesSectionEditorProps {
       sort_order: number;
     }>;
   };
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const AffiliatesSectionEditor = ({ section, onFieldUpdate }: AffiliatesSectionEditorProps) => {
@@ -93,7 +93,7 @@ export const AffiliatesSectionEditor = ({ section, onFieldUpdate }: AffiliatesSe
         if (error) throw error;
 
         // Trigger the callback for real-time preview updates
-        onFieldUpdate(section.section_key, fieldKey, value);
+        onFieldUpdate(fieldKey, value);
       }
 
       toast({

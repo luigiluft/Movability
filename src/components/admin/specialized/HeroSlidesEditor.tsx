@@ -54,7 +54,7 @@ interface SiteSection {
 
 interface HeroSlidesEditorProps {
   section: SiteSection;
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorProps) => {
@@ -200,7 +200,7 @@ export const HeroSlidesEditor = ({ section, onFieldUpdate }: HeroSlidesEditorPro
       });
 
       // Trigger preview refresh
-      onFieldUpdate(section.section_key, 'slides_updated', Date.now().toString());
+      onFieldUpdate('slides_updated', Date.now().toString());
     } catch (error) {
       console.error('Error saving slides:', error);
       toast({

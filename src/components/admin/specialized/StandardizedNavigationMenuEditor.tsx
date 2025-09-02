@@ -38,7 +38,7 @@ interface SiteSection {
 
 interface StandardizedNavigationMenuEditorProps {
   section: SiteSection;
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const StandardizedNavigationMenuEditor = ({ section, onFieldUpdate }: StandardizedNavigationMenuEditorProps) => {
@@ -108,7 +108,7 @@ export const StandardizedNavigationMenuEditor = ({ section, onFieldUpdate }: Sta
 
   const handleFieldSave = async (fieldKey: string) => {
     const value = fieldValues[fieldKey] || '';
-    await onFieldUpdate(section.section_key, fieldKey, value);
+    await onFieldUpdate(fieldKey, value);
     setPendingChanges(prev => {
       const newSet = new Set(prev);
       newSet.delete(fieldKey);

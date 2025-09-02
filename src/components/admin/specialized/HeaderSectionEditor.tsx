@@ -89,33 +89,16 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
   }, []);
 
   const handleSave = async () => {
+    if (saveStatus === 'saving') return; // Prevent multiple simultaneous saves
+    
     setSaveStatus('saving');
     try {
-      // Salvar brand_name e logo_url
-      const updates = [
-        {
-          key: 'brand_name',
-          value: data.brand_name,
-          section: 'header',
-          is_active: true
-        },
-        {
-          key: 'logo_url', 
-          value: data.logo_url,
-          section: 'header',
-          is_active: true
-        }
-      ];
-
-      for (const update of updates) {
-        await supabase
-          .from('site_content')
-          .upsert(update, { onConflict: 'key' });
-      }
-
+      // Use onFieldUpdate prop to maintain consistency
+      onFieldUpdate('brand_name', data.brand_name);
+      onFieldUpdate('logo_url', data.logo_url);
+      
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 2000);
-      refreshContent();
       
       toast({
         title: "Header atualizado",
@@ -138,22 +121,15 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
   };
 
   const handleSearchPlaceholderChange = async (value: string) => {
+    if (searchStatus === 'saving') return; // Prevent multiple simultaneous saves
+    
     handleFieldChange('search_placeholder', value);
     
     setSearchStatus('saving');
     try {
-      await supabase
-        .from('site_content')
-        .upsert({
-          key: 'search_placeholder',
-          value: value,
-          section: 'header',
-          is_active: true
-        }, { onConflict: 'key' });
-
+      onFieldUpdate('search_placeholder', value);
       setSearchStatus('saved');
       setTimeout(() => setSearchStatus('idle'), 2000);
-      refreshContent();
     } catch (error) {
       console.error('Error saving search placeholder:', error);
       setSearchStatus('error');
@@ -162,22 +138,15 @@ export const HeaderSectionEditor = ({ section, onFieldUpdate }: HeaderSectionEdi
   };
 
   const handleToggleChange = async (field: 'show_admin_link' | 'show_language', value: boolean) => {
+    if (saveStatus === 'saving') return; // Prevent multiple simultaneous saves
+    
     handleFieldChange(field, value);
     
     setSaveStatus('saving');
     try {
-      await supabase
-        .from('site_content')
-        .upsert({
-          key: field,
-          value: value.toString(),
-          section: 'header',
-          is_active: true
-        }, { onConflict: 'key' });
-
+      onFieldUpdate(field, value.toString());
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 2000);
-      refreshContent();
     } catch (error) {
       console.error(`Error saving ${field}:`, error);
       setSaveStatus('error');

@@ -37,7 +37,7 @@ interface SiteSection {
 
 interface StandardizedProductsSectionEditorProps {
   section: SiteSection;
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const StandardizedProductsSectionEditor = ({ section, onFieldUpdate }: StandardizedProductsSectionEditorProps) => {
@@ -95,7 +95,7 @@ export const StandardizedProductsSectionEditor = ({ section, onFieldUpdate }: St
 
   const handleFieldSave = async (fieldKey: string) => {
     const value = fieldValues[fieldKey] || '';
-    await onFieldUpdate(section.section_key, fieldKey, value);
+    await onFieldUpdate(fieldKey, value);
     setPendingChanges(prev => {
       const newSet = new Set(prev);
       newSet.delete(fieldKey);

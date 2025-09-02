@@ -22,7 +22,7 @@ interface MostRequestedSectionEditorProps {
       sort_order: number;
     }>;
   };
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostRequestedSectionEditorProps) => {
@@ -66,7 +66,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
             <Input
               id="title"
               value={getFieldValue('title')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'title', e.target.value)}
+              onChange={(e) => onFieldUpdate('title', e.target.value)}
               placeholder="Todos os Produtos"
             />
           </div>
@@ -80,7 +80,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
               <Input
                 id="button_text"
                 value={getFieldValue('button_text')}
-                onChange={(e) => onFieldUpdate(section.section_key, 'button_text', e.target.value)}
+                onChange={(e) => onFieldUpdate('button_text', e.target.value)}
                 placeholder="Ver Todos os Produtos →"
               />
             </div>
@@ -90,7 +90,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
               <Input
                 id="button_link"
                 value={getFieldValue('button_link')}
-                onChange={(e) => onFieldUpdate(section.section_key, 'button_link', e.target.value)}
+                onChange={(e) => onFieldUpdate('button_link', e.target.value)}
                 placeholder="/products"
               />
             </div>
@@ -107,7 +107,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
               ) : (
                 <Select 
                   value={getFieldValue('collection_id')} 
-                  onValueChange={(value) => onFieldUpdate(section.section_key, 'collection_id', value)}
+                  onValueChange={(value) => onFieldUpdate('collection_id', value)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione uma coleção" />
@@ -133,7 +133,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                 id="products_limit"
                 type="number"
                 value={getFieldValue('products_limit')}
-                onChange={(e) => onFieldUpdate(section.section_key, 'products_limit', e.target.value)}
+                onChange={(e) => onFieldUpdate('products_limit', e.target.value)}
                 placeholder="6"
                 min="1"
                 max="20"
@@ -152,7 +152,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                 id="show_collection_nav"
                 checked={getFieldValue('show_collection_nav') === 'true'}
                 onCheckedChange={(checked) => 
-                  onFieldUpdate(section.section_key, 'show_collection_nav', checked.toString())
+                  onFieldUpdate('show_collection_nav', checked.toString())
                 }
               />
             </div>
@@ -163,7 +163,7 @@ export const MostRequestedSectionEditor = ({ section, onFieldUpdate }: MostReque
                 id="background_color"
                 type="color"
                 value={getFieldValue('background_color') !== 'transparent' ? getFieldValue('background_color') : '#ffffff'}
-                onChange={(e) => onFieldUpdate(section.section_key, 'background_color', e.target.value)}
+                onChange={(e) => onFieldUpdate('background_color', e.target.value)}
                 className="h-10 w-20"
               />
               <p className="text-sm text-muted-foreground mt-1">

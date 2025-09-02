@@ -30,7 +30,7 @@ interface BrandsSectionEditorProps {
       field_label: string;
     }>;
   };
-  onFieldUpdate: (sectionKey: string, fieldKey: string, value: string) => void;
+  onFieldUpdate: (fieldKey: string, value: string) => void;
 }
 
 export const BrandsSectionEditor = ({ section, onFieldUpdate }: BrandsSectionEditorProps) => {
@@ -202,7 +202,7 @@ export const BrandsSectionEditor = ({ section, onFieldUpdate }: BrandsSectionEdi
             <Input
               id="title"
               value={getFieldValue('title')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'title', e.target.value)}
+              onChange={(e) => onFieldUpdate('title', e.target.value)}
               placeholder="Principais Marcas"
             />
           </div>
@@ -212,7 +212,7 @@ export const BrandsSectionEditor = ({ section, onFieldUpdate }: BrandsSectionEdi
             <Input
               id="subtitle"
               value={getFieldValue('subtitle')}
-              onChange={(e) => onFieldUpdate(section.section_key, 'subtitle', e.target.value)}
+              onChange={(e) => onFieldUpdate('subtitle', e.target.value)}
               placeholder="Trabalhamos com as melhores marcas do mercado"
             />
           </div>
@@ -221,7 +221,7 @@ export const BrandsSectionEditor = ({ section, onFieldUpdate }: BrandsSectionEdi
             <Switch
               id="show_logos"
               checked={getFieldValue('show_logos') === 'true'}
-              onCheckedChange={(checked) => onFieldUpdate(section.section_key, 'show_logos', checked.toString())}
+              onCheckedChange={(checked) => onFieldUpdate('show_logos', checked.toString())}
             />
             <Label htmlFor="show_logos">Mostrar Logos das Marcas</Label>
           </div>
