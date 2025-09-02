@@ -1,12 +1,33 @@
 
+import { useNavigate } from 'react-router-dom';
+
 interface BrandCardProps {
   name: string;
   logo: string;
+  vendorName?: string;
 }
 
-const BrandCard = ({ name, logo }: BrandCardProps) => {
+const BrandCard = ({ name, logo, vendorName }: BrandCardProps) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    const vendor = vendorName || name;
+    navigate(`/busca?vendor=${encodeURIComponent(vendor)}`);
+  };
   return (
-    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer group bg-card border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300 hover:-translate-y-2">
+    <div 
+      onClick={handleClick}
+      className="relative aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer group bg-card border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300 hover:-translate-y-2"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      aria-label={`Filtrar produtos da marca ${name}`}
+    >
       {/* Enhanced Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-background via-muted/50 to-muted group-hover:from-primary/5 group-hover:to-primary/10 transition-all duration-500"></div>
       

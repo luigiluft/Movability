@@ -1,24 +1,45 @@
 import BrandCard from "./BrandCard";
 import { useCMSContent } from "@/hooks/useCMSContent";
-import bmcLogo from "/lovable-uploads/c3986245-5ece-4984-9e5a-855201aee6a7.png";
-import bianchiLogo from "/lovable-uploads/70730e19-f5f8-4f58-9013-a8c97e9ce744.png";
-import wilierLogo from "/lovable-uploads/689b6f7b-b63c-4100-a0fe-6675e01e4f7f.png";
-import pinarelloLogo from "/lovable-uploads/a744b9b8-68a6-422c-98ae-4ca2d4614dea.png";
-import scottLogo from "/lovable-uploads/3f2253c3-a7e3-48cb-8dc4-66c098236084.png";
-import giantLogo from "/lovable-uploads/f3db7fda-3226-4153-8f8a-c4d367ae6a4b.png";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Brand {
+  id: string;
+  brand_name: string;
+  vendor_name: string | null;
+  logo_url: string | null;
+  custom_logo_url: string | null;
+  is_active: boolean;
+  sort_order: number;
+}
 
 const DynamicTopBrandsSection = () => {
-  const { getContent, loading } = useCMSContent('top_brands');
+  const { getContent, loading: cmsLoading } = useCMSContent('top_brands');
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [brandsLoading, setBrandsLoading] = useState(true);
 
-  // Static brand data - in the future this could also come from CMS
-  const topBrands = [
-    { name: "BMC", logo: bmcLogo },
-    { name: "Bianchi", logo: bianchiLogo },
-    { name: "Wilier", logo: wilierLogo },
-    { name: "Pinarello", logo: pinarelloLogo },
-    { name: "Scott", logo: scottLogo },
-    { name: "Giant", logo: giantLogo }
-  ];
+  const loading = cmsLoading || brandsLoading;
+
+  useEffect(() => {
+    const loadBrands = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('brand_management')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order');
+
+        if (error) throw error;
+        setBrands(data || []);
+      } catch (error) {
+        console.error('Error loading brands:', error);
+      } finally {
+        setBrandsLoading(false);
+      }
+    };
+
+    loadBrands();
+  }, []);
 
   if (loading) {
     return (
@@ -47,8 +68,13 @@ const DynamicTopBrandsSection = () => {
         </h2>
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {topBrands.map((brand, index) => (
-            <BrandCard key={index} {...brand} />
+          {brands.map((brand) => (
+            <BrandCard 
+              key={brand.id} 
+              name={brand.brand_name}
+              logo={brand.custom_logo_url || brand.logo_url || ''}
+              vendorName={brand.vendor_name || brand.brand_name}
+            />
           ))}
         </div>
       </div>

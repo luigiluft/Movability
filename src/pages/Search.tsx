@@ -66,6 +66,7 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
     const searchParams = new URLSearchParams(location.search);
     const query = searchParams.get('q');
     const collection = searchParams.get('collection') || collectionName;
+    const vendor = searchParams.get('vendor');
     
     if (collection && categories.length > 0) {
       // Decode the collection name from URL
@@ -79,6 +80,11 @@ const SearchPage = ({ collectionName }: SearchPageProps) => {
       findCollectionByName(decodedCollection);
     } else if (!collection && !collectionName) {
       setCurrentCollection(null);
+    }
+    
+    // Set vendor filter from URL
+    if (vendor) {
+      setSelectedVendor(decodeURIComponent(vendor));
     }
     
     if (query) {
