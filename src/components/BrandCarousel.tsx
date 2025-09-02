@@ -162,24 +162,6 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
                   </div>
                 </TooltipTrigger>
                 
-                <TooltipContent 
-                  side="top" 
-                  className="bg-gradient-to-br from-popover via-popover to-popover/95 
-                    backdrop-blur-lg border-2 border-primary/20 shadow-2xl
-                    animate-in fade-in-0 zoom-in-95 duration-200
-                    data-[state=closed]:animate-out data-[state=closed]:fade-out-0 
-                    data-[state=closed]:zoom-out-95 px-4 py-3 rounded-xl"
-                  sideOffset={8}
-                >
-                  <div className="text-center space-y-1">
-                    <p className="font-bold text-lg text-foreground tracking-wide">{brand.brand_name}</p>
-                    {brand.vendor_name && brand.vendor_name !== brand.brand_name && (
-                      <p className="text-sm text-primary/80 font-medium">{brand.vendor_name}</p>
-                    )}
-                    <div className="w-full h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mt-2" />
-                    <p className="text-xs text-muted-foreground">Clique para ver produtos</p>
-                  </div>
-                </TooltipContent>
               </Tooltip>
             ))}
           </div>
