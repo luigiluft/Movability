@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import ProductCard from '@/components/ProductCard';
-import SkeletonCard from '@/components/SkeletonCard';
+import ProductCarousel from '@/components/ProductCarousel';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Product {
@@ -114,7 +113,28 @@ export const DynamicFeaturedSection = ({
     }
   };
 
-  const formattedProducts = useMemo(() => formatProducts(products), [products]);
+  const formattedProducts = useMemo(() => {
+    return products.map(product => ({
+      id: product.id,
+      variantId: product.variants?.[0]?.id,
+      image: product.images && product.images.length > 0 
+        ? (typeof product.images[0] === 'object' && product.images[0]?.src 
+           ? product.images[0].src 
+           : product.images[0])
+        : '/placeholder.svg',
+      title: product.title,
+      description: product.description || 'Produto de alta qualidade',
+      price: product.price,
+      originalPrice: product.compare_at_price || undefined,
+      discount: product.compare_at_price 
+        ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
+        : undefined,
+      isNew: false,
+      category: product.product_type || product.vendor || 'Produto',
+      inStock: product.available,
+      hasPrice: product.price !== null && product.price !== undefined
+    }));
+  }, [products]);
 
   // Load products with real-time sync
   useEffect(() => {
@@ -199,57 +219,14 @@ export const DynamicFeaturedSection = ({
           </div>
         </div>
         
-        {/* Products Grid */}
-        <div className={gridClasses}>
-          {loading ? (
-            // Loading skeletons
-            Array.from({ 
-              length: layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6 
-            }).map((_, index) => (
-              <SkeletonCard key={`${sectionName}-skeleton-${index}`} />
-            ))
-          ) : formattedProducts.length > 0 ? (
-            // Display real products from collection
-            formattedProducts.slice(0, layoutStyle === 'grid-4x4' ? 4 : layoutStyle === 'grid-2x2' ? 4 : 6).map((product) => (
-              <div key={product.id} className="relative">
-                <ProductCard 
-                  {...product} 
-                  showPrices={showPrices}
-                  showDiscount={showDiscount}
-                />
-                {/* Add collection badge overlay if needed */}
-                {sectionName === 'seminova' && (
-                  <div className="absolute top-4 left-4 z-10">
-                    <span 
-                      className="bg-secondary text-secondary-foreground px-2 py-1 rounded text-sm font-medium"
-                      style={{ 
-                        backgroundColor: visualTheme === 'colorful' ? accentColor : undefined,
-                        color: visualTheme === 'colorful' ? '#fff' : undefined
-                      }}
-                    >
-                      Seminova
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))
-          ) : (
-            // Empty state
-            <div className="col-span-full text-center py-12">
-              <div className="max-w-md mx-auto">
-                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-semibold mb-2">Nenhum produto disponível</h3>
-                <p className="text-muted-foreground">
-                  Os produtos desta coleção estão temporariamente indisponíveis.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+        <ProductCarousel
+          products={formattedProducts}
+          loading={loading}
+          showPrices={showPrices}
+          showDiscount={showDiscount}
+          autoplay={true}
+          autoplayDelay={5000}
+        />
       </div>
     </section>
   );

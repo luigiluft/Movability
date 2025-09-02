@@ -78,7 +78,7 @@ export const useFeaturedSections = () => {
           .select('*')
           .eq('available', true)
           .order('title')
-          .limit(6);
+          .limit(12);
 
         if (productsError) throw productsError;
         return products || [];
@@ -105,7 +105,7 @@ export const useFeaturedSections = () => {
         .in('id', productIds)
         .eq('available', true)
         .order('title')
-        .limit(6);
+        .limit(12);
 
       if (productsError) throw productsError;
       return products || [];
