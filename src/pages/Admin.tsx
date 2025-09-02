@@ -19,6 +19,7 @@ import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
 import { SecurityStatus } from '@/components/admin/SecurityStatus';
 import { SecurityAuditLogs } from '@/components/admin/SecurityAuditLogs';
 import { SecurityMonitoringProvider } from '@/contexts/SecurityMonitoringContext';
+import { CustomerSupportManagement } from '@/components/admin/CustomerSupportManagement';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -464,6 +465,9 @@ const Admin = () => {
         return <FeaturedSectionsManagement />;
       case 'customers':
         return <CustomersManagement />;
+
+      case 'support':
+        return <CustomerSupportManagement />;
 
       case 'appearance':
         return <AppearanceCustomization />;

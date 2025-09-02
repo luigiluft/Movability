@@ -950,6 +950,195 @@ export type Database = {
         }
         Relationships: []
       }
+      tidio_analytics: {
+        Row: {
+          avg_resolution_time_hours: number | null
+          avg_response_time_minutes: number | null
+          created_at: string
+          date: string
+          id: string
+          new_conversations: number | null
+          resolved_conversations: number | null
+          satisfaction_rating: number | null
+          total_conversations: number | null
+          total_messages: number | null
+          unique_visitors: number | null
+          updated_at: string
+        }
+        Insert: {
+          avg_resolution_time_hours?: number | null
+          avg_response_time_minutes?: number | null
+          created_at?: string
+          date: string
+          id?: string
+          new_conversations?: number | null
+          resolved_conversations?: number | null
+          satisfaction_rating?: number | null
+          total_conversations?: number | null
+          total_messages?: number | null
+          unique_visitors?: number | null
+          updated_at?: string
+        }
+        Update: {
+          avg_resolution_time_hours?: number | null
+          avg_response_time_minutes?: number | null
+          created_at?: string
+          date?: string
+          id?: string
+          new_conversations?: number | null
+          resolved_conversations?: number | null
+          satisfaction_rating?: number | null
+          total_conversations?: number | null
+          total_messages?: number | null
+          unique_visitors?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tidio_config: {
+        Row: {
+          api_token: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          project_name: string | null
+          public_key: string
+          sync_enabled: boolean
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          api_token?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          project_name?: string | null
+          public_key: string
+          sync_enabled?: boolean
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          api_token?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          project_name?: string | null
+          public_key?: string
+          sync_enabled?: boolean
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: []
+      }
+      tidio_contacts: {
+        Row: {
+          city: string | null
+          country: string | null
+          created_at: string
+          custom_properties: Json | null
+          email: string | null
+          first_visit: string | null
+          id: string
+          is_return_visitor: boolean | null
+          last_visit: string | null
+          name: string | null
+          page_views: number | null
+          phone: string | null
+          tidio_contact_id: string
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          custom_properties?: Json | null
+          email?: string | null
+          first_visit?: string | null
+          id?: string
+          is_return_visitor?: boolean | null
+          last_visit?: string | null
+          name?: string | null
+          page_views?: number | null
+          phone?: string | null
+          tidio_contact_id: string
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          custom_properties?: Json | null
+          email?: string | null
+          first_visit?: string | null
+          id?: string
+          is_return_visitor?: boolean | null
+          last_visit?: string | null
+          name?: string | null
+          page_views?: number | null
+          phone?: string | null
+          tidio_contact_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tidio_conversations: {
+        Row: {
+          agent_email: string | null
+          agent_name: string | null
+          created_at: string
+          custom_properties: Json | null
+          id: string
+          last_message_at: string | null
+          messages: Json | null
+          rating: number | null
+          status: string
+          tags: string[] | null
+          tidio_conversation_id: string
+          updated_at: string
+          visitor_email: string | null
+          visitor_id: string | null
+          visitor_name: string | null
+          visitor_phone: string | null
+        }
+        Insert: {
+          agent_email?: string | null
+          agent_name?: string | null
+          created_at?: string
+          custom_properties?: Json | null
+          id?: string
+          last_message_at?: string | null
+          messages?: Json | null
+          rating?: number | null
+          status?: string
+          tags?: string[] | null
+          tidio_conversation_id: string
+          updated_at?: string
+          visitor_email?: string | null
+          visitor_id?: string | null
+          visitor_name?: string | null
+          visitor_phone?: string | null
+        }
+        Update: {
+          agent_email?: string | null
+          agent_name?: string | null
+          created_at?: string
+          custom_properties?: Json | null
+          id?: string
+          last_message_at?: string | null
+          messages?: Json | null
+          rating?: number | null
+          status?: string
+          tags?: string[] | null
+          tidio_conversation_id?: string
+          updated_at?: string
+          visitor_email?: string | null
+          visitor_id?: string | null
+          visitor_name?: string | null
+          visitor_phone?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -1,4 +1,4 @@
-import { Settings, Package, Users, Palette, Home, Shield } from 'lucide-react';
+import { Settings, Package, Users, Palette, Home, Shield, MessageCircle } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Sidebar,
@@ -17,6 +17,7 @@ const adminItems = [
   { title: 'Shopify & Sync', value: 'shopify', icon: Settings },
   { title: 'Produtos', value: 'products', icon: Package },
   { title: 'Compradores', value: 'customers', icon: Users },
+  { title: 'Atendimento', value: 'support', icon: MessageCircle },
   { title: 'Personalização do Site', value: 'appearance', icon: Palette },
   { title: 'Segurança', value: 'security', icon: Shield },
 ];
