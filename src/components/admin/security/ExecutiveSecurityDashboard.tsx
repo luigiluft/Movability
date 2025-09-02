@@ -13,6 +13,7 @@ import {
   Clock
 } from 'lucide-react';
 import type { SecurityMetrics, SecurityAlert, FlowHealth } from '@/hooks/useSecurityMonitoring';
+import IntegrationStatusCard from '../IntegrationStatusCard';
 
 interface ExecutiveSecurityDashboardProps {
   metrics: SecurityMetrics;
@@ -243,6 +244,9 @@ export const ExecutiveSecurityDashboard = ({
           </div>
         </CardContent>
       </Card>
+
+      {/* Integration Status */}
+      <IntegrationStatusCard />
 
       {/* Active Alerts - Only if there are any */}
       {alerts.length > 0 && (

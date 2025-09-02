@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Users, Clock, TrendingUp, Settings, RefreshCw } from 'lucide-react';
+import { RefreshCw, Loader2, MessageCircle, Users, Clock, TrendingUp, Settings, CheckCircle, AlertCircle, TestTube } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { TidioConfig } from './tidio/TidioConfig';
@@ -22,6 +22,7 @@ interface SupportStats {
 export function CustomerSupportManagement() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'error'>('unknown');
   const [stats, setStats] = useState<SupportStats>({
     totalConversations: 0,
     activeConversations: 0,
@@ -109,6 +110,52 @@ export function CustomerSupportManagement() {
     }
   };
 
+  const testTidioConnection = async () => {
+    setLoading(true);
+    try {
+      if (!tidioConfig?.api_token) {
+        toast({
+          title: 'Token necessário',
+          description: 'Configure o token da API do Tidio antes de testar.',
+          variant: 'destructive',
+        });
+        setConnectionStatus('error');
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
+        body: { api_token: tidioConfig.api_token }
+      });
+      
+      if (error) throw error;
+      
+      if (data?.success) {
+        toast({
+          title: 'Conexão bem-sucedida',
+          description: `Tidio conectado! ${data.conversations_count || 0} conversas encontradas.`,
+        });
+        setConnectionStatus('connected');
+      } else {
+        toast({
+          title: 'Erro na conexão',
+          description: data?.error || data?.details || 'Erro desconhecido',
+          variant: 'destructive',
+        });
+        setConnectionStatus('error');
+      }
+    } catch (error) {
+      console.error('Connection test error:', error);
+      toast({
+        title: 'Falha no teste',
+        description: 'Não foi possível testar a conexão com Tidio.',
+        variant: 'destructive',
+      });
+      setConnectionStatus('error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const syncWithTidio = async () => {
     if (!tidioConfig?.api_token) {
       toast({
@@ -127,15 +174,18 @@ export function CustomerSupportManagement() {
 
       if (data.success) {
         await loadStats(); // Recarregar estatísticas
+        setConnectionStatus('connected');
         toast({
           title: 'Sincronização concluída',
           description: `${data.synced || 0} novas conversas e ${data.updated || 0} atualizadas.`,
         });
       } else {
+        setConnectionStatus('error');
         throw new Error(data.error || 'Falha na sincronização');
       }
     } catch (error) {
       console.error('Erro na sincronização:', error);
+      setConnectionStatus('error');
       toast({
         title: 'Erro na sincronização',
         description: error.message || 'Não foi possível sincronizar com o Tidio.',
@@ -155,6 +205,15 @@ export function CustomerSupportManagement() {
           <p className="text-muted-foreground">Tidio Chat - Conversas e Analytics</p>
         </div>
         <div className="flex gap-2">
+          <Button 
+            onClick={testTidioConnection} 
+            disabled={loading} 
+            variant="outline"
+            size="sm"
+          >
+            <TestTube className={`h-4 w-4 mr-2 ${loading ? 'animate-pulse' : ''}`} />
+            Testar Integração
+          </Button>
           <Button onClick={refreshData} disabled={loading} variant="outline">
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
@@ -168,6 +227,51 @@ export function CustomerSupportManagement() {
           </Button>
         </div>
       </div>
+
+      {/* Status da Integração */}
+      <Card className={`border-l-4 ${
+        connectionStatus === 'connected' ? 'border-l-green-500 bg-green-50/50' : 
+        connectionStatus === 'error' ? 'border-l-red-500 bg-red-50/50' : 
+        'border-l-gray-300'
+      }`}>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <TestTube className="h-5 w-5" />
+              Status da Integração Tidio
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              {connectionStatus === 'connected' && (
+                <>
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <Badge variant="outline" className="bg-green-100 text-green-700 border-green-300">
+                    Conectado
+                  </Badge>
+                </>
+              )}
+              {connectionStatus === 'error' && (
+                <>
+                  <AlertCircle className="h-4 w-4 text-red-600" />
+                  <Badge variant="outline" className="bg-red-100 text-red-700 border-red-300">
+                    Erro de Conexão
+                  </Badge>
+                </>
+              )}
+              {connectionStatus === 'unknown' && (
+                <Badge variant="outline">Status Desconhecido</Badge>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            {tidioConfig?.api_token 
+              ? `API Token configurado ${connectionStatus === 'connected' ? '✅' : ''}. Use "Testar Integração" para verificar a conexão.`
+              : '⚠️ Configure o API Token do Tidio na aba Configurações para habilitar a integração.'
+            }
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Cards de estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
