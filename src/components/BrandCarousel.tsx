@@ -92,7 +92,7 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Carousel Container */}
-      <div className="relative h-48 md:h-60 flex items-center justify-center overflow-hidden">
+      <div className="relative h-56 md:h-72 flex items-center justify-center overflow-visible py-4">
         <div className="flex items-center justify-center space-x-6 md:space-x-10">
           {getVisibleBrands().map(({ brand, position, index }) => (
             <div
