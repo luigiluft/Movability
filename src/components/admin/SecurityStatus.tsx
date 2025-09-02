@@ -1,10 +1,40 @@
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Shield, AlertTriangle, CheckCircle, Settings, ExternalLink } from 'lucide-react';
+import { Shield, AlertTriangle, CheckCircle, Settings, ExternalLink, Activity, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useSecurityMonitoringContext } from '@/contexts/SecurityMonitoringContext';
+import { FlowHealthCard } from './monitoring/FlowHealthCard';
+import { SecurityAlertsCard } from './monitoring/SecurityAlertsCard';
+import { SecurityMetricsCard } from './monitoring/SecurityMetricsCard';
 
 export const SecurityStatus = () => {
+  const { 
+    alerts, 
+    resolvedAlerts, 
+    flowHealth, 
+    metrics, 
+    loading,
+    resolveAlert,
+    runHealthChecks,
+    refreshData 
+  } = useSecurityMonitoringContext();
+  
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([
+        runHealthChecks(),
+        refreshData()
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   const securityChecks = [
     {
       name: 'Criptografia de Dados Sensíveis',
@@ -25,22 +55,27 @@ export const SecurityStatus = () => {
       name: 'RLS (Row Level Security)',
       status: 'implemented',
       description: 'Políticas de segurança a nível de linha ativas'
+    },
+    {
+      name: 'Monitoramento em Tempo Real',
+      status: 'implemented',
+      description: 'Sistema de monitoramento ativo de todos os fluxos críticos'
     }
   ];
 
   const manualConfigurations = [
     {
       name: 'Tempo de Expiração OTP',
-      status: 'pending',
-      description: 'Reduzir de 24h para 1h no Supabase Dashboard',
-      action: 'Configurar manualmente',
+      status: 'completed',
+      description: 'Configurado para 600 segundos',
+      action: 'Verificar configuração',
       link: 'https://supabase.com/dashboard/project/lamhepmllhvllfltzxbv/auth/policies'
     },
     {
       name: 'Proteção contra Senhas Vazadas',
-      status: 'pending', 
-      description: 'Ativar verificação de senhas comprometidas',
-      action: 'Ativar no Dashboard',
+      status: 'completed', 
+      description: 'Ativada verificação de senhas comprometidas',
+      action: 'Verificar no Dashboard',
       link: 'https://supabase.com/dashboard/project/lamhepmllhvllfltzxbv/auth/policies'
     }
   ];
@@ -49,6 +84,8 @@ export const SecurityStatus = () => {
     switch (status) {
       case 'implemented':
         return <Badge variant="default" className="bg-green-500"><CheckCircle className="w-3 h-3 mr-1" />Implementado</Badge>;
+      case 'completed':
+        return <Badge variant="default" className="bg-green-500"><CheckCircle className="w-3 h-3 mr-1" />Concluído</Badge>;
       case 'pending':
         return <Badge variant="secondary"><Settings className="w-3 h-3 mr-1" />Manual</Badge>;
       default:
@@ -58,12 +95,44 @@ export const SecurityStatus = () => {
 
   return (
     <div className="space-y-6">
+      {/* Real-time Security Dashboard */}
+      <div className="grid gap-6">
+        {/* Security Metrics Overview */}
+        <SecurityMetricsCard metrics={metrics} />
+
+        {/* Active Security Alerts */}
+        <SecurityAlertsCard 
+          alerts={alerts}
+          resolvedAlerts={resolvedAlerts}
+          onResolveAlert={resolveAlert}
+        />
+
+        {/* Flow Health Monitoring */}
+        <FlowHealthCard 
+          flows={flowHealth}
+          onRefresh={handleRefresh}
+          loading={isRefreshing}
+        />
+      </div>
+
+      {/* Traditional Security Status */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-5 h-5" />
-            Status de Segurança da Plataforma
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5" />
+              Status de Segurança da Plataforma
+            </CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isRefreshing || loading}
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing || loading ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4">
@@ -99,7 +168,14 @@ export const SecurityStatus = () => {
 
           <div className="grid gap-4">
             {manualConfigurations.map((config, index) => (
-              <div key={index} className="flex items-center justify-between p-3 border rounded-lg bg-amber-50 border-amber-200">
+              <div 
+                key={index} 
+                className={`flex items-center justify-between p-3 border rounded-lg ${
+                  config.status === 'completed' 
+                    ? 'bg-green-50 border-green-200' 
+                    : 'bg-amber-50 border-amber-200'
+                }`}
+              >
                 <div className="flex-1">
                   <h4 className="font-medium">{config.name}</h4>
                   <p className="text-sm text-muted-foreground">{config.description}</p>
@@ -122,11 +198,15 @@ export const SecurityStatus = () => {
           <Alert>
             <CheckCircle className="h-4 w-4" />
             <AlertDescription>
-              <strong>Instruções:</strong>
+              <strong>Status Atualizado:</strong>
               <br />
-              1. <strong>OTP Expiry:</strong> Vá em Authentication → Settings → Auth → JWT expiry e reduza para 3600 segundos (1 hora)
+              ✅ <strong>OTP Expiry:</strong> Configurado para 600 segundos (10 minutos)
               <br />
-              2. <strong>Leaked Password Protection:</strong> Vá em Authentication → Settings → Password → Enable password strength check
+              ✅ <strong>Access Token:</strong> Configurado para 3600 segundos (1 hora)
+              <br />
+              ✅ <strong>Leaked Password Protection:</strong> Ativada proteção contra senhas vazadas
+              <br />
+              ✅ <strong>Monitoramento Ativo:</strong> Sistema de alertas em tempo real implementado
             </AlertDescription>
           </Alert>
         </CardContent>

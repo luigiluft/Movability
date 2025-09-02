@@ -18,6 +18,7 @@ import { CustomersManagement } from '@/components/CustomersManagement';
 import { ShopifyManagement } from '@/components/admin/ShopifyManagement';
 import { SecurityStatus } from '@/components/admin/SecurityStatus';
 import { SecurityAuditLogs } from '@/components/admin/SecurityAuditLogs';
+import { SecurityMonitoringProvider } from '@/contexts/SecurityMonitoringContext';
 
 const Admin = () => {
   const { toast } = useToast();
@@ -405,10 +406,12 @@ const Admin = () => {
 
       case 'security':
         return (
-          <div className="space-y-6">
-            <SecurityStatus />
-            <SecurityAuditLogs />
-          </div>
+          <SecurityMonitoringProvider>
+            <div className="space-y-6">
+              <SecurityStatus />
+              <SecurityAuditLogs />
+            </div>
+          </SecurityMonitoringProvider>
         );
 
       default:
