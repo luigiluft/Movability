@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, Plus, Trash2, GripVertical } from 'lucide-react';
+import { BrandImageUpload } from '@/components/BrandImageUpload';
 
 interface Brand {
   id: string;
@@ -244,41 +245,45 @@ export const BrandsSectionEditor = ({ section, onFieldUpdate }: BrandsSectionEdi
           <div className="space-y-4">
             {brands.map((brand, index) => (
               <div key={brand.id} className="p-4 border rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label>Nome da Marca</Label>
-                    <Input
-                      value={brand.brand_name}
-                      onChange={(e) => updateBrand(index, 'brand_name', e.target.value)}
-                      placeholder="Nome da marca"
-                    />
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Nome da Marca</Label>
+                      <Input
+                        value={brand.brand_name}
+                        onChange={(e) => updateBrand(index, 'brand_name', e.target.value)}
+                        placeholder="Nome da marca"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label>Vendor Name (Shopify)</Label>
+                      <Input
+                        value={brand.vendor_name || ''}
+                        onChange={(e) => updateBrand(index, 'vendor_name', e.target.value)}
+                        placeholder="Nome do vendor no Shopify"
+                      />
+                    </div>
                   </div>
                   
                   <div>
-                    <Label>Vendor Name (Shopify)</Label>
-                    <Input
-                      value={brand.vendor_name || ''}
-                      onChange={(e) => updateBrand(index, 'vendor_name', e.target.value)}
-                      placeholder="Nome do vendor no Shopify"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label>URL do Logo</Label>
-                    <Input
+                    <BrandImageUpload
                       value={brand.custom_logo_url || ''}
-                      onChange={(e) => updateBrand(index, 'custom_logo_url', e.target.value)}
+                      onChange={(url) => updateBrand(index, 'custom_logo_url', url)}
+                      logoUrl={brand.logo_url}
+                      brandName={brand.brand_name}
+                      label="Logo da Marca"
                       placeholder="URL do logo personalizado"
                     />
                   </div>
                   
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between pt-2 border-t">
                     <div className="flex items-center space-x-2">
                       <Switch
                         checked={brand.is_active}
                         onCheckedChange={(checked) => updateBrand(index, 'is_active', checked)}
                       />
-                      <Label>Ativo</Label>
+                      <Label>Marca Ativa</Label>
                     </div>
                     
                     <Button
