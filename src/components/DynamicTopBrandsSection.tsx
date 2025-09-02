@@ -1,4 +1,4 @@
-import BrandCard from "./BrandCard";
+import BrandCarousel from "./BrandCarousel";
 import { useCMSContent } from "@/hooks/useCMSContent";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,11 +46,13 @@ const DynamicTopBrandsSection = () => {
       <section className="py-16 bg-secondary/30" aria-labelledby="top-brands-heading">
         <div className="container mx-auto px-4">
           <div className="animate-pulse">
-            <div className="h-8 bg-muted rounded w-48 mb-8"></div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="h-20 bg-muted rounded"></div>
-              ))}
+            <div className="h-8 bg-muted rounded w-48 mb-8 mx-auto"></div>
+            <div className="flex items-center justify-center space-x-4 md:space-x-8 h-32 md:h-40">
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-muted rounded-xl"></div>
+              <div className="w-24 h-24 md:w-28 md:h-28 bg-muted rounded-xl"></div>
+              <div className="w-28 h-28 md:w-36 md:h-36 bg-muted rounded-xl"></div>
+              <div className="w-24 h-24 md:w-28 md:h-28 bg-muted rounded-xl"></div>
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-muted rounded-xl"></div>
             </div>
           </div>
         </div>
@@ -63,20 +65,11 @@ const DynamicTopBrandsSection = () => {
   return (
     <section className="py-16 bg-secondary/30" aria-labelledby="top-brands-heading">
       <div className="container mx-auto px-4">
-        <h2 id="top-brands-heading" className="text-3xl font-bold mb-8">
+        <h2 id="top-brands-heading" className="text-3xl font-bold mb-8 text-center">
           {title}
         </h2>
         
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {brands.map((brand) => (
-            <BrandCard 
-              key={brand.id} 
-              name={brand.brand_name}
-              logo={brand.custom_logo_url || brand.logo_url || ''}
-              vendorName={brand.vendor_name || brand.brand_name}
-            />
-          ))}
-        </div>
+        <BrandCarousel brands={brands} />
       </div>
     </section>
   );
