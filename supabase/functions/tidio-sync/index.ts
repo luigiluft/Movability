@@ -23,17 +23,18 @@ serve(async (req) => {
       .select('*')
       .single();
 
-    if (configError || !config?.api_token) {
-      throw new Error('Configuração do Tidio não encontrada ou token não configurado');
+    if (configError || !config?.client_id || !config?.client_secret) {
+      throw new Error('Configuração do Tidio não encontrada ou credenciais não configuradas');
     }
 
     console.log('Iniciando sincronização com Tidio...');
 
     // Buscar conversas do Tidio
-    const tidioResponse = await fetch('https://api.tidio.co/v1/conversations', {
+    const tidioResponse = await fetch('https://api.tidio.com/conversations', {
       headers: {
-        'Authorization': `Bearer ${config.api_token}`,
-        'Content-Type': 'application/json',
+        'X-Tidio-Openapi-Client-Id': config.client_id,
+        'X-Tidio-Openapi-Client-Secret': config.client_secret,
+        'Accept': 'application/json; version=1',
       }
     });
 

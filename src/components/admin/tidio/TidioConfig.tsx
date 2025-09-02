@@ -20,7 +20,8 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
   const [formData, setFormData] = useState({
-    api_token: '',
+    client_id: '',
+    client_secret: '',
     webhook_url: '',
     public_key: 'fbyoqt8annmcw34tpump85ajwlw8q9yz',
     project_name: 'Loja de Bicicletas',
@@ -31,7 +32,8 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
   useEffect(() => {
     if (config) {
       setFormData({
-        api_token: config.api_token || '',
+        client_id: config.client_id || '',
+        client_secret: config.client_secret || '',
         webhook_url: config.webhook_url || '',
         public_key: config.public_key || 'fbyoqt8annmcw34tpump85ajwlw8q9yz',
         project_name: config.project_name || 'Loja de Bicicletas',
@@ -42,10 +44,10 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
   }, [config]);
 
   const testTidioConnection = async () => {
-    if (!formData.api_token) {
+    if (!formData.client_id || !formData.client_secret) {
       toast({
-        title: 'Token necessário',
-        description: 'Informe o token da API do Tidio para testar a conexão.',
+        title: 'Credenciais necessárias',
+        description: 'Informe o Client ID e Client Secret do Tidio para testar a conexão.',
         variant: 'destructive',
       });
       return;
@@ -54,7 +56,10 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
     setTesting(true);
     try {
       const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
-        body: { api_token: formData.api_token }
+        body: { 
+          client_id: formData.client_id,
+          client_secret: formData.client_secret 
+        }
       });
 
       if (error) throw error;
@@ -62,7 +67,7 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
       if (data.success) {
         toast({
           title: 'Conexão testada',
-          description: `Conexão com a API do Tidio funcionando corretamente. ${data.conversations_count || 0} conversas encontradas.`,
+          description: `Conexão com a API do Tidio funcionando corretamente. ${data.operators_count || 0} operadores encontrados.`,
         });
       } else {
         throw new Error(data.error || 'Falha na conexão');
@@ -155,16 +160,29 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="api_token">Token da API (Opcional)</Label>
+            <Label htmlFor="client_id">Client ID (OpenAPI)</Label>
             <Input
-              id="api_token"
-              type="password"
-              value={formData.api_token}
-              onChange={(e) => setFormData(prev => ({ ...prev, api_token: e.target.value }))}
-              placeholder="Token para acessar a API do Tidio"
+              id="client_id"
+              value={formData.client_id}
+              onChange={(e) => setFormData(prev => ({ ...prev, client_id: e.target.value }))}
+              placeholder="ci_xxxxxxxxxxxxxxxxxx"
             />
             <p className="text-xs text-muted-foreground">
-              Necessário para sincronizar conversas e analytics. Disponível no plano Plus+
+              Client ID para acessar a OpenAPI do Tidio
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="client_secret">Client Secret (OpenAPI)</Label>
+            <Input
+              id="client_secret"
+              type="password"
+              value={formData.client_secret}
+              onChange={(e) => setFormData(prev => ({ ...prev, client_secret: e.target.value }))}
+              placeholder="cs_xxxxxxxxxxxxxxxxxx"
+            />
+            <p className="text-xs text-muted-foreground">
+              Client Secret para acessar a OpenAPI do Tidio
             </p>
           </div>
 
@@ -211,7 +229,7 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
               id="sync_enabled"
               checked={formData.sync_enabled}
               onCheckedChange={(checked) => setFormData(prev => ({ ...prev, sync_enabled: checked }))}
-              disabled={!formData.api_token}
+              disabled={!formData.client_id || !formData.client_secret}
             />
           </div>
 
@@ -223,7 +241,7 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
             <Button 
               onClick={testTidioConnection} 
               variant="outline" 
-              disabled={testing || !formData.api_token}
+              disabled={testing || !formData.client_id || !formData.client_secret}
             >
               <TestTube className="h-4 w-4 mr-2" />
               {testing ? 'Testando...' : 'Testar Conexão'}
@@ -248,10 +266,18 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
             </div>
             
             <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-              <span>API Token</span>
-              <Badge variant={formData.api_token ? "default" : "outline"}>
-                {formData.api_token ? <CheckCircle className="h-3 w-3 mr-1" /> : <AlertCircle className="h-3 w-3 mr-1" />}
-                {formData.api_token ? 'Configurado' : 'Não configurado'}
+              <span>Client ID</span>
+              <Badge variant={formData.client_id ? "default" : "outline"}>
+                {formData.client_id ? <CheckCircle className="h-3 w-3 mr-1" /> : <AlertCircle className="h-3 w-3 mr-1" />}
+                {formData.client_id ? 'Configurado' : 'Não configurado'}
+              </Badge>
+            </div>
+
+            <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+              <span>Client Secret</span>
+              <Badge variant={formData.client_secret ? "default" : "outline"}>
+                {formData.client_secret ? <CheckCircle className="h-3 w-3 mr-1" /> : <AlertCircle className="h-3 w-3 mr-1" />}
+                {formData.client_secret ? 'Configurado' : 'Não configurado'}
               </Badge>
             </div>
 
@@ -272,12 +298,12 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
             </div>
           </div>
 
-          {!formData.api_token && (
+          {(!formData.client_id || !formData.client_secret) && (
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
                 Para usar recursos avançados como sincronização de conversas e analytics detalhadas, 
-                você precisa de um plano Tidio Plus ou superior e configurar o token da API.
+                você precisa configurar as credenciais da OpenAPI do Tidio (Client ID e Client Secret).
               </AlertDescription>
             </Alert>
           )}

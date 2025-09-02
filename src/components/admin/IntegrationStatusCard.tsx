@@ -20,7 +20,7 @@ const IntegrationStatusCard = () => {
     {
       name: 'Tidio Chat',
       status: 'unknown',
-      configField: 'api_token',
+      configField: 'client_id',
       testFunction: 'test-tidio-connection'
     },
     {
@@ -43,17 +43,20 @@ const IntegrationStatusCard = () => {
         // Get Tidio config first
         const { data: configData } = await supabase
           .from('tidio_config')
-          .select('api_token')
+          .select('client_id, client_secret')
           .maybeSingle();
 
-        if (!configData?.api_token) {
-          toast.error('Token da API do Tidio não configurado');
+        if (!configData?.client_id || !configData?.client_secret) {
+          toast.error('Credenciais do Tidio não configuradas');
           updateIntegrationStatus(index, 'error');
           return;
         }
 
         const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
-          body: { api_token: configData.api_token }
+          body: { 
+            client_id: configData.client_id,
+            client_secret: configData.client_secret 
+          }
         });
         
         if (error) throw error;

@@ -11,23 +11,24 @@ serve(async (req) => {
   }
 
   try {
-    const { api_token } = await req.json();
+    const { client_id, client_secret } = await req.json();
     
-    if (!api_token) {
+    if (!client_id || !client_secret) {
       return new Response(JSON.stringify({ 
-        error: 'Token da API é obrigatório' 
+        error: 'Client ID e Client Secret são obrigatórios' 
       }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // Testar conexão com a API do Tidio
-    const response = await fetch('https://api.tidio.co/v1/conversations', {
+    // Testar conexão com a API do Tidio usando os headers corretos
+    const response = await fetch('https://api.tidio.com/operators', {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${api_token}`,
-        'Content-Type': 'application/json',
+        'X-Tidio-Openapi-Client-Id': client_id,
+        'X-Tidio-Openapi-Client-Secret': client_secret,
+        'Accept': 'application/json; version=1',
       }
     });
 
@@ -40,7 +41,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({ 
       success: true,
       message: 'Conexão com Tidio estabelecida com sucesso',
-      conversations_count: data.conversations?.length || 0
+      operators_count: data.operators?.length || 0
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

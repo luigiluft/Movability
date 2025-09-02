@@ -997,7 +997,8 @@ export type Database = {
       }
       tidio_config: {
         Row: {
-          api_token: string | null
+          client_id: string | null
+          client_secret: string | null
           created_at: string
           id: string
           is_active: boolean
@@ -1008,7 +1009,8 @@ export type Database = {
           webhook_url: string | null
         }
         Insert: {
-          api_token?: string | null
+          client_id?: string | null
+          client_secret?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
@@ -1019,7 +1021,8 @@ export type Database = {
           webhook_url?: string | null
         }
         Update: {
-          api_token?: string | null
+          client_id?: string | null
+          client_secret?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
