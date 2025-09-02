@@ -92,11 +92,10 @@ serve(async (req) => {
     const response = await fetch('https://api.tidio.com/operators', {
       method: 'GET',
       headers: {
-        'X-Tidio-Openapi-Client-Id': clientId,
-        'X-Tidio-Openapi-Client-Secret': clientSecret,
-        'Accept': 'application/json; version=1',
+        'Authorization': `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+        'Accept': 'application/json',
         'User-Agent': 'Luft-Bikes-Integration/1.0',
-        'trace-id': traceId,
+        'Content-Type': 'application/json',
       }
     });
 
@@ -149,21 +148,20 @@ serve(async (req) => {
 
     const data = await response.json();
     console.log(`[${traceId}] Conexão bem-sucedida!`);
-    console.log(`[${traceId}] - Operadores encontrados: ${data.operators?.length || 0}`);
+    console.log(`[${traceId}] - Operadores encontrados: ${Array.isArray(data) ? data.length : 0}`);
     console.log(`[${traceId}] - Dados recebidos:`, JSON.stringify(data, null, 2));
+    
+    const operatorsCount = Array.isArray(data) ? data.length : 0;
     
     return new Response(JSON.stringify({ 
       success: true,
-      message: 'Conexão com Tidio estabelecida com sucesso',
-      data: {
-        operators_count: data.operators?.length || 0,
-        api_version: response.headers.get('x-api-version') || 'unknown',
-        response_time: new Date().toISOString()
-      },
+      message: `Conexão com Tidio estabelecida com sucesso! ${operatorsCount} operadores encontrados.`,
+      operators_count: operatorsCount,
       diagnostic: {
         credentials_valid: true,
         api_accessible: true,
-        connection_successful: true
+        connection_successful: true,
+        api_response_type: Array.isArray(data) ? 'array' : typeof data
       },
       trace_id: traceId
     }), {

@@ -45,10 +45,13 @@ const IntegrationStatusCard = () => {
         if (error) throw error;
         
         if (data?.success) {
-          toast.success(`✅ ${integration.name} funcionando! ${data.operators_count || 0} operadores encontrados.`);
+          const message = data.message || `${integration.name} funcionando! ${data.operators_count || 0} operadores encontrados.`;
+          toast.success(`✅ ${message}`);
           updateIntegrationStatus(index, 'connected');
         } else {
-          toast.error(`❌ Erro no ${integration.name}: ${data?.error || 'Credenciais não configuradas nos secrets do Supabase'}`);
+          const errorMsg = data?.error || 'Credenciais não configuradas';
+          const suggestion = data?.details?.suggestion || '';
+          toast.error(`❌ ${integration.name}: ${errorMsg}${suggestion ? ` - ${suggestion}` : ''}`);
           updateIntegrationStatus(index, 'error');
         }
       } else {
