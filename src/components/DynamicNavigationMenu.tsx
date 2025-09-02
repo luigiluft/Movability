@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { 
-  Flame, Grid3X3, ShoppingBag, Settings, Circle, Square, Dumbbell, 
+  Grid3X3, ShoppingBag, Settings, Circle, Square, Dumbbell, 
   Shirt, Waves, Apple, Tag, BadgePercent 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -289,20 +289,6 @@ const DynamicNavigationMenu = () => {
             </NavigationMenuContent>
           </NavigationMenuItem>
         )}
-        
-        {/* Ofertas Button */}
-        <NavigationMenuItem>
-          <Link to="/collection/outlet">
-            <Button 
-              variant="default" 
-              size="sm" 
-              className="h-10 bg-destructive text-destructive-foreground hover:bg-destructive/90 font-bold shadow-sm hover:shadow-md transition-all duration-300 group px-4"
-            >
-              <Flame className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-              Ofertas
-            </Button>
-          </Link>
-        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   );
