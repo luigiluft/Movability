@@ -87,14 +87,14 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
   if (brands.length === 0) return null;
 
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider delayDuration={300}>
       <div 
         className="relative w-full max-w-6xl mx-auto"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Carousel Container */}
-        <div className="relative h-64 md:h-80 flex items-center justify-center overflow-visible py-4">
+        <div className="relative h-72 md:h-88 flex items-center justify-center overflow-visible py-4">
           <div className="flex items-center justify-center space-x-6 md:space-x-10">
             {getVisibleBrands().map(({ brand, position, index }) => (
               <Tooltip key={`${brand.id}-${index}`}>
@@ -168,17 +168,49 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
                 
                 <TooltipContent 
                   side="top" 
-                  className="bg-popover/95 backdrop-blur-sm border border-border/50 shadow-elegant"
+                  className="bg-gradient-to-br from-popover via-popover to-popover/95 
+                    backdrop-blur-lg border-2 border-primary/20 shadow-2xl
+                    animate-in fade-in-0 zoom-in-95 duration-200
+                    data-[state=closed]:animate-out data-[state=closed]:fade-out-0 
+                    data-[state=closed]:zoom-out-95 px-4 py-3 rounded-xl"
+                  sideOffset={8}
                 >
-                  <div className="text-center">
-                    <p className="font-medium text-foreground">{brand.brand_name}</p>
+                  <div className="text-center space-y-1">
+                    <p className="font-bold text-lg text-foreground tracking-wide">{brand.brand_name}</p>
                     {brand.vendor_name && brand.vendor_name !== brand.brand_name && (
-                      <p className="text-xs text-muted-foreground mt-1">{brand.vendor_name}</p>
+                      <p className="text-sm text-primary/80 font-medium">{brand.vendor_name}</p>
                     )}
+                    <div className="w-full h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mt-2" />
+                    <p className="text-xs text-muted-foreground">Clique para ver produtos</p>
                   </div>
                 </TooltipContent>
               </Tooltip>
             ))}
+          </div>
+        </div>
+
+        {/* Permanent Brand Name Label */}
+        <div className="flex justify-center mt-4 mb-8">
+          <div className="relative">
+            <div className="bg-gradient-to-r from-primary/10 via-primary/20 to-primary/10 
+              backdrop-blur-sm rounded-full px-6 py-3 border border-primary/30
+              shadow-lg shadow-primary/10 transition-all duration-500 ease-out">
+              <h3 className="text-xl md:text-2xl font-bold text-center text-foreground 
+                tracking-wide transition-all duration-300">
+                {getVisibleBrands().find(({ position }) => position === 0)?.brand.brand_name || ''}
+              </h3>
+              {getVisibleBrands().find(({ position }) => position === 0)?.brand.vendor_name && 
+               getVisibleBrands().find(({ position }) => position === 0)?.brand.vendor_name !== 
+               getVisibleBrands().find(({ position }) => position === 0)?.brand.brand_name && (
+                <p className="text-sm text-primary/70 text-center font-medium mt-1 transition-all duration-300">
+                  {getVisibleBrands().find(({ position }) => position === 0)?.brand.vendor_name}
+                </p>
+              )}
+            </div>
+            
+            {/* Decorative elements */}
+            <div className="absolute -top-1 -left-1 w-3 h-3 bg-primary/40 rounded-full animate-pulse" />
+            <div className="absolute -bottom-1 -right-1 w-2 h-2 bg-primary/60 rounded-full animate-pulse delay-1000" />
           </div>
         </div>
 
@@ -217,7 +249,7 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
 
         {/* Enhanced Dots Indicator */}
         {brands.length > 1 && (
-          <div className="flex justify-center mt-8 space-x-3">
+          <div className="flex justify-center mt-6 space-x-3">
             {brands.map((_, index) => (
               <button
                 key={index}
