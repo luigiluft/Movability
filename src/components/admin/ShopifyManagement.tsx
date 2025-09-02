@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -72,14 +72,8 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
   const [showCredentials, setShowCredentials] = useState(false);
   const [testing, setTesting] = useState(false);
 
-  useEffect(() => {
-    loadSyncStats();
-    if (config?.store_url && config?.storefront_access_token) {
-      testConnection();
-    }
-  }, [config]);
-
-  const loadSyncStats = async () => {
+  // Memoize functions to prevent infinite re-renders
+  const memoizedLoadSyncStats = useCallback(async () => {
     try {
       // Get total products
       const { count: totalProducts } = await supabase
@@ -123,9 +117,9 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
     } catch (error) {
       console.error('Error loading sync stats:', error);
     }
-  };
+  }, []);
 
-  const testConnection = async () => {
+  const memoizedTestConnection = useCallback(async () => {
     if (!config?.store_url || !config?.storefront_access_token) {
       setConnectionStatus('error');
       return;
@@ -187,7 +181,22 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
     } finally {
       setTesting(false);
     }
-  };
+  }, [config?.store_url, config?.storefront_access_token, toast]);
+
+  // Separate effects to prevent infinite loops
+  useEffect(() => {
+    memoizedLoadSyncStats();
+  }, []); // Only run once on mount
+
+  useEffect(() => {
+    if (config?.store_url && config?.storefront_access_token) {
+      memoizedTestConnection();
+    }
+  }, [config?.store_url, config?.storefront_access_token, memoizedTestConnection]);
+
+  // Function moved to memoized version above
+
+  // Function moved to memoized version above
 
   const performFullSync = async () => {
     setSyncing(true);
@@ -214,8 +223,8 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
         
         // Reload stats
         setTimeout(() => {
-          loadSyncStats();
-          testConnection();
+          memoizedLoadSyncStats();
+          memoizedTestConnection();
         }, 1000);
       } else {
         throw new Error(data?.error || 'Erro na sincronização');
@@ -253,7 +262,7 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
         description: `${collection} foi sincronizada com sucesso`,
       });
       
-      loadSyncStats();
+      memoizedLoadSyncStats();
     } catch (error) {
       console.error('Collection sync failed:', error);
       toast({
@@ -404,7 +413,7 @@ export const ShopifyManagement: React.FC<ShopifyManagementProps> = ({
                 <Button onClick={onSave} disabled={loading} size="sm">
                   {loading ? 'Salvando...' : 'Salvar Configurações'}
                 </Button>
-                <Button variant="outline" size="sm" onClick={testConnection} disabled={testing}>
+                <Button variant="outline" size="sm" onClick={memoizedTestConnection} disabled={testing}>
                   {testing ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Testar Conexão'}
                 </Button>
               </div>

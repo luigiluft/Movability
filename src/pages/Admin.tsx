@@ -337,6 +337,7 @@ const Admin = () => {
                   onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
                   placeholder="admin@exemplo.com"
                   className="bg-background/50"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -349,6 +350,7 @@ const Admin = () => {
                   onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
                   placeholder="admin123"
                   className="bg-background/50"
+                  autoComplete="current-password"
                   required
                 />
               </div>
