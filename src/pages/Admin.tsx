@@ -26,6 +26,8 @@ const Admin = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [authTimeout, setAuthTimeout] = useState<NodeJS.Timeout | null>(null);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [shopifyConfig, setShopifyConfig] = useState({
     store_url: '',
@@ -49,56 +51,122 @@ const Admin = () => {
     navigate(`/admin?tab=${tab}`, { replace: true });
   };
 
+  // Separate function to check user role with error handling and timeout
+  const checkUserRole = async (userId: string): Promise<boolean> => {
+    try {
+      console.log('🔐 Verificando role do usuário:', userId);
+      
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('user_id', userId)
+        .single();
+      
+      if (error) {
+        console.error('❌ Erro ao verificar profile:', error);
+        return false;
+      }
+      
+      const isAdmin = profile?.role === 'admin';
+      console.log('✅ Role verificado:', isAdmin ? 'admin' : 'não admin');
+      return isAdmin;
+    } catch (error) {
+      console.error('❌ Erro na verificação de role:', error);
+      return false;
+    }
+  };
+
   useEffect(() => {
-    checkAuth();
-    loadShopifyConfig();
+    let isCheckingInitialAuth = true;
     
-    // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (event === 'SIGNED_OUT') {
-          setAuthenticated(false);
-        } else if (event === 'SIGNED_IN' && session?.user) {
-          // Check admin role
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('user_id', session.user.id)
-            .single();
+    // Set timeout to prevent eternal loading
+    const timeout = setTimeout(() => {
+      if (isCheckingAuth) {
+        console.log('⏰ Timeout de autenticação atingido');
+        setIsCheckingAuth(false);
+        setAuthenticated(false);
+      }
+    }, 10000); // 10 second timeout
+    
+    setAuthTimeout(timeout);
+    
+    // Initial auth check
+    const performInitialAuthCheck = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (session?.user && isCheckingInitialAuth) {
+          const isAdmin = await checkUserRole(session.user.id);
+          setAuthenticated(isAdmin);
           
-          if (profile?.role === 'admin') {
-            setAuthenticated(true);
-          } else {
+          if (!isAdmin) {
+            console.log('🚫 Usuário não é admin, fazendo logout');
             await supabase.auth.signOut();
           }
+        } else {
+          setAuthenticated(false);
+        }
+      } catch (error) {
+        console.error('❌ Erro na verificação inicial de auth:', error);
+        setAuthenticated(false);
+      } finally {
+        if (isCheckingInitialAuth) {
+          setIsCheckingAuth(false);
+          clearTimeout(timeout);
+        }
+      }
+    };
+    
+    // Set up auth state listener (NO ASYNC QUERIES INSIDE!)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        console.log('🔄 Auth state changed:', event, !!session?.user);
+        
+        // Only handle synchronous state updates here
+        if (event === 'SIGNED_OUT') {
+          setAuthenticated(false);
+          setIsCheckingAuth(false);
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          // Defer async operations with setTimeout to prevent loops
+          setTimeout(async () => {
+            try {
+              setIsCheckingAuth(true);
+              const isAdmin = await checkUserRole(session.user.id);
+              setAuthenticated(isAdmin);
+              
+              if (!isAdmin) {
+                console.log('🚫 Usuário logado não é admin, fazendo logout');
+                await supabase.auth.signOut();
+              }
+            } catch (error) {
+              console.error('❌ Erro ao verificar admin após login:', error);
+              setAuthenticated(false);
+            } finally {
+              setIsCheckingAuth(false);
+            }
+          }, 0);
         }
       }
     );
 
-    return () => subscription.unsubscribe();
+    // Perform initial check
+    performInitialAuthCheck();
+    loadShopifyConfig();
+
+    return () => {
+      isCheckingInitialAuth = false;
+      subscription.unsubscribe();
+      if (authTimeout) {
+        clearTimeout(authTimeout);
+      }
+    };
   }, []);
 
-  const checkAuth = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      // Check if user has admin role
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('user_id', session.user.id)
-        .single();
-      
-      if (profile?.role === 'admin') {
-        setAuthenticated(true);
-        return;
-      }
-    }
-    setAuthenticated(false);
-  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setIsCheckingAuth(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -110,31 +178,17 @@ const Admin = () => {
         throw error;
       }
 
-      if (data.user) {
-        // Check if user has admin role
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('user_id', data.user.id)
-          .single();
-        
-        if (profile?.role === 'admin') {
-          setAuthenticated(true);
-          toast({
-            title: 'Login realizado com sucesso!',
-            description: 'Bem-vindo à área administrativa.',
-          });
-        } else {
-          await supabase.auth.signOut();
-          throw new Error('Acesso negado: privilégios de administrador necessários');
-        }
-      }
+      // Auth state change will handle the admin check automatically
+      console.log('✅ Login successful, aguardando verificação de admin...');
+      
     } catch (error) {
+      console.error('❌ Erro no login:', error);
       toast({
         title: 'Erro no login',
         description: error instanceof Error ? error.message : 'Email ou senha incorretos.',
         variant: 'destructive',
       });
+      setIsCheckingAuth(false);
     } finally {
       setLoading(false);
     }
@@ -315,7 +369,7 @@ const Admin = () => {
     });
   };
 
-  if (!authenticated) {
+  if (!authenticated || isCheckingAuth) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 flex items-center justify-center p-4">
         <Helmet>
@@ -324,40 +378,48 @@ const Admin = () => {
         <Card className="w-full max-w-md shadow-xl bg-card/50 backdrop-blur-sm border-border/40">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-semibold">Admin Panel</CardTitle>
-            <p className="text-sm text-muted-foreground">Área administrativa da loja</p>
+            <p className="text-sm text-muted-foreground">
+              {isCheckingAuth ? 'Verificando acesso administrativo...' : 'Área administrativa da loja'}
+            </p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={loginData.email}
-                  onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
-                  placeholder="admin@exemplo.com"
-                  className="bg-background/50"
-                  autoComplete="email"
-                  required
-                />
+            {isCheckingAuth ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
-              <div>
-                <Label htmlFor="password">Senha</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={loginData.password}
-                  onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
-                  placeholder="admin123"
-                  className="bg-background/50"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Entrando...' : 'Entrar'}
-              </Button>
-            </form>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={loginData.email}
+                    onChange={(e) => setLoginData(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="admin@exemplo.com"
+                    className="bg-background/50"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="password">Senha</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={loginData.password}
+                    onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
+                    placeholder="admin123"
+                    className="bg-background/50"
+                    autoComplete="current-password"
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? 'Entrando...' : 'Entrar'}
+                </Button>
+              </form>
+            )}
           </CardContent>
         </Card>
       </div>
