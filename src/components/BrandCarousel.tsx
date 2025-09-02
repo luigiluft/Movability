@@ -92,13 +92,13 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Carousel Container */}
-      <div className="relative h-32 md:h-40 flex items-center justify-center overflow-hidden">
-        <div className="flex items-center justify-center space-x-4 md:space-x-8">
+      <div className="relative h-48 md:h-60 flex items-center justify-center overflow-hidden">
+        <div className="flex items-center justify-center space-x-6 md:space-x-10">
           {getVisibleBrands().map(({ brand, position, index }) => (
             <div
               key={`${brand.id}-${index}`}
               className={`
-                transition-all duration-500 ease-out cursor-pointer
+                transition-all duration-300 ease-out cursor-pointer transform-gpu
                 ${getCardScale(position)}
                 ${getCardOpacity(position)}
                 ${getCardZIndex(position)}
@@ -114,26 +114,32 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
             >
               <div className={`
                 bg-card rounded-xl border border-border 
-                hover:border-primary/50 transition-all duration-300
+                hover:border-primary transition-all duration-300 ease-out
                 ${position === 0 
-                  ? 'w-28 h-28 md:w-36 md:h-36 p-4 md:p-6' 
-                  : 'w-20 h-20 md:w-24 md:h-24 p-3 md:p-4'
+                  ? 'w-40 h-40 md:w-48 md:h-48 p-4 md:p-6' 
+                  : 'w-28 h-28 md:w-36 md:h-36 p-3 md:p-4'
                 }
-                flex items-center justify-center
-                hover:shadow-xl hover:scale-105
+                flex items-center justify-center group
+                hover:shadow-2xl
+                ${position === 0 
+                  ? 'hover:scale-110' 
+                  : 'hover:scale-105'
+                }
               `}>
-                <div className="w-full h-full flex flex-col items-center justify-center">
+                <div className="w-full h-full flex items-center justify-center overflow-hidden">
                   {(brand.custom_logo_url || brand.logo_url) ? (
-                    <img
-                      src={brand.custom_logo_url || brand.logo_url || ''}
-                      alt={brand.brand_name}
-                      className="w-full h-full object-contain"
-                      loading="lazy"
-                    />
+                    <div className="w-full h-full flex items-center justify-center bg-background/50 rounded-lg">
+                      <img
+                        src={brand.custom_logo_url || brand.logo_url || ''}
+                        alt={brand.brand_name}
+                        className="w-full h-full object-cover aspect-square rounded-lg"
+                        loading="lazy"
+                      />
+                    </div>
                   ) : (
                     <span className={`
                       text-foreground font-semibold text-center
-                      ${position === 0 ? 'text-sm md:text-base' : 'text-xs md:text-sm'}
+                      ${position === 0 ? 'text-base md:text-lg' : 'text-sm md:text-base'}
                     `}>
                       {brand.brand_name}
                     </span>
