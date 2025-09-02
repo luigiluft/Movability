@@ -14,6 +14,7 @@ interface Brand {
 }
 
 const DynamicTopBrandsSection = () => {
+  // Dynamic brand carousel implementation
   const { getContent, loading: cmsLoading } = useCMSContent('top_brands');
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandsLoading, setBrandsLoading] = useState(true);
