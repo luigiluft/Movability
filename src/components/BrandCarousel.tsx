@@ -94,7 +94,7 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Carousel Container */}
-        <div className="relative h-56 md:h-72 flex items-center justify-center overflow-visible py-4">
+        <div className="relative h-64 md:h-80 flex items-center justify-center overflow-visible py-4">
           <div className="flex items-center justify-center space-x-6 md:space-x-10">
             {getVisibleBrands().map(({ brand, position, index }) => (
               <Tooltip key={`${brand.id}-${index}`}>
@@ -121,8 +121,10 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
                       backdrop-blur-sm
                       transition-all duration-500 ease-out
                       ${position === 0 
-                        ? 'w-40 h-40 md:w-48 md:h-48 p-4 md:p-6 shadow-glow hover:border-primary/60' 
-                        : 'w-28 h-28 md:w-36 md:h-36 p-3 md:p-4 hover:border-primary/40'
+                        ? 'w-48 h-48 md:w-56 md:h-56 p-2 md:p-3 shadow-glow hover:border-primary/60' 
+                        : position === -1 || position === 1
+                          ? 'w-36 h-36 md:w-42 md:h-42 p-2 md:p-2 hover:border-primary/40'
+                          : 'w-28 h-28 md:w-32 md:h-32 p-1 md:p-2 hover:border-primary/40'
                       }
                       flex items-center justify-center group
                       hover:shadow-elegant hover:-translate-y-1
@@ -137,16 +139,14 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
                       <div className="absolute inset-0 bg-gradient-to-t from-background/5 to-transparent rounded-2xl" />
                       
                       {/* Content container */}
-                      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+                      <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-lg">
                         {(brand.custom_logo_url || brand.logo_url) ? (
-                          <div className="w-full h-full flex items-center justify-center bg-background/30 rounded-xl border border-border/20">
-                            <img
-                              src={brand.custom_logo_url || brand.logo_url || ''}
-                              alt={`Logo da marca ${brand.brand_name}`}
-                              className="w-full h-full object-contain aspect-square rounded-xl p-1 transition-transform duration-300 group-hover:scale-105"
-                              loading="lazy"
-                            />
-                          </div>
+                          <img
+                            src={brand.custom_logo_url || brand.logo_url || ''}
+                            alt={`Logo da marca ${brand.brand_name}`}
+                            className="w-full h-full object-cover aspect-square rounded-lg transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                          />
                         ) : (
                           <span className={`
                             text-foreground font-semibold text-center
