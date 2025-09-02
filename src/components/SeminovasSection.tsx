@@ -10,9 +10,8 @@ export const SeminovasSection = () => {
   return (
     <section className="py-16 bg-muted/30" aria-labelledby="used-bikes-heading">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex-1"></div>
-          <h2 id="used-bikes-heading" className="text-3xl font-bold text-center flex-1">
+        <div className="relative flex items-center justify-end mb-8">
+          <h2 id="used-bikes-heading" className="absolute left-1/2 transform -translate-x-1/2 text-3xl font-bold">
             {getSectionContent('seminovas', 'title', 'Coleção Seminova')}
           </h2>
           <div className="flex items-center gap-4">

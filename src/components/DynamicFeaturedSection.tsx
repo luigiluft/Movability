@@ -193,11 +193,10 @@ export const DynamicFeaturedSection = ({
       style={{ '--accent-color': accentColor } as React.CSSProperties}
     >
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex-1"></div>
+        <div className="relative flex items-center justify-end mb-8">
           <h2 
             id={`${sectionName}-heading`} 
-            className="text-3xl font-bold text-center flex-1"
+            className="absolute left-1/2 transform -translate-x-1/2 text-3xl font-bold"
             style={{ color: visualTheme === 'colorful' ? accentColor : undefined }}
           >
             {title}
