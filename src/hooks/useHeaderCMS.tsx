@@ -37,12 +37,15 @@ export const useHeaderCMS = () => {
   const [banner, setBanner] = useState<PromotionalBanner | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Add real-time sync
+  // Add real-time sync with debounced reload
   const { triggerSync } = useContentSync({
     onContentChange: () => {
       console.log('Header content changed, reloading...');
-      loadHeaderData();
-      loadBannerData();
+      // Add small delay to batch multiple changes
+      setTimeout(() => {
+        loadHeaderData();
+        loadBannerData();
+      }, 100);
     }
   });
 

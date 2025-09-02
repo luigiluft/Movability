@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -39,11 +39,13 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
     text_color: '#ffffff'
   });
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error' | 'idle'>('idle');
+  const isSavingRef = useRef(false);
+  const lastLoadedDataRef = useRef<string>('');
 
   useEffect(() => {
     loadContent();
 
-    // Set up real-time listener for promotional_banners changes
+    // Set up real-time listener for promotional_banners changes with throttling
     const channel = supabase
       .channel('promotional_banners_changes')
       .on('postgres_changes', {
@@ -51,7 +53,10 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
         schema: 'public',
         table: 'promotional_banners'
       }, () => {
-        loadContent();
+        // Don't reload if we're currently saving
+        if (!isSavingRef.current) {
+          setTimeout(() => loadContent(), 200); // Add small delay to avoid rapid reloads
+        }
       })
       .subscribe();
 
@@ -60,7 +65,7 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
     };
   }, [section.id]);
 
-  const loadContent = async () => {
+  const loadContent = useCallback(async () => {
     try {
       const { data: banners, error } = await supabase
         .from('promotional_banners')
@@ -73,19 +78,30 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
       if (error) throw error;
 
       if (banners) {
-        setData({
-          title: banners.title,
-          background_color: banners.background_color,
-          text_color: banners.text_color
-        });
+        const newDataStr = JSON.stringify(banners);
+        
+        // Only update if data actually changed
+        if (newDataStr !== lastLoadedDataRef.current) {
+          lastLoadedDataRef.current = newDataStr;
+          setData({
+            title: banners.title,
+            background_color: banners.background_color,
+            text_color: banners.text_color
+          });
+        }
       }
     } catch (error) {
       console.error('Error loading banner content:', error);
     }
-  };
+  }, []);
 
   const handleSave = async () => {
+    // Prevent concurrent saves
+    if (isSavingRef.current || saveStatus === 'saving') return;
+    
+    isSavingRef.current = true;
     setSaveStatus('saving');
+    
     try {
       // Get the current active banner or create a new one
       const { data: existingBanner } = await supabase
@@ -118,8 +134,11 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
 
       if (error) throw error;
 
-      // Trigger content sync across all components
-      triggerSync();
+      // Update the reference to avoid unnecessary reloads
+      lastLoadedDataRef.current = JSON.stringify(bannerData);
+      
+      // Trigger content sync with debouncing
+      setTimeout(() => triggerSync(), 100);
       
       // Notify parent component
       onFieldUpdate('banner_updated', 'true');
@@ -143,6 +162,11 @@ export const PromotionalBannerSectionEditor = ({ section, onFieldUpdate }: Promo
       
       // Reset status after 3 seconds
       setTimeout(() => setSaveStatus('idle'), 3000);
+    } finally {
+      // Reset save flag after operation
+      setTimeout(() => {
+        isSavingRef.current = false;
+      }, 500);
     }
   };
 
