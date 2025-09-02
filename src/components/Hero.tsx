@@ -152,12 +152,6 @@ const Hero = () => {
       <div className="relative z-30 h-full flex items-center">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl text-white space-y-4 sm:space-y-6 lg:space-y-8">
-            {/* Quality Badge */}
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium">
-              <Star className="w-3 h-3 sm:w-4 sm:h-4 text-brand-accent fill-current" />
-              <span className="hidden sm:inline">Equipamentos Profissionais World Tour</span>
-              <span className="sm:hidden">World Tour</span>
-            </div>
             
             {/* Fluid Typography */}
             <div className="space-y-3 sm:space-y-4 lg:space-y-6">
