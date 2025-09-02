@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useShopify } from "@/contexts/ShopifyContext";
 import EnhancedQuickView from "./EnhancedQuickView";
-
 interface ProductCardProps {
   id?: string;
   variantId?: string; // Add variant ID prop for cart functionality
@@ -23,17 +22,16 @@ interface ProductCardProps {
   showPrices?: boolean;
   showDiscount?: boolean;
 }
-
-const ProductCard = ({ 
+const ProductCard = ({
   id,
   variantId,
-  image, 
-  title, 
-  description, 
-  price, 
-  originalPrice, 
-  discount, 
-  isNew, 
+  image,
+  title,
+  description,
+  price,
+  originalPrice,
+  discount,
+  isNew,
   category,
   inStock = true,
   showPrices = true,
@@ -43,9 +41,12 @@ const ProductCard = ({
   const [isLoading, setIsLoading] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
-  const { addToCart } = useShopify();
-
+  const {
+    toast
+  } = useToast();
+  const {
+    addToCart
+  } = useShopify();
   const handleLike = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -53,19 +54,17 @@ const ProductCard = ({
     toast({
       title: isLiked ? "Removido dos favoritos" : "Adicionado aos favoritos",
       description: title,
-      duration: 2000,
+      duration: 2000
     });
   };
-
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!inStock) return;
-    
     setIsLoading(true);
     try {
       console.log('🛒 Adding to cart with variant ID:', variantId, 'for product:', title);
-      
+
       // Use the variant ID for adding to cart
       if (variantId && variantId.includes('gid://shopify')) {
         console.log('✅ Using Shopify variant ID:', variantId);
@@ -73,7 +72,7 @@ const ProductCard = ({
         toast({
           title: "Produto adicionado!",
           description: `${title} foi adicionado ao seu carrinho.`,
-          duration: 3000,
+          duration: 3000
         });
       } else {
         console.log('⚠️ No valid Shopify variant ID found:', variantId);
@@ -96,14 +95,12 @@ const ProductCard = ({
       setIsLoading(false);
     }
   };
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       // Handle card click for keyboard navigation
     }
   };
-
   const productData = {
     id: id || title.toLowerCase().replace(/\s+/g, '-'),
     image,
@@ -113,114 +110,51 @@ const ProductCard = ({
     originalPrice,
     discount,
     isNew,
-    
     category,
     inStock,
-    features: [
-      "Quadro de carbono premium",
-      "Componentes de alta performance", 
-      "Geometria otimizada para conforto",
-      "Garantia internacional"
-    ]
+    features: ["Quadro de carbono premium", "Componentes de alta performance", "Geometria otimizada para conforto", "Garantia internacional"]
   };
-
-  return (
-    <Link 
-      to={`/produto/${id || title.toLowerCase().replace(/\s+/g, '-')}`}
-      className="block h-full"
-    >
-      <article 
-        ref={cardRef}
-        className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col h-full focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        role="article"
-        aria-labelledby={`product-title-${productData.id}`}
-      >
+  return <Link to={`/produto/${id || title.toLowerCase().replace(/\s+/g, '-')}`} className="block h-full">
+      <article ref={cardRef} className="relative group bg-card rounded-xl border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col h-full focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2" tabIndex={0} onKeyDown={handleKeyDown} role="article" aria-labelledby={`product-title-${productData.id}`}>
       {/* Product Image */}
       <div className="relative aspect-square overflow-hidden bg-muted">
-        {!imageLoaded && (
-          <div className="absolute inset-0 bg-muted animate-pulse" />
-        )}
-        <img
-          src={image}
-          alt={`${title} - Imagem do produto`}
-          className={cn(
-            "w-full h-full object-contain object-center bg-white transition-all duration-500 group-hover:scale-105",
-            imageLoaded ? "opacity-100" : "opacity-0"
-          )}
-          loading="lazy"
-          onLoad={() => setImageLoaded(true)}
-        />
+        {!imageLoaded && <div className="absolute inset-0 bg-muted animate-pulse" />}
+        <img src={image} alt={`${title} - Imagem do produto`} className={cn("w-full h-full object-contain object-center bg-white transition-all duration-500 group-hover:scale-105", imageLoaded ? "opacity-100" : "opacity-0")} loading="lazy" onLoad={() => setImageLoaded(true)} />
         
         {/* Stock Overlay */}
-        {!inStock && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+        {!inStock && <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <Badge variant="destructive" className="text-sm font-semibold">
               Fora de Estoque
             </Badge>
-          </div>
-        )}
+          </div>}
         
         {/* Mobile-Optimized Badges */}
-        <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex flex-col gap-1 sm:gap-2 z-10">
-          {isNew && (
-            <Badge className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground text-xs font-bold px-2 py-1 border border-primary/20 shadow-sm">
-              <span className="hidden sm:inline">✨ Novo</span>
-              <span className="sm:hidden">Novo</span>
-            </Badge>
-          )}
-          {showDiscount && discount && discount > 0 && (
-            <Badge variant="destructive" className="text-xs font-bold px-2 py-1 shadow-sm">
-              -{discount}%
-            </Badge>
-          )}
-        </div>
+        
 
         {/* Mobile-Friendly Action Buttons */}
         <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleLike}
-            className={cn(
-              "min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 touch-target",
-              isLiked 
-                ? "text-red-500 border-red-500/50 bg-red-50" 
-                : "text-muted-foreground hover:text-foreground"
-            )}
-            aria-label={isLiked ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-          >
+          <Button variant="ghost" size="icon" onClick={handleLike} className={cn("min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm transition-all duration-200 hover:scale-110 touch-target", isLiked ? "text-red-500 border-red-500/50 bg-red-50" : "text-muted-foreground hover:text-foreground")} aria-label={isLiked ? "Remover dos favoritos" : "Adicionar aos favoritos"}>
             <Heart className={cn("h-4 w-4 sm:h-4 sm:w-4", isLiked && "fill-current")} />
           </Button>
           
-          <EnhancedQuickView
-            product={{
-              id: id || title.toLowerCase().replace(/\s+/g, '-'),
-              title,
-              description,
-              price,
-              compare_at_price: originalPrice,
-              images: image ? [{ src: image }] : [],
-              product_type: category,
-              available: inStock,
-              default_variant_id: variantId,
-            }}
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                className="min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 touch-target"
-                aria-label="Ver produto"
-              >
+          <EnhancedQuickView product={{
+            id: id || title.toLowerCase().replace(/\s+/g, '-'),
+            title,
+            description,
+            price,
+            compare_at_price: originalPrice,
+            images: image ? [{
+              src: image
+            }] : [],
+            product_type: category,
+            available: inStock,
+            default_variant_id: variantId
+          }} trigger={<Button variant="ghost" size="icon" onClick={e => {
+            e.preventDefault();
+            e.stopPropagation();
+          }} className="min-w-[44px] min-h-[44px] w-10 h-10 sm:w-10 sm:h-10 rounded-full border border-border/50 bg-background/90 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-200 hover:scale-110 touch-target" aria-label="Ver produto">
                 <Eye className="h-4 w-4 sm:h-4 sm:w-4" />
-              </Button>
-            }
-          />
+              </Button>} />
         </div>
       </div>
 
@@ -229,95 +163,59 @@ const ProductCard = ({
         <div className="space-y-2 sm:space-y-3 flex-grow">
           {/* Category */}
           <div className="flex items-center justify-between">
-            {category && (
-              <Badge className="bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+            {category && <Badge className="bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
                 {category}
-              </Badge>
-            )}
+              </Badge>}
             {/* Stock status indicator */}
             <div className="flex items-center gap-1">
-              <div className={cn(
-                "w-2 h-2 rounded-full",
-                inStock ? "bg-green-500" : "bg-red-500"
-              )} />
-              <span className={cn(
-                "text-xs font-medium",
-                inStock ? "text-green-700" : "text-red-700"
-              )}>
+              <div className={cn("w-2 h-2 rounded-full", inStock ? "bg-green-500" : "bg-red-500")} />
+              <span className={cn("text-xs font-medium", inStock ? "text-green-700" : "text-red-700")}>
                 {inStock ? "Em estoque" : "Fora de estoque"}
               </span>
             </div>
           </div>
           
           {/* Mobile-Optimized Title */}
-          <h3 
-            id={`product-title-${productData.id}`}
-            className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base md:text-lg"
-          >
+          <h3 id={`product-title-${productData.id}`} className="font-semibold text-foreground line-clamp-2 leading-snug text-sm sm:text-base md:text-lg">
             {title}
           </h3>
           
           
           {/* Responsive Description */}
-          {description && (
-            <p className="text-xs sm:text-sm md:text-base text-muted-foreground line-clamp-2 leading-relaxed">
+          {description && <p className="text-xs sm:text-sm md:text-base text-muted-foreground line-clamp-2 leading-relaxed">
               {description}
-            </p>
-          )}
+            </p>}
           
           {/* Mobile-Optimized Price Section */}
-          {showPrices && (
-            <div className="flex items-center justify-between pt-1">
+          {showPrices && <div className="flex items-center justify-between pt-1">
               <div className="flex flex-col gap-1">
-                {showDiscount && originalPrice && originalPrice > price && (
-                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                {showDiscount && originalPrice && originalPrice > price && <span className="text-xs sm:text-sm text-muted-foreground line-through">
                     R$ {originalPrice.toLocaleString('pt-BR')}
-                  </span>
-                )}
+                  </span>}
                 <span className="text-base sm:text-lg md:text-xl font-bold text-foreground">
                   R$ {price.toLocaleString('pt-BR')}
                 </span>
-                {showDiscount && originalPrice && originalPrice > price && (
-                  <span className="text-xs sm:text-sm text-green-600 font-medium">
+                {showDiscount && originalPrice && originalPrice > price && <span className="text-xs sm:text-sm text-green-600 font-medium">
                     Economize R$ {(originalPrice - price).toLocaleString('pt-BR')}
-                  </span>
-                )}
+                  </span>}
               </div>
-            </div>
-          )}
+            </div>}
         </div>
         
         {/* Mobile-First Add to Cart Button */}
         <div className="mt-3 sm:mt-4">
-          <Button
-            onClick={handleAddToCart}
-            disabled={isLoading || !inStock}
-            className={cn(
-              "w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 min-h-[48px] sm:min-h-[44px] touch-target",
-              !inStock && "opacity-50 cursor-not-allowed"
-            )}
-            size="sm"
-            aria-label={`Adicionar ${title} ao carrinho`}
-          >
-            {isLoading ? (
-              <div className="flex items-center gap-2">
+          <Button onClick={handleAddToCart} disabled={isLoading || !inStock} className={cn("w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 min-h-[48px] sm:min-h-[44px] touch-target", !inStock && "opacity-50 cursor-not-allowed")} size="sm" aria-label={`Adicionar ${title} ao carrinho`}>
+            {isLoading ? <div className="flex items-center gap-2">
                 <div className="w-4 h-4 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 <span className="text-sm sm:text-sm">Adicionando...</span>
-              </div>
-            ) : !inStock ? (
-              <span className="text-sm sm:text-sm">Indisponível</span>
-            ) : (
-              <div className="flex items-center gap-2">
+              </div> : !inStock ? <span className="text-sm sm:text-sm">Indisponível</span> : <div className="flex items-center gap-2">
                 <ShoppingCart className="w-4 h-4 sm:w-4 sm:h-4" />
                 <span className="text-sm sm:text-sm font-medium">Adicionar ao Carrinho</span>
-              </div>
-            )}
+              </div>}
           </Button>
         </div>
       </div>
     </article>
-    </Link>
-  );
+    </Link>;
 };
-
 export default ProductCard;
