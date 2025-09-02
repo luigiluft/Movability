@@ -225,26 +225,6 @@ const BrandCarousel = ({ brands }: BrandCarouselProps) => {
           </>
         )}
 
-        {/* Enhanced Dots Indicator */}
-        {brands.length > 1 && (
-          <div className="flex justify-center mt-6 space-x-3">
-            {brands.map((_, index) => (
-              <button
-                key={index}
-                className={`
-                  rounded-full transition-all duration-300 hover:scale-125
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
-                  ${index === currentIndex 
-                    ? 'w-8 h-2 bg-primary shadow-glow' 
-                    : 'w-2 h-2 bg-muted-foreground/40 hover:bg-muted-foreground/60'
-                  }
-                `}
-                onClick={() => goToSlide(index)}
-                aria-label={`Ir para marca ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
 
         {/* Enhanced Auto-play Toggle */}
         <div className="absolute bottom-2 left-2">
