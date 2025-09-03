@@ -47,6 +47,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [aiAvailable, setAiAvailable] = useState(true);
   const [lastError, setLastError] = useState<string | null>(null);
+  const [directMode, setDirectMode] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -121,6 +122,36 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
       };
     }
   }, [autoScroll]);
+
+  const directActions = [
+    { 
+      id: 'sync', 
+      label: 'Sincronizar', 
+      icon: RefreshCw, 
+      description: 'Sincronizar produtos do Shopify',
+      action: 'sync_shopify_products',
+      data: { force_update: false },
+      requiresConfirmation: true
+    },
+    { 
+      id: 'status', 
+      label: 'Status Sistema', 
+      icon: Zap, 
+      description: 'Verificar status das integrações',
+      action: 'get_system_status',
+      data: { check_integrations: true },
+      requiresConfirmation: false
+    },
+    { 
+      id: 'report', 
+      label: 'Relatório 7d', 
+      icon: BarChart3, 
+      description: 'Relatório de vendas dos últimos 7 dias',
+      action: 'get_sales_report',
+      data: { period: '7d', format: 'summary' },
+      requiresConfirmation: false
+    }
+  ];
 
   const quickActions = [
     { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify', isAction: true, direct: true },
@@ -222,6 +253,12 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
       if (error) throw error;
 
+      // Detectar se IA não está disponível
+      if (data.ai_available === false) {
+        setAiAvailable(false);
+        setDirectMode(true);
+      }
+
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'ai',
@@ -243,32 +280,19 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     } catch (error) {
       console.error('Erro no chat IA:', error);
       
-      // Detectar se é erro de configuração da OpenAI
-      let errorContent = 'Erro ao processar mensagem. Tente novamente.';
-      let isConfigurationError = false;
-      
-      if (error instanceof Error) {
-        const errorMsg = error.message.toLowerCase();
-        if (errorMsg.includes('openai') || errorMsg.includes('api key') || errorMsg.includes('503')) {
-          setAiAvailable(false);
-          setLastError(error.message);
-          isConfigurationError = true;
-          errorContent = '🚨 **IA Temporariamente Indisponível**\n\nO chat IA está com problemas de configuração.\n\n**Você ainda pode usar:**\n• Botões de ação rápida abaixo\n• Acesso direto às funções administrativas\n\nTente novamente em alguns minutos ou contate o suporte técnico.';
-        }
-      }
+      setAiAvailable(false);
+      setDirectMode(true);
       
       toast({
-        title: isConfigurationError ? "IA Indisponível" : "Erro",
-        description: isConfigurationError ? 
-          "Chat IA temporariamente indisponível. Use os botões de ação rápida." :
-          "Não foi possível processar sua mensagem. Tente novamente.",
+        title: "IA Indisponível",
+        description: "Use os botões de ação direta abaixo.",
         variant: "destructive"
       });
 
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'system',
-        content: errorContent,
+        content: '🚨 **IA Indisponível - Modo Manual Ativado**\n\nUse os botões de **Ação Direta** abaixo para executar funções administrativas sem depender da IA.',
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
@@ -367,7 +391,25 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     }
   };
 
+  const handleDirectAction = async (action: any) => {
+    setPendingAction({
+      type: action.action,
+      description: action.description,
+      data: action.data,
+      requiresConfirmation: action.requiresConfirmation
+    });
+  };
+
   const handleQuickAction = async (actionId: string, prompt: string, isAction?: boolean, isDirect?: boolean) => {
+    // Se está em modo direto ou IA indisponível, usar ações diretas
+    if (directMode || !aiAvailable) {
+      const directAction = directActions.find(action => action.id === actionId);
+      if (directAction) {
+        await handleDirectAction(directAction);
+        return;
+      }
+    }
+    
     // Para ações diretas (como sync), executar imediatamente sem IA
     if (isDirect && isAction) {
       try {
@@ -386,26 +428,6 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
           description: "Erro ao preparar a ação. Tente novamente.",
           variant: "destructive"
         });
-      }
-      return;
-    }
-    
-    // Se a IA não está disponível, tentar executar diretamente
-    if (!aiAvailable && isAction) {
-      const directAction = {
-        type: actionId === 'sync' ? 'sync_shopify_products' : 
-              actionId === 'report' ? 'get_sales_report' :
-              actionId === 'status' ? 'get_system_status' : actionId,
-        description: prompt,
-        data: actionId === 'sync' ? { force_update: false } :
-              actionId === 'report' ? { period: '7d' } : {},
-        requiresConfirmation: isAction
-      };
-      
-      if (isAction) {
-        setPendingAction(directAction);
-      } else {
-        await executeAction(directAction);
       }
       return;
     }
@@ -496,10 +518,14 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
           <div className="flex items-center gap-2">
             <div className="relative">
               <Bot className="h-5 w-5 text-primary" />
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <div className={`absolute -top-1 -right-1 w-2 h-2 rounded-full animate-pulse ${
+                directMode ? 'bg-orange-500' : aiAvailable ? 'bg-green-500' : 'bg-gray-400'
+              }`} />
             </div>
             <CardTitle className="text-lg">Assistente IA</CardTitle>
-            <Badge variant="secondary" className="text-xs animate-fade-in">Admin</Badge>
+            {directMode && <Badge variant="destructive" className="text-xs">Modo Manual</Badge>}
+            {!directMode && aiAvailable && <Badge variant="default" className="text-xs bg-green-600">Online</Badge>}
+            {!directMode && !aiAvailable && <Badge variant="secondary" className="text-xs">Offline</Badge>}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -667,6 +693,37 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                       >
                         📊 Só Consultar
                       </Button>
+                    </div>
+                  )}
+                  
+                  {/* Ações Diretas para modo manual */}
+                  {(directMode || !aiAvailable) && (
+                    <div className="mt-3">
+                      <div className="text-xs text-muted-foreground mb-2 font-medium">🛠️ Ações Diretas (Sem IA):</div>
+                      <div className="grid grid-cols-1 gap-2">
+                        {directActions.map((action) => {
+                          const Icon = action.icon;
+                          return (
+                            <Button
+                              key={action.id}
+                              variant="default"
+                              size="sm"
+                              onClick={() => handleDirectAction(action)}
+                              className={`h-10 text-xs flex items-center justify-between transition-all duration-200 hover:scale-[1.02] ${
+                                action.requiresConfirmation 
+                                  ? 'bg-orange-500 hover:bg-orange-600 text-white' 
+                                  : 'bg-green-500 hover:bg-green-600 text-white'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <Icon className="h-3 w-3" />
+                                {action.label}
+                              </div>
+                              {action.requiresConfirmation ? '⚠️' : '✓'}
+                            </Button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
