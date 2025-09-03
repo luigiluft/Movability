@@ -97,8 +97,32 @@ serve(async (req) => {
   try {
     const { message, conversation_history, action, data, execute } = await req.json();
 
+    // Validações de segurança
+    if (!openAIApiKey) {
+      console.error('OpenAI API key not configured');
+      return new Response(JSON.stringify({ 
+        error: 'OpenAI não configurado',
+        response: 'Chat IA temporariamente indisponível. Verifique as configurações.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Se é para executar uma ação
     if (execute && action) {
+      // Log da ação executada
+      try {
+        await supabase.from('security_audit_logs').insert({
+          user_id: null, // Will be set by RLS if auth is enabled
+          action: `admin_ai_execute_${action}`,
+          table_name: 'admin_ai_chat',
+          record_id: null
+        });
+      } catch (logError) {
+        console.warn('Failed to log admin action:', logError);
+      }
+
       const result = await executeAction(action, data);
       return new Response(JSON.stringify({ result }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -154,10 +178,72 @@ Responda em português brasileiro de forma amigável e profissional.`;
     const aiResponse = await response.json();
     console.log('OpenAI Response:', JSON.stringify(aiResponse, null, 2));
 
-    if (aiResponse.choices[0].message.tool_calls) {
-      const toolCall = aiResponse.choices[0].message.tool_calls[0];
+    // Verificar se a resposta da OpenAI contém erro
+    if (aiResponse.error) {
+      console.error('OpenAI API Error:', aiResponse.error);
+      return new Response(JSON.stringify({ 
+        error: 'OpenAI API Error',
+        response: `Erro na API OpenAI: ${aiResponse.error.message || 'Erro desconhecido'}` 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Verificar se a resposta tem choices
+    if (!aiResponse.choices || aiResponse.choices.length === 0) {
+      console.error('OpenAI response missing choices:', aiResponse);
+      return new Response(JSON.stringify({ 
+        error: 'Invalid OpenAI response',
+        response: 'Resposta inválida da OpenAI. Tente novamente.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const choice = aiResponse.choices[0];
+    if (!choice.message) {
+      console.error('OpenAI choice missing message:', choice);
+      return new Response(JSON.stringify({ 
+        error: 'Invalid OpenAI choice',
+        response: 'Resposta inválida da OpenAI. Tente novamente.' 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Verificar se há tool calls
+    if (choice.message.tool_calls && choice.message.tool_calls.length > 0) {
+      const toolCall = choice.message.tool_calls[0];
+      
+      if (!toolCall.function || !toolCall.function.name) {
+        console.error('Invalid tool call:', toolCall);
+        return new Response(JSON.stringify({ 
+          error: 'Invalid tool call',
+          response: 'Erro no processamento da ação. Tente novamente.' 
+        }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       const functionName = toolCall.function.name;
-      const functionArgs = JSON.parse(toolCall.function.arguments);
+      let functionArgs = {};
+      
+      try {
+        functionArgs = JSON.parse(toolCall.function.arguments || '{}');
+      } catch (parseError) {
+        console.error('Error parsing function arguments:', parseError);
+        return new Response(JSON.stringify({ 
+          error: 'Invalid function arguments',
+          response: 'Erro nos parâmetros da ação. Tente novamente.' 
+        }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
       // Determinar se requer confirmação baseado na função
       const requiresConfirmation = [
@@ -177,15 +263,16 @@ Responda em português brasileiro de forma amigável e profissional.`;
       };
 
       return new Response(JSON.stringify({
-        response: aiResponse.choices[0].message.content || `Pronto para executar: ${actionData.description}`,
+        response: choice.message.content || `Pronto para executar: ${actionData.description}`,
         action: actionData
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
+    // Resposta normal sem tool calls
     return new Response(JSON.stringify({
-      response: aiResponse.choices[0].message.content,
+      response: choice.message.content || 'Resposta vazia da IA.',
       action: null
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -193,9 +280,22 @@ Responda em português brasileiro de forma amigável e profissional.`;
 
   } catch (error) {
     console.error('Error in admin-ai-chat:', error);
+    
+    // Log do erro
+    try {
+      await supabase.from('security_audit_logs').insert({
+        user_id: null,
+        action: 'admin_ai_error',
+        table_name: 'admin_ai_chat',
+        record_id: error.message
+      });
+    } catch (logError) {
+      console.warn('Failed to log error:', logError);
+    }
+
     return new Response(JSON.stringify({ 
       error: error.message,
-      response: 'Desculpe, ocorreu um erro. Tente novamente.' 
+      response: 'Desculpe, ocorreu um erro. Verifique os logs e tente novamente.' 
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
