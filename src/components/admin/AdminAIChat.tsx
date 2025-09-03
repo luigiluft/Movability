@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Bot, User, X, MessageSquare, Loader2, Zap, BarChart3, RefreshCw, Settings, HelpCircle } from 'lucide-react';
+import { Send, Bot, User, X, MessageSquare, Loader2, Zap, BarChart3, RefreshCw, Settings, HelpCircle, ArrowDown, ScrollText } from 'lucide-react';
 import { ActionConfirmationModal } from './ActionConfirmationModal';
 
 interface ChatMessage {
@@ -41,6 +41,8 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [pendingAction, setPendingAction] = useState<ChatMessage['action'] | null>(null);
   const [showQuickActions, setShowQuickActions] = useState(true);
+  const [autoScroll, setAutoScroll] = useState(true);
+  const [showScrollButton, setShowScrollButton] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -77,15 +79,40 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   }, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
+    if (autoScroll) {
+      scrollToBottom();
+    }
+  }, [messages, scrollToBottom, autoScroll]);
 
   // Additional effect to handle scroll after loading states change
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && autoScroll) {
       setTimeout(scrollToBottom, 100);
     }
-  }, [isLoading, scrollToBottom]);
+  }, [isLoading, scrollToBottom, autoScroll]);
+
+  // Monitor scroll position to show/hide scroll button
+  useEffect(() => {
+    const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+    
+    const handleScroll = () => {
+      if (scrollContainer) {
+        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
+        const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+        setShowScrollButton(!isNearBottom);
+        
+        // Auto-enable scroll when user scrolls to bottom
+        if (isNearBottom && !autoScroll) {
+          setAutoScroll(true);
+        }
+      }
+    };
+
+    if (scrollContainer) {
+      scrollContainer.addEventListener('scroll', handleScroll);
+      return () => scrollContainer.removeEventListener('scroll', handleScroll);
+    }
+  }, [autoScroll]);
 
   const quickActions = [
     { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify' },
@@ -238,6 +265,11 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     handleSendMessage(prompt);
   };
 
+  const handleScrollToBottom = () => {
+    setAutoScroll(true);
+    scrollToBottom();
+  };
+
   if (!isOpen) {
     return (
       <Button
@@ -262,20 +294,31 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
             <CardTitle className="text-lg">Assistente IA</CardTitle>
             <Badge variant="secondary" className="text-xs animate-fade-in">Admin</Badge>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setIsOpen(false);
-              onClose?.();
-            }}
-            className="h-8 w-8 hover:bg-accent/50 transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setAutoScroll(!autoScroll)}
+              className={`h-8 w-8 transition-colors ${autoScroll ? 'text-primary' : 'text-muted-foreground'}`}
+              title={autoScroll ? 'Desativar scroll automático' : 'Ativar scroll automático'}
+            >
+              <ScrollText className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setIsOpen(false);
+                onClose?.();
+              }}
+              className="h-8 w-8 hover:bg-accent/50 transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
         </CardHeader>
 
-        <CardContent className="flex-1 flex flex-col p-0">
+        <CardContent className="flex-1 flex flex-col p-0 relative">
           <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
             <div className="space-y-4 min-h-full flex flex-col justify-end">
               {messages.map((message, index) => (
@@ -397,6 +440,18 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
             {/* Scroll anchor - positioned at the very bottom */}
             <div ref={messagesEndRef} className="h-1 w-full" />
           </ScrollArea>
+
+          {/* Scroll to bottom button */}
+          {showScrollButton && (
+            <Button
+              onClick={handleScrollToBottom}
+              size="icon"
+              variant="secondary"
+              className="absolute bottom-20 right-6 h-10 w-10 rounded-full shadow-lg animate-fade-in hover:scale-105 transition-all duration-200"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </Button>
+          )}
 
           <div className="p-4 border-t bg-gradient-to-r from-background to-accent/10">
             <div className="flex gap-2">
