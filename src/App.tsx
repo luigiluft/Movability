@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useParams } from "react-router-dom";
 import { ShopifyProvider } from "./contexts/ShopifyContext";
 import { useAutoSync } from "./hooks/useAutoSync";
+import { TidioWidgetController } from "@/components/TidioWidgetController";
 import Index from "./pages/Index";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
@@ -71,6 +72,7 @@ const App = () => (
               v7_relativeSplatPath: true
             }}
           >
+            <TidioWidgetController />
             <AppWithAutoSync />
           </BrowserRouter>
         </TooltipProvider>
