@@ -70,6 +70,8 @@ const IntegrationStatusCard = () => {
             finalMessage = 'Credenciais OpenAPI não configuradas. Configure TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET nos secrets do Supabase.';
           } else if (errorMsg.includes('inválido') || errorMsg.includes('formato')) {
             finalMessage = 'Formato de credenciais inválido. Use credenciais OpenAPI (ci_... e cs_...).';
+          } else if (errorMsg.includes('plano') || errorMsg.includes('PLAN_LIMITATION') || errorMsg.includes('não disponível')) {
+            finalMessage = 'OpenAPI não disponível no plano atual do Tidio. Necessário upgrade para Plus/Premium.';
           } else if (errorMsg.includes('401') || errorMsg.includes('incorretas')) {
             finalMessage = 'Credenciais OpenAPI incorretas. Verifique Client ID e Client Secret.';
           }
@@ -164,7 +166,7 @@ const IntegrationStatusCard = () => {
                   )}
                   {integration.name === 'Tidio Chat' && integration.status === 'error' && (
                     <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                      Configure credenciais OpenAPI nos secrets do Supabase
+                      OpenAPI pode não estar disponível no seu plano Tidio (necessário Plus/Premium)
                     </p>
                   )}
                 </div>

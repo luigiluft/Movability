@@ -106,7 +106,11 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
       } else if (errorMessage.includes('invalid') || errorMessage.includes('inválido') || errorMessage.includes('formato')) {
         errorMessage = 'Formato de credenciais inválido. Certifique-se de usar credenciais OpenAPI (Client ID: ci_..., Client Secret: cs_...).';
       } else if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
-        errorMessage = 'Credenciais OpenAPI incorretas. Verifique se o Client ID e Client Secret estão corretos.';
+        if (errorMessage.includes('plano') || errorMessage.includes('PLAN_LIMITATION') || errorMessage.includes('não disponível') || errorMessage.includes('OpenAPI não disponível')) {
+          errorMessage = 'OpenAPI não disponível no seu plano Tidio (necessário Plus/Premium)';
+        } else {
+          errorMessage = 'Credenciais OpenAPI incorretas. Verifique se o Client ID e Client Secret estão corretos.';
+        }
       } else if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
         errorMessage = 'Muitas tentativas. Aguarde alguns minutos antes de testar novamente.';
       }
@@ -239,26 +243,57 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
           <Alert>
             <AlertDescription>
               <div className="space-y-3">
-                <p className="font-medium">⚠️ Credenciais OpenAPI não configuradas</p>
-                <div className="text-sm space-y-2">
-                  <p><strong>Como configurar credenciais OpenAPI do Tidio:</strong></p>
-                  <ol className="list-decimal list-inside space-y-1 ml-2">
-                    <li>Acesse: <strong>Tidio Dashboard → Developer → API Keys</strong></li>
-                    <li>Clique em <strong>"Create new OpenAPI key"</strong> (⚠️ não Chat API)</li>
-                    <li>Copie o <strong>Client ID</strong> (formato: ci_xxxxx) e <strong>Client Secret</strong> (formato: cs_xxxxx)</li>
-                    <li>No Supabase: <strong>Dashboard → Settings → Edge Functions → Secrets</strong></li>
-                    <li>Adicione dois secrets:
-                      <ul className="list-disc list-inside ml-4 mt-1">
-                        <li><code>TIDIO_CLIENT_ID</code> = seu Client ID</li>
-                        <li><code>TIDIO_CLIENT_SECRET</code> = seu Client Secret</li>
-                      </ul>
-                    </li>
-                    <li>Clique em <strong>"Testar Conexão"</strong> para validar</li>
-                  </ol>
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-md mt-3">
-                    <p className="text-xs font-medium text-yellow-800 dark:text-yellow-200">
-                      🔑 <strong>IMPORTANTE:</strong> Use apenas credenciais <strong>OpenAPI</strong> do Tidio.<br/>
-                      ❌ NÃO use credenciais do Chat API (formato diferente).
+                <p className="font-medium">⚠️ Integração OpenAPI não disponível</p>
+                <div className="text-sm space-y-3">
+                  <div className="bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md">
+                    <p className="font-medium text-amber-800 dark:text-amber-200 mb-2">
+                      🔒 <strong>Limitação do Plano Tidio</strong>
+                    </p>
+                    <p className="text-xs text-amber-700 dark:text-amber-300">
+                      A OpenAPI do Tidio está disponível apenas nos planos <strong>Plus e Premium</strong>.<br/>
+                      Seu plano atual (Gratuito/Lyro) permite apenas o widget básico.
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <p><strong>Funcionalidades por plano:</strong></p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                      <div className="border border-green-200 bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                        <p className="font-medium text-green-800 dark:text-green-200">✅ Plano Atual (Gratuito/Lyro):</p>
+                        <ul className="list-disc list-inside text-green-700 dark:text-green-300 mt-1">
+                          <li>Widget do Tidio no site</li>
+                          <li>Chat básico com visitantes</li>
+                          <li>Funcionalidades limitadas</li>
+                        </ul>
+                      </div>
+                      <div className="border border-blue-200 bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
+                        <p className="font-medium text-blue-800 dark:text-blue-200">🚀 Plano Plus/Premium:</p>
+                        <ul className="list-disc list-inside text-blue-700 dark:text-blue-300 mt-1">
+                          <li>Acesso completo à OpenAPI</li>
+                          <li>Sincronização de conversas</li>
+                          <li>Analytics avançados</li>
+                          <li>Integrações personalizadas</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md">
+                    <p className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+                      💡 <strong>Para habilitar integração completa:</strong>
+                    </p>
+                    <ol className="list-decimal list-inside space-y-1 text-xs text-blue-700 dark:text-blue-300">
+                      <li>Acesse: <strong>Tidio Dashboard → Billing → Upgrade Plan</strong></li>
+                      <li>Escolha o plano <strong>Plus</strong> ou <strong>Premium</strong></li>
+                      <li>Após upgrade: <strong>Developer → API Keys → Create OpenAPI key</strong></li>
+                      <li>Configure os secrets no Supabase e teste a conexão</li>
+                    </ol>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      <strong>Alternativa:</strong> Você pode continuar usando apenas o widget básico do Tidio 
+                      configurando apenas a <strong>Chave Pública</strong> acima (sem necessidade de upgrade).
                     </p>
                   </div>
                 </div>

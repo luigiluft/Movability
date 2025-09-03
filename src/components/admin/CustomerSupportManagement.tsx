@@ -134,9 +134,17 @@ export function CustomerSupportManagement() {
         });
         setConnectionStatus('connected');
       } else {
+        const errorMsg = data?.error || '';
+        let toastDescription = data?.details || 'Verificar credenciais do Tidio nas configurações do Supabase.';
+        
+        // Detectar limitação de plano
+        if (errorMsg.includes('plano') || errorMsg.includes('não disponível') || data?.diagnostic?.plan_restriction) {
+          toastDescription = 'OpenAPI não disponível no seu plano Tidio. Necessário upgrade para Plus/Premium para integração completa.';
+        }
+        
         toast({
           title: 'Erro na conexão',
-          description: data?.error || data?.details || 'Verificar credenciais do Tidio nas configurações do Supabase.',
+          description: toastDescription,
           variant: 'destructive',
         });
         setConnectionStatus('error');

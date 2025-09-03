@@ -182,20 +182,49 @@ serve(async (req) => {
       };
 
       if (response.status === 401) {
-        errorMessage = 'Credenciais Tidio inválidas ou expiradas';
-        details = 'SOLUÇÕES POSSÍVEIS:\n' +
-                 '1. Verifique se as credenciais são do tipo OpenAPI (não Chat API)\n' +
-                 '2. Gere novas credenciais no painel do Tidio: Settings > Developer > OpenAPI\n' +
-                 '3. Atualize os secrets TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET no Supabase\n' +
-                 '4. Confirme se sua conta Tidio tem permissão para usar a API';
-        diagnostic.issue = 'AUTHENTICATION_FAILED';
+        // Detectar se é limitação de plano ou credenciais inválidas
+        const responseBody = await response.text();
+        console.log(`[${traceId}] 📋 Response body for 401:`, responseBody);
+        
+        const isUnauthorizedHeaders = responseBody.includes('authorization headers are missing');
+        const isPlanLimitation = isUnauthorizedHeaders; // Tidio retorna este erro quando plano não suporta OpenAPI
+        
+        if (isPlanLimitation) {
+          errorMessage = 'OpenAPI não disponível no seu plano do Tidio';
+          details = '🔒 LIMITAÇÃO DO PLANO TIDIO:\n\n' +
+                   '• Seu plano atual (Gratuito/Lyro) não inclui acesso à OpenAPI\n' +
+                   '• OpenAPI está disponível apenas nos planos Plus e Premium\n' +
+                   '• O widget do Tidio ainda pode ser usado normalmente\n\n' +
+                   'OPÇÕES DISPONÍVEIS:\n' +
+                   '1. Fazer upgrade para o Tidio Plus/Premium para acesso completo à API\n' +
+                   '2. Usar apenas o widget (funcionalidade limitada)\n' +
+                   '3. Aguardar final do período trial se aplicável\n\n' +
+                   '💡 Para upgrade: Tidio Dashboard → Billing → Upgrade Plan';
+          diagnostic.issue = 'PLAN_LIMITATION';
+          diagnostic.plan_restriction = true;
+          diagnostic.available_features = ['Widget básico do Tidio'];
+          diagnostic.blocked_features = ['Sincronização de conversas', 'Analytics avançados', 'API completa'];
+        } else {
+          errorMessage = 'Credenciais Tidio inválidas ou expiradas';
+          details = 'SOLUÇÕES PARA CREDENCIAIS:\n' +
+                   '1. Verifique se as credenciais são do tipo OpenAPI (não Chat API)\n' +
+                   '2. Gere novas credenciais no painel do Tidio: Settings > Developer > OpenAPI\n' +
+                   '3. Atualize os secrets TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET no Supabase\n' +
+                   '4. Confirme se sua conta Tidio tem permissão para usar a API';
+          diagnostic.issue = 'AUTHENTICATION_FAILED';
+        }
+        
         diagnostic.possible_causes = [
-          'Invalid or expired credentials',
+          isPlanLimitation ? 'Free/Lyro plan does not include OpenAPI access' : 'Invalid or expired credentials',
           'Wrong credential type (Chat API vs OpenAPI)',
           'Account without API access',
           'Credentials not properly encoded'
         ];
-        diagnostic.next_steps = [
+        diagnostic.next_steps = isPlanLimitation ? [
+          'Upgrade to Tidio Plus or Premium plan',
+          'Use widget-only functionality for now',
+          'Check Tidio billing page for upgrade options'
+        ] : [
           'Generate new OpenAPI credentials in Tidio dashboard',
           'Update Supabase secrets with new credentials',
           'Verify account has API access enabled'
