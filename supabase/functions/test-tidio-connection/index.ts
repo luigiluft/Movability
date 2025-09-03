@@ -157,7 +157,7 @@ serve(async (req) => {
         method: 'GET',
         headers: {
           'Authorization': `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
-          'Accept': 'application/json',
+          'Accept': 'application/json; version=1',
           'User-Agent': 'Luft-Bikes-Integration/2.0',
           'Content-Type': 'application/json',
         }
