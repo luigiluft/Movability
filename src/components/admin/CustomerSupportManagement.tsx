@@ -113,32 +113,30 @@ export function CustomerSupportManagement() {
   const testTidioConnection = async () => {
     setLoading(true);
     try {
-      if (!tidioConfig?.api_token) {
+      if (!tidioConfig?.public_key) {
         toast({
-          title: 'Token necessário',
-          description: 'Configure o token da API do Tidio antes de testar.',
+          title: 'Configuração necessária',
+          description: 'Configure o Public Key do Tidio antes de testar.',
           variant: 'destructive',
         });
         setConnectionStatus('error');
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('test-tidio-connection', {
-        body: { api_token: tidioConfig.api_token }
-      });
+      const { data, error } = await supabase.functions.invoke('test-tidio-connection');
       
       if (error) throw error;
       
       if (data?.success) {
         toast({
           title: 'Conexão bem-sucedida',
-          description: `Tidio conectado! ${data.conversations_count || 0} conversas encontradas.`,
+          description: data?.message || 'Tidio conectado com sucesso!',
         });
         setConnectionStatus('connected');
       } else {
         toast({
           title: 'Erro na conexão',
-          description: data?.error || data?.details || 'Erro desconhecido',
+          description: data?.error || data?.details || 'Verificar credenciais do Tidio nas configurações do Supabase.',
           variant: 'destructive',
         });
         setConnectionStatus('error');
@@ -147,7 +145,7 @@ export function CustomerSupportManagement() {
       console.error('Connection test error:', error);
       toast({
         title: 'Falha no teste',
-        description: 'Não foi possível testar a conexão com Tidio.',
+        description: 'Não foi possível testar a conexão com Tidio. Verifique as credenciais no Supabase.',
         variant: 'destructive',
       });
       setConnectionStatus('error');
@@ -157,10 +155,10 @@ export function CustomerSupportManagement() {
   };
 
   const syncWithTidio = async () => {
-    if (!tidioConfig?.api_token) {
+    if (!tidioConfig?.public_key) {
       toast({
-        title: 'Token necessário',
-        description: 'Configure o token da API do Tidio antes de sincronizar.',
+        title: 'Configuração necessária',
+        description: 'Configure o Public Key do Tidio antes de sincronizar.',
         variant: 'destructive',
       });
       return;
@@ -172,7 +170,7 @@ export function CustomerSupportManagement() {
 
       if (error) throw error;
 
-      if (data.success) {
+      if (data?.success) {
         await loadStats(); // Recarregar estatísticas
         setConnectionStatus('connected');
         toast({
@@ -181,14 +179,14 @@ export function CustomerSupportManagement() {
         });
       } else {
         setConnectionStatus('error');
-        throw new Error(data.error || 'Falha na sincronização');
+        throw new Error(data?.error || 'Falha na sincronização');
       }
     } catch (error) {
       console.error('Erro na sincronização:', error);
       setConnectionStatus('error');
       toast({
         title: 'Erro na sincronização',
-        description: error.message || 'Não foi possível sincronizar com o Tidio.',
+        description: error.message || 'Não foi possível sincronizar com o Tidio. Verifique as credenciais no Supabase.',
         variant: 'destructive',
       });
     } finally {
@@ -220,7 +218,7 @@ export function CustomerSupportManagement() {
           </Button>
           <Button 
             onClick={syncWithTidio} 
-            disabled={loading || !tidioConfig?.api_token}
+            disabled={loading || !tidioConfig?.public_key}
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Sincronizar Tidio
@@ -265,9 +263,9 @@ export function CustomerSupportManagement() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            {tidioConfig?.api_token 
-              ? `API Token configurado ${connectionStatus === 'connected' ? '✅' : ''}. Use "Testar Integração" para verificar a conexão.`
-              : '⚠️ Configure o API Token do Tidio na aba Configurações para habilitar a integração.'
+            {tidioConfig?.public_key 
+              ? `Public Key configurado ${connectionStatus === 'connected' ? '✅' : ''}. Use "Testar Integração" para verificar a conexão.`
+              : '⚠️ Configure o Public Key do Tidio na aba Configurações para habilitar a integração.'
             }
           </p>
         </CardContent>
