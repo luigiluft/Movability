@@ -15,10 +15,10 @@ serve(async (req) => {
   try {
     console.log('🚀 Starting Shopify products sync...');
     
-    // Initialize Supabase client
+    // Initialize Supabase client with service role key to bypass RLS
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
     // Get Shopify configuration from secrets

@@ -248,13 +248,28 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
     } catch (error) {
       console.error('Erro ao executar ação:', error);
-      const errorMessage: ChatMessage = {
+      
+      // Extrair mensagem de erro mais específica
+      let errorMessage = `❌ Erro ao executar: ${action.description}`;
+      
+      if (error instanceof Error) {
+        // Tentar extrair erro específico da sincronização do Shopify
+        if (error.message.includes('Edge Function returned a non-2xx status code')) {
+          errorMessage = `❌ Erro na sincronização do Shopify. Verifique as configurações e tente novamente.`;
+        } else if (error.message.includes('violates row-level security policy')) {
+          errorMessage = `❌ Erro de permissão no banco de dados. Verifique as configurações de acesso.`;
+        } else {
+          errorMessage = `❌ ${action.description} falhou: ${error.message}`;
+        }
+      }
+      
+      const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'system',
-        content: `❌ Erro ao executar: ${action.description}`,
+        content: errorMessage,
         timestamp: new Date()
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages(prev => [...prev, errorMsg]);
     }
   };
 
