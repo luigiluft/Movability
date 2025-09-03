@@ -38,29 +38,49 @@ const IntegrationStatusCard = () => {
   const testIntegration = async (integration: Integration, index: number) => {
     setLoading(true);
     try {
-      // Test Tidio specifically
+      // Test Tidio specifically with enhanced error handling
       if (integration.testFunction === 'test-tidio-connection') {
+        console.log('🔧 Testando integração Tidio...');
         const { data, error } = await supabase.functions.invoke('test-tidio-connection');
         
-        if (error) throw error;
+        if (error) {
+          console.error('❌ Erro na invocação da função Tidio:', error);
+          throw new Error(`Falha na chamada da função: ${error.message}`);
+        }
+        
+        console.log('📡 Resposta do teste Tidio:', data);
         
         if (data?.success) {
-          const message = data.message || `${integration.name} funcionando! ${data.operators_count || 0} operadores encontrados.`;
+          const operatorsCount = data.operators_count || 0;
+          const message = data.details || `Tidio conectado! ${operatorsCount} operadores disponíveis.`;
           toast.success(`✅ ${message}`);
           updateIntegrationStatus(index, 'connected');
         } else {
-          const errorMsg = data?.error || 'Credenciais não configuradas';
-          const suggestion = data?.details?.suggestion || '';
-          toast.error(`❌ ${integration.name}: ${errorMsg}${suggestion ? ` - ${suggestion}` : ''}`);
+          const errorMsg = data?.error || 'Credenciais OpenAPI não configuradas';
+          const details = data?.details || '';
+          
+          // Enhanced error messages for Tidio
+          let finalMessage = errorMsg;
+          if (details) {
+            finalMessage += ` - ${details}`;
+          }
+          
+          // Add specific guidance based on error type
+          if (errorMsg.includes('não configuradas') || errorMsg.includes('ausentes')) {
+            finalMessage = 'Credenciais OpenAPI não configuradas. Configure TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET nos secrets do Supabase.';
+          } else if (errorMsg.includes('inválido') || errorMsg.includes('formato')) {
+            finalMessage = 'Formato de credenciais inválido. Use credenciais OpenAPI (ci_... e cs_...).';
+          } else if (errorMsg.includes('401') || errorMsg.includes('incorretas')) {
+            finalMessage = 'Credenciais OpenAPI incorretas. Verifique Client ID e Client Secret.';
+          }
+          
+          toast.error(`❌ Tidio: ${finalMessage}`);
           updateIntegrationStatus(index, 'error');
         }
       } else {
         // For other integrations, just check if config exists
-        let hasConfig = false;
-        
         if (integration.name === 'OpenAI') {
           // Check if OpenAI secret exists (this is just a placeholder check)
-          hasConfig = true; // Assume it exists if no error
           toast.success(`✅ ${integration.name} configurado`);
           updateIntegrationStatus(index, 'connected');
         } else if (integration.name === 'Shopify') {
@@ -69,7 +89,7 @@ const IntegrationStatusCard = () => {
             .select('store_url')
             .maybeSingle();
           
-          hasConfig = !!shopifyConfig?.store_url;
+          const hasConfig = !!shopifyConfig?.store_url;
           
           if (hasConfig) {
             toast.success(`✅ ${integration.name} configurado`);
@@ -80,9 +100,21 @@ const IntegrationStatusCard = () => {
           }
         }
       }
-    } catch (error) {
-      console.error(`Test ${integration.name} error:`, error);
-      toast.error(`Erro ao testar ${integration.name}: ${error.message || 'Erro desconhecido'}`);
+    } catch (error: any) {
+      console.error(`💥 Erro no teste ${integration.name}:`, error);
+      
+      let errorMessage = error.message || 'Erro desconhecido';
+      
+      // Clean up and improve error messages
+      if (integration.name === 'Tidio Chat') {
+        if (errorMessage.includes('credentials') || errorMessage.includes('credenciais')) {
+          errorMessage = 'Configure as credenciais OpenAPI do Tidio nos secrets do Supabase';
+        } else if (errorMessage.includes('network') || errorMessage.includes('fetch')) {
+          errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.';
+        }
+      }
+      
+      toast.error(`❌ Erro ao testar ${integration.name}: ${errorMessage}`);
       updateIntegrationStatus(index, 'error');
     } finally {
       setLoading(false);
@@ -121,13 +153,18 @@ const IntegrationStatusCard = () => {
       <CardContent>
         <div className="space-y-4">
           {integrations.map((integration, index) => (
-            <div key={integration.name} className="flex items-center justify-between p-3 border rounded-lg">
+            <div key={integration.name} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors">
               <div className="flex items-center gap-3">
                 <div>
                   <p className="font-medium">{integration.name}</p>
                   {integration.lastTest && (
                     <p className="text-xs text-muted-foreground">
                       Último teste: {integration.lastTest}
+                    </p>
+                  )}
+                  {integration.name === 'Tidio Chat' && integration.status === 'error' && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                      Configure credenciais OpenAPI nos secrets do Supabase
                     </p>
                   )}
                 </div>

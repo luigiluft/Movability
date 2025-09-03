@@ -59,46 +59,60 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
   const testTidioConnection = async () => {
     setIsTesting(true);
     try {
-      console.log('Iniciando teste de conexão Tidio...');
+      console.log('🧪 Iniciando teste de conexão Tidio...');
       const { data, error } = await supabase.functions.invoke('test-tidio-connection');
 
-      console.log('Resposta da função:', { data, error });
+      console.log('📡 Resposta da função:', { data, error });
 
       if (error) {
-        console.error('Erro na invocação da função:', error);
-        throw new Error(`Erro na função: ${error.message}`);
+        console.error('❌ Erro na invocação da função:', error);
+        throw new Error(`Erro na chamada da função: ${error.message}`);
       }
 
       if (data?.success) {
         setCredentialsConfigured(true);
         toast({
-          title: "✅ Conexão bem-sucedida!",
-          description: data.message || `Tidio conectado com sucesso! ${data.operators_count || 0} operadores encontrados.`,
+          title: "✅ Conexão estabelecida!",
+          description: data.details || data.message || `Tidio conectado com sucesso!`,
         });
       } else {
         setCredentialsConfigured(false);
         const errorMsg = data?.error || 'Erro desconhecido na conexão';
-        const suggestion = data?.details?.suggestion || '';
+        const details = data?.details || '';
         
-        console.error('Falha no teste Tidio:', data);
+        console.error('❌ Falha no teste Tidio:', data);
         
-        throw new Error(`${errorMsg}${suggestion ? ` - ${suggestion}` : ''}`);
+        // Enhanced error message based on specific error types
+        let finalMessage = errorMsg;
+        if (details) {
+          finalMessage += `\n\n${details}`;
+        }
+        
+        if (data?.diagnostic) {
+          console.log('🔍 Diagnóstico:', data.diagnostic);
+        }
+        
+        throw new Error(finalMessage);
       }
     } catch (error: any) {
       setCredentialsConfigured(false);
-      console.error('Erro completo ao testar conexão Tidio:', error);
+      console.error('💥 Erro completo ao testar conexão Tidio:', error);
       
-      let errorMessage = error.message || 'Erro desconhecido';
+      let errorMessage = error.message || 'Erro desconhecido ao conectar com Tidio';
       
-      // Improve error message based on common issues
-      if (errorMessage.includes('missing') || errorMessage.includes('não encontradas')) {
-        errorMessage = 'Credenciais não configuradas. Adicione TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET nos Edge Functions secrets do Supabase.';
-      } else if (errorMessage.includes('invalid') || errorMessage.includes('inválido')) {
-        errorMessage = 'Formato de credenciais inválido. Use credenciais OpenAPI (Client ID começa com "ci_", Client Secret com "cs_").';
+      // Clean up and improve error messages
+      if (errorMessage.includes('missing') || errorMessage.includes('não configuradas') || errorMessage.includes('ausentes')) {
+        errorMessage = 'Credenciais OpenAPI não configuradas. Adicione TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET nos secrets do Supabase.';
+      } else if (errorMessage.includes('invalid') || errorMessage.includes('inválido') || errorMessage.includes('formato')) {
+        errorMessage = 'Formato de credenciais inválido. Certifique-se de usar credenciais OpenAPI (Client ID: ci_..., Client Secret: cs_...).';
+      } else if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
+        errorMessage = 'Credenciais OpenAPI incorretas. Verifique se o Client ID e Client Secret estão corretos.';
+      } else if (errorMessage.includes('429') || errorMessage.includes('rate limit')) {
+        errorMessage = 'Muitas tentativas. Aguarde alguns minutos antes de testar novamente.';
       }
       
       toast({
-        title: "❌ Erro na conexão Tidio",
+        title: "❌ Falha na conexão",
         description: errorMessage,
         variant: "destructive",
       });
@@ -225,20 +239,28 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
           <Alert>
             <AlertDescription>
               <div className="space-y-3">
-                <p className="font-medium">⚠️ Credenciais API não configuradas</p>
+                <p className="font-medium">⚠️ Credenciais OpenAPI não configuradas</p>
                 <div className="text-sm space-y-2">
-                  <p><strong>Passo a passo para configurar:</strong></p>
+                  <p><strong>Como configurar credenciais OpenAPI do Tidio:</strong></p>
                   <ol className="list-decimal list-inside space-y-1 ml-2">
-                    <li>Acesse o Tidio → Developer → API Keys</li>
-                    <li>Crie credenciais <strong>OpenAPI</strong> (não Chat API)</li>
-                    <li>Copie o Client ID (começa com "ci_") e Client Secret (começa com "cs_")</li>
-                    <li>No Supabase: Settings → Edge Functions → Secrets</li>
-                    <li>Adicione: <code>TIDIO_CLIENT_ID</code> e <code>TIDIO_CLIENT_SECRET</code></li>
-                    <li>Clique em "Testar Conexão" para validar</li>
+                    <li>Acesse: <strong>Tidio Dashboard → Developer → API Keys</strong></li>
+                    <li>Clique em <strong>"Create new OpenAPI key"</strong> (⚠️ não Chat API)</li>
+                    <li>Copie o <strong>Client ID</strong> (formato: ci_xxxxx) e <strong>Client Secret</strong> (formato: cs_xxxxx)</li>
+                    <li>No Supabase: <strong>Dashboard → Settings → Edge Functions → Secrets</strong></li>
+                    <li>Adicione dois secrets:
+                      <ul className="list-disc list-inside ml-4 mt-1">
+                        <li><code>TIDIO_CLIENT_ID</code> = seu Client ID</li>
+                        <li><code>TIDIO_CLIENT_SECRET</code> = seu Client Secret</li>
+                      </ul>
+                    </li>
+                    <li>Clique em <strong>"Testar Conexão"</strong> para validar</li>
                   </ol>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    ⚠️ Use apenas credenciais <strong>OpenAPI</strong> do Tidio, não confundir com Chat API
-                  </p>
+                  <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-md mt-3">
+                    <p className="text-xs font-medium text-yellow-800 dark:text-yellow-200">
+                      🔑 <strong>IMPORTANTE:</strong> Use apenas credenciais <strong>OpenAPI</strong> do Tidio.<br/>
+                      ❌ NÃO use credenciais do Chat API (formato diferente).
+                    </p>
+                  </div>
                 </div>
               </div>
             </AlertDescription>

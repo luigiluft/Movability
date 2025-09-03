@@ -3,43 +3,103 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
 // Validate Tidio credential format
 const validateCredentials = (clientId: string, clientSecret: string) => {
-  if (!clientId?.startsWith('ci_')) {
-    throw new Error('Client ID deve começar com "ci_"');
+  if (!clientId?.trim()) {
+    throw new Error('Client ID está vazio ou inválido');
   }
-  if (!clientSecret?.startsWith('cs_')) {
-    throw new Error('Client Secret deve começar com "cs_"');
+  if (!clientSecret?.trim()) {
+    throw new Error('Client Secret está vazio ou inválido');
+  }
+  if (!clientId.startsWith('ci_')) {
+    throw new Error('Client ID deve começar com "ci_" (credencial OpenAPI)');
+  }
+  if (!clientSecret.startsWith('cs_')) {
+    throw new Error('Client Secret deve começar com "cs_" (credencial OpenAPI)');
+  }
+  if (clientId.length < 10) {
+    throw new Error('Client ID parece muito curto');
+  }
+  if (clientSecret.length < 10) {
+    throw new Error('Client Secret parece muito curto');
   }
 };
 
 // Generate trace ID for debugging
 const generateTraceId = () => `tidio-test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
+// Retry with exponential backoff
+const retryWithBackoff = async (fn: () => Promise<Response>, maxRetries = 3) => {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fn();
+      if (response.status !== 429) return response;
+      
+      if (attempt === maxRetries) return response;
+      
+      const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
+      console.log(`Rate limited, waiting ${delay}ms before retry ${attempt}/${maxRetries}`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    } catch (error) {
+      if (attempt === maxRetries) throw error;
+      
+      const delay = 1000 * attempt;
+      console.log(`Request failed, retrying in ${delay}ms (${attempt}/${maxRetries})`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  throw new Error('Max retries exceeded');
+};
+
 serve(async (req) => {
+  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   const traceId = generateTraceId();
-  console.log(`[${traceId}] Iniciando teste de conexão Tidio`);
+  console.log(`[${traceId}] ========== INICIANDO TESTE TIDIO ==========`);
+  console.log(`[${traceId}] Request method: ${req.method}`);
+  console.log(`[${traceId}] Request URL: ${req.url}`);
+  console.log(`[${traceId}] Headers: ${JSON.stringify(Object.fromEntries(req.headers))}`);
 
   try {
     // Diagnóstico detalhado de secrets
+    console.log(`[${traceId}] Verificando variáveis de ambiente...`);
     const clientId = Deno.env.get('TIDIO_CLIENT_ID');
     const clientSecret = Deno.env.get('TIDIO_CLIENT_SECRET');
     
-    console.log(`[${traceId}] Verificando secrets do Supabase:`);
-    console.log(`[${traceId}] - TIDIO_CLIENT_ID encontrado: ${clientId ? 'SIM' : 'NÃO'}`);
-    console.log(`[${traceId}] - TIDIO_CLIENT_SECRET encontrado: ${clientSecret ? 'SIM' : 'NÃO'}`);
+    console.log(`[${traceId}] Environment variables check:`);
+    console.log(`[${traceId}] - TIDIO_CLIENT_ID: ${clientId ? `EXISTS (${clientId.length} chars, starts with '${clientId.substring(0, 3)}')` : 'MISSING'}`);
+    console.log(`[${traceId}] - TIDIO_CLIENT_SECRET: ${clientSecret ? `EXISTS (${clientSecret.length} chars, starts with '${clientSecret.substring(0, 3)}')` : 'MISSING'}`);
     
-    if (clientId) {
-      console.log(`[${traceId}] - Client ID format check: ${clientId.length} chars, starts with '${clientId.substring(0, 3)}'`);
-    }
-    if (clientSecret) {
-      console.log(`[${traceId}] - Client Secret format check: ${clientSecret.length} chars, starts with '${clientSecret.substring(0, 3)}'`);
+    // Check available environment variables (for debugging)
+    const envVars = Object.keys(Deno.env.toObject()).filter(key => key.includes('TIDIO'));
+    console.log(`[${traceId}] Available TIDIO env vars: ${envVars.join(', ')}`);
+    
+    if (!clientId || !clientSecret) {
+      const missingSecrets = [];
+      if (!clientId) missingSecrets.push('TIDIO_CLIENT_ID');
+      if (!clientSecret) missingSecrets.push('TIDIO_CLIENT_SECRET');
+      
+      console.error(`[${traceId}] ❌ ERRO: Secrets ausentes: ${missingSecrets.join(', ')}`);
+      return new Response(JSON.stringify({ 
+        success: false,
+        error: `Credenciais Tidio não configuradas. Verifique se os secrets foram adicionados corretamente no Supabase.`,
+        details: `Secrets ausentes: ${missingSecrets.join(', ')}`,
+        diagnostic: {
+          missing_secrets: missingSecrets,
+          available_env_vars: envVars,
+          environment_check: 'FAILED'
+        },
+        trace_id: traceId
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
     
     if (!clientId || !clientSecret) {
@@ -63,19 +123,21 @@ serve(async (req) => {
     }
 
     // Validação detalhada de formato
-    console.log(`[${traceId}] Validando formato das credenciais`);
+    console.log(`[${traceId}] Validando formato das credenciais...`);
     try {
       validateCredentials(clientId, clientSecret);
-      console.log(`[${traceId}] Validação de formato: APROVADA`);
+      console.log(`[${traceId}] ✅ Validação de formato: APROVADA`);
     } catch (validationError) {
-      console.error(`[${traceId}] Validação de formato: REPROVADA - ${validationError.message}`);
+      console.error(`[${traceId}] ❌ Validação de formato: REPROVADA - ${validationError.message}`);
       return new Response(JSON.stringify({ 
         success: false,
-        error: `Formato inválido das credenciais: ${validationError.message}`,
+        error: validationError.message,
+        details: 'Verifique se você está usando credenciais do tipo OpenAPI (não Chat API)',
         diagnostic: {
-          client_id_format: clientId?.startsWith('ci_') ? 'VALID' : 'INVALID',
-          client_secret_format: clientSecret?.startsWith('cs_') ? 'VALID' : 'INVALID',
-          validation_error: validationError.message
+          client_id_format: clientId?.startsWith('ci_') ? 'VALID' : `INVALID (starts with '${clientId?.substring(0, 3)}')`,
+          client_secret_format: clientSecret?.startsWith('cs_') ? 'VALID' : `INVALID (starts with '${clientSecret?.substring(0, 3)}')`,
+          validation_error: validationError.message,
+          expected_format: 'OpenAPI credentials starting with ci_ and cs_'
         },
         trace_id: traceId
       }), {
@@ -84,28 +146,31 @@ serve(async (req) => {
       });
     }
 
-    console.log(`[${traceId}] Iniciando requisição para Tidio API`);
+    console.log(`[${traceId}] Preparando requisição para Tidio API...`);
     console.log(`[${traceId}] - Endpoint: https://api.tidio.com/operators`);
-    console.log(`[${traceId}] - Headers configurados com credenciais válidas`);
+    console.log(`[${traceId}] - Method: GET`);
+    console.log(`[${traceId}] - Auth: Basic ${clientId.substring(0, 5)}...`);
 
-    // Test connection with Tidio API
-    const response = await fetch('https://api.tidio.com/operators', {
-      method: 'GET',
-      headers: {
-        'Authorization': `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
-        'Accept': 'application/json',
-        'User-Agent': 'Luft-Bikes-Integration/1.0',
-        'Content-Type': 'application/json',
-      }
-    });
+    // Test connection with Tidio API using retry logic
+    const response = await retryWithBackoff(() => 
+      fetch('https://api.tidio.com/operators', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+          'Accept': 'application/json',
+          'User-Agent': 'Luft-Bikes-Integration/2.0',
+          'Content-Type': 'application/json',
+        }
+      })
+    );
 
-    console.log(`[${traceId}] Resposta da Tidio API recebida:`);
+    console.log(`[${traceId}] 📡 Resposta da Tidio API recebida:`);
     console.log(`[${traceId}] - Status: ${response.status} ${response.statusText}`);
     console.log(`[${traceId}] - Headers: ${JSON.stringify(Object.fromEntries(response.headers))}`);
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`[${traceId}] Tidio API error details:`, {
+      console.error(`[${traceId}] ❌ Tidio API error details:`, {
         status: response.status,
         statusText: response.statusText,
         body: errorText,
@@ -113,31 +178,40 @@ serve(async (req) => {
       });
       
       let errorMessage = 'Falha na conexão com Tidio';
+      let details = '';
       let diagnostic = {
         api_status: response.status,
         api_response: errorText,
-        credentials_sent: true
+        credentials_sent: true,
+        response_headers: Object.fromEntries(response.headers)
       };
 
       if (response.status === 401) {
-        errorMessage = 'Credenciais inválidas. Verifique se o Client ID e Client Secret estão corretos e são do tipo OpenAPI.';
+        errorMessage = 'Credenciais OpenAPI inválidas';
+        details = 'Verifique se o Client ID e Client Secret estão corretos e são do tipo OpenAPI (não Chat API)';
         diagnostic.issue = 'AUTHENTICATION_FAILED';
       } else if (response.status === 429) {
-        errorMessage = 'Rate limit excedido. Tente novamente em alguns minutos.';
+        errorMessage = 'Rate limit excedido';
+        details = 'Muitas requisições. Aguarde alguns minutos antes de tentar novamente.';
         diagnostic.issue = 'RATE_LIMITED';
       } else if (response.status === 403) {
-        errorMessage = 'Acesso negado. A API pode estar desabilitada na sua conta Tidio ou as credenciais não têm permissões suficientes.';
+        errorMessage = 'Acesso negado pela API Tidio';
+        details = 'Verifique se a API está habilitada na sua conta Tidio e as credenciais têm as permissões corretas.';
         diagnostic.issue = 'API_ACCESS_DISABLED';
       } else if (response.status >= 500) {
-        errorMessage = 'Erro no servidor da Tidio. Tente novamente mais tarde.';
+        errorMessage = 'Erro interno do servidor Tidio';
+        details = 'Problema temporário no servidor da Tidio. Tente novamente mais tarde.';
         diagnostic.issue = 'TIDIO_SERVER_ERROR';
       } else {
+        errorMessage = `Erro HTTP ${response.status}`;
+        details = `Resposta inesperada da API: ${response.statusText}`;
         diagnostic.issue = 'UNKNOWN_API_ERROR';
       }
       
       return new Response(JSON.stringify({ 
         success: false,
         error: errorMessage,
+        details: details,
         diagnostic,
         trace_id: traceId
       }), {
@@ -147,21 +221,24 @@ serve(async (req) => {
     }
 
     const data = await response.json();
-    console.log(`[${traceId}] Conexão bem-sucedida!`);
+    console.log(`[${traceId}] ✅ Conexão bem-sucedida!`);
     console.log(`[${traceId}] - Operadores encontrados: ${Array.isArray(data) ? data.length : 0}`);
     console.log(`[${traceId}] - Dados recebidos:`, JSON.stringify(data, null, 2));
+    console.log(`[${traceId}] ========== TESTE CONCLUÍDO COM SUCESSO ==========`);
     
     const operatorsCount = Array.isArray(data) ? data.length : 0;
     
     return new Response(JSON.stringify({ 
       success: true,
-      message: `Conexão com Tidio estabelecida com sucesso! ${operatorsCount} operadores encontrados.`,
+      message: `Conexão com Tidio estabelecida com sucesso!`,
+      details: `${operatorsCount} operadores encontrados. API OpenAPI funcionando corretamente.`,
       operators_count: operatorsCount,
       diagnostic: {
         credentials_valid: true,
         api_accessible: true,
         connection_successful: true,
-        api_response_type: Array.isArray(data) ? 'array' : typeof data
+        api_response_type: Array.isArray(data) ? 'array' : typeof data,
+        test_timestamp: new Date().toISOString()
       },
       trace_id: traceId
     }), {
@@ -169,19 +246,22 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    console.error(`[${traceId}] Erro crítico ao testar conexão Tidio:`, {
+    console.error(`[${traceId}] ❌ ERRO CRÍTICO:`, {
       name: error.name,
       message: error.message,
       stack: error.stack
     });
+    console.log(`[${traceId}] ========== TESTE FALHOU ==========`);
     
     return new Response(JSON.stringify({ 
       success: false,
       error: 'Erro interno do servidor',
+      details: `Erro ao executar teste de conexão: ${error.message}`,
       diagnostic: {
         error_type: error.name,
         error_message: error.message,
-        connection_attempt: 'FAILED'
+        connection_attempt: 'FAILED',
+        test_timestamp: new Date().toISOString()
       },
       trace_id: traceId
     }), {
