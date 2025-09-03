@@ -88,32 +88,13 @@ serve(async (req) => {
       console.error(`[${traceId}] ❌ ERRO: Secrets ausentes: ${missingSecrets.join(', ')}`);
       return new Response(JSON.stringify({ 
         success: false,
-        error: `Credenciais Tidio não configuradas. Verifique se os secrets foram adicionados corretamente no Supabase.`,
-        details: `Secrets ausentes: ${missingSecrets.join(', ')}`,
+        error: `Credenciais Tidio não configuradas no Supabase`,
+        details: `Para resolver: vá para 'Edge Functions Secrets' no painel do Supabase e adicione os secrets: ${missingSecrets.join(', ')}`,
         diagnostic: {
           missing_secrets: missingSecrets,
           available_env_vars: envVars,
-          environment_check: 'FAILED'
-        },
-        trace_id: traceId
-      }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    
-    if (!clientId || !clientSecret) {
-      const missingSecrets = [];
-      if (!clientId) missingSecrets.push('TIDIO_CLIENT_ID');
-      if (!clientSecret) missingSecrets.push('TIDIO_CLIENT_SECRET');
-      
-      console.error(`[${traceId}] Secrets ausentes: ${missingSecrets.join(', ')}`);
-      return new Response(JSON.stringify({ 
-        success: false,
-        error: `Credenciais Tidio não configuradas. Secrets ausentes: ${missingSecrets.join(', ')}`,
-        diagnostic: {
-          missing_secrets: missingSecrets,
-          environment_check: 'FAILED'
+          environment_check: 'FAILED',
+          action_required: 'ADD_SECRETS_TO_SUPABASE'
         },
         trace_id: traceId
       }), {
@@ -150,17 +131,31 @@ serve(async (req) => {
     console.log(`[${traceId}] - Endpoint: https://api.tidio.com/operators`);
     console.log(`[${traceId}] - Method: GET`);
     console.log(`[${traceId}] - Auth: Basic ${clientId.substring(0, 5)}...`);
+    
+    // Debug das credenciais (formato mascarado para segurança)
+    const authString = `${clientId}:${clientSecret}`;
+    const encodedAuth = btoa(authString);
+    console.log(`[${traceId}] - Credenciais formatadas para Basic Auth:`);
+    console.log(`[${traceId}]   * Client ID length: ${clientId.length}`);
+    console.log(`[${traceId}]   * Client Secret length: ${clientSecret.length}`);
+    console.log(`[${traceId}]   * Auth string length: ${authString.length}`);
+    console.log(`[${traceId}]   * Encoded auth length: ${encodedAuth.length}`);
+    console.log(`[${traceId}]   * Encoded starts with: ${encodedAuth.substring(0, 10)}...`);
 
     // Test connection with Tidio API using retry logic
+    const requestHeaders = {
+      'Authorization': `Basic ${encodedAuth}`,
+      'Accept': 'application/json; version=1',
+      'User-Agent': 'Luft-Bikes-Integration/2.0',
+      'Content-Type': 'application/json',
+    };
+    
+    console.log(`[${traceId}] - Headers sendo enviados:`, Object.keys(requestHeaders));
+    
     const response = await retryWithBackoff(() => 
       fetch('https://api.tidio.com/operators', {
         method: 'GET',
-        headers: {
-          'Authorization': `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
-          'Accept': 'application/json; version=1',
-          'User-Agent': 'Luft-Bikes-Integration/2.0',
-          'Content-Type': 'application/json',
-        }
+        headers: requestHeaders
       })
     );
 
@@ -187,9 +182,24 @@ serve(async (req) => {
       };
 
       if (response.status === 401) {
-        errorMessage = 'Credenciais OpenAPI inválidas';
-        details = 'Verifique se o Client ID e Client Secret estão corretos e são do tipo OpenAPI (não Chat API)';
+        errorMessage = 'Credenciais Tidio inválidas ou expiradas';
+        details = 'SOLUÇÕES POSSÍVEIS:\n' +
+                 '1. Verifique se as credenciais são do tipo OpenAPI (não Chat API)\n' +
+                 '2. Gere novas credenciais no painel do Tidio: Settings > Developer > OpenAPI\n' +
+                 '3. Atualize os secrets TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET no Supabase\n' +
+                 '4. Confirme se sua conta Tidio tem permissão para usar a API';
         diagnostic.issue = 'AUTHENTICATION_FAILED';
+        diagnostic.possible_causes = [
+          'Invalid or expired credentials',
+          'Wrong credential type (Chat API vs OpenAPI)',
+          'Account without API access',
+          'Credentials not properly encoded'
+        ];
+        diagnostic.next_steps = [
+          'Generate new OpenAPI credentials in Tidio dashboard',
+          'Update Supabase secrets with new credentials',
+          'Verify account has API access enabled'
+        ];
       } else if (response.status === 429) {
         errorMessage = 'Rate limit excedido';
         details = 'Muitas requisições. Aguarde alguns minutos antes de tentar novamente.';
