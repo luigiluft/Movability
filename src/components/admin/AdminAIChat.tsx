@@ -288,8 +288,9 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
   return (
     <>
-      <Card className="fixed bottom-6 right-6 z-50 w-96 h-[600px] flex flex-col shadow-2xl border-2 animate-scale-in backdrop-blur-sm bg-background/95">
-        <CardHeader className="flex flex-row items-center justify-between p-4 border-b bg-gradient-to-r from-background to-accent/20">
+      <Card className="fixed bottom-6 right-6 z-50 w-96 h-[600px] shadow-2xl border-2 animate-scale-in backdrop-blur-sm bg-background/95">
+        {/* Header fixo */}
+        <CardHeader className="flex-shrink-0 flex flex-row items-center justify-between p-4 border-b bg-gradient-to-r from-background to-accent/20">
           <div className="flex items-center gap-2">
             <div className="relative">
               <Bot className="h-5 w-5 text-primary" />
@@ -322,13 +323,14 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
           </div>
         </CardHeader>
 
-        <CardContent className="flex-1 flex flex-col p-0 relative">
-          <div className="flex-1 overflow-hidden">
-            <div 
-              className="h-full overflow-y-auto p-4 scroll-smooth"
-              ref={scrollAreaRef}
-            >
-              <div className="space-y-4 min-h-full flex flex-col justify-end">
+        {/* Área de mensagens com altura calculada */}
+        <div className="flex-1 flex flex-col min-h-0 relative">
+          <div 
+            className="flex-1 overflow-y-auto p-4 scroll-smooth"
+            ref={scrollAreaRef}
+            style={{ maxHeight: 'calc(600px - 80px - 80px)' }} // 600px total - header (80px) - footer (80px)
+          >
+            <div className="space-y-4">
               {messages.map((message, index) => (
                 <div
                   key={message.id}
@@ -362,7 +364,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                           : 'bg-accent text-accent-foreground text-sm'
                       }`}
                     >
-                      <div className="whitespace-pre-wrap text-sm">
+                      <div className="whitespace-pre-wrap text-sm break-words">
                         {message.content}
                       </div>
                       <div className="text-xs opacity-70 mt-2">
@@ -441,14 +443,10 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                   </div>
                 </div>
               )}
-              
-              {/* Spacer to ensure messages appear at bottom when few messages */}
-              <div className="flex-1 min-h-4" />
             </div>
-            {/* Scroll anchor - positioned at the very bottom */}
+            {/* Scroll anchor */}
             <div ref={messagesEndRef} className="h-1 w-full" />
           </div>
-        </div>
 
           {/* Scroll to bottom button */}
           {showScrollButton && (
@@ -456,13 +454,14 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
               onClick={handleScrollToBottom}
               size="icon"
               variant="secondary"
-              className="absolute bottom-20 right-6 h-10 w-10 rounded-full shadow-lg animate-fade-in hover:scale-105 transition-all duration-200"
+              className="absolute bottom-20 right-4 h-10 w-10 rounded-full shadow-lg animate-fade-in hover:scale-105 transition-all duration-200 z-10"
             >
               <ArrowDown className="h-4 w-4" />
             </Button>
           )}
 
-          <div className="p-4 border-t bg-gradient-to-r from-background to-accent/10">
+          {/* Footer fixo com input */}
+          <div className="flex-shrink-0 p-4 border-t bg-gradient-to-r from-background to-accent/10">
             <div className="flex gap-2">
               <Input
                 placeholder="Digite sua mensagem..."
@@ -486,7 +485,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
               </Button>
             </div>
           </div>
-        </CardContent>
+        </div>
       </Card>
 
       <ActionConfirmationModal
