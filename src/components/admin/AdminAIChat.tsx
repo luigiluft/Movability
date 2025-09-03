@@ -45,20 +45,47 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
-    if (messagesEndRef.current) {
-      const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-      if (scrollContainer) {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-      } else {
-        messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    // Multiple attempts to ensure scroll works
+    const attemptScroll = () => {
+      if (messagesEndRef.current) {
+        // Try multiple scroll methods for better compatibility
+        const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+        
+        if (scrollContainer) {
+          // Method 1: Direct scrollTop
+          scrollContainer.scrollTop = scrollContainer.scrollHeight;
+          
+          // Method 2: Smooth scroll as backup
+          setTimeout(() => {
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+          }, 50);
+        }
+        
+        // Method 3: Element scroll into view
+        messagesEndRef.current.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'end',
+          inline: 'nearest'
+        });
       }
-    }
+    };
+
+    // Execute immediately and with delays to handle async rendering
+    attemptScroll();
+    setTimeout(attemptScroll, 50);
+    setTimeout(attemptScroll, 150);
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(scrollToBottom, 100);
-    return () => clearTimeout(timer);
+    scrollToBottom();
   }, [messages, scrollToBottom]);
+
+  // Additional effect to handle scroll after loading states change
+  useEffect(() => {
+    if (!isLoading) {
+      setTimeout(scrollToBottom, 100);
+    }
+  }, [isLoading, scrollToBottom]);
 
   const quickActions = [
     { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify' },
@@ -250,7 +277,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
         <CardContent className="flex-1 flex flex-col p-0">
           <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-            <div className="space-y-4">
+            <div className="space-y-4 min-h-full flex flex-col justify-end">
               {messages.map((message, index) => (
                 <div
                   key={message.id}
@@ -363,8 +390,12 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                   </div>
                 </div>
               )}
+              
+              {/* Spacer to ensure messages appear at bottom when few messages */}
+              <div className="flex-1 min-h-4" />
             </div>
-            <div ref={messagesEndRef} />
+            {/* Scroll anchor - positioned at the very bottom */}
+            <div ref={messagesEndRef} className="h-1 w-full" />
           </ScrollArea>
 
           <div className="p-4 border-t bg-gradient-to-r from-background to-accent/10">
