@@ -16,74 +16,86 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 const adminTools = [
   {
     type: "function",
-    name: "sync_shopify_products",
-    description: "Sincronizar produtos e coleções do Shopify com o banco de dados local",
-    parameters: {
-      type: "object",
-      properties: {
-        force_update: { type: "boolean", description: "Forçar atualização completa" }
-      }
-    }
-  },
-  {
-    type: "function", 
-    name: "get_sales_report",
-    description: "Gerar relatório de vendas por período",
-    parameters: {
-      type: "object",
-      properties: {
-        period: { type: "string", enum: ["7d", "30d", "90d"], description: "Período do relatório" },
-        format: { type: "string", enum: ["summary", "detailed"], description: "Formato do relatório" }
-      },
-      required: ["period"]
-    }
-  },
-  {
-    type: "function",
-    name: "update_store_config",
-    description: "Atualizar configurações da loja (cores, nome, etc)",
-    parameters: {
-      type: "object", 
-      properties: {
-        config_type: { type: "string", enum: ["appearance", "shopify", "general"] },
-        updates: { type: "object", description: "Configurações a serem atualizadas" }
-      },
-      required: ["config_type", "updates"]
-    }
-  },
-  {
-    type: "function",
-    name: "get_system_status",
-    description: "Verificar status de integrações e sistema",
-    parameters: {
-      type: "object",
-      properties: {
-        check_integrations: { type: "boolean", description: "Verificar integrações" }
+    function: {
+      name: "sync_shopify_products",
+      description: "Sincronizar produtos e coleções do Shopify com o banco de dados local",
+      parameters: {
+        type: "object",
+        properties: {
+          force_update: { type: "boolean", description: "Forçar atualização completa" }
+        }
       }
     }
   },
   {
     type: "function",
-    name: "manage_products",
-    description: "Gerenciar produtos (buscar, atualizar preços, etc)",
-    parameters: {
-      type: "object",
-      properties: {
-        action: { type: "string", enum: ["search", "update_prices", "toggle_availability"] },
-        filters: { type: "object" },
-        updates: { type: "object" }
-      },
-      required: ["action"]
+    function: {
+      name: "get_sales_report",
+      description: "Gerar relatório de vendas por período",
+      parameters: {
+        type: "object",
+        properties: {
+          period: { type: "string", enum: ["7d", "30d", "90d"], description: "Período do relatório" },
+          format: { type: "string", enum: ["summary", "detailed"], description: "Formato do relatório" }
+        },
+        required: ["period"]
+      }
     }
   },
   {
     type: "function",
-    name: "get_support_metrics",
-    description: "Obter métricas de suporte ao cliente (Tidio)",
-    parameters: {
-      type: "object",
-      properties: {
-        period: { type: "string", enum: ["today", "week", "month"] }
+    function: {
+      name: "update_store_config",
+      description: "Atualizar configurações da loja (cores, nome, etc)",
+      parameters: {
+        type: "object", 
+        properties: {
+          config_type: { type: "string", enum: ["appearance", "shopify", "general"] },
+          updates: { type: "object", description: "Configurações a serem atualizadas" }
+        },
+        required: ["config_type", "updates"]
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_system_status",
+      description: "Verificar status de integrações e sistema",
+      parameters: {
+        type: "object",
+        properties: {
+          check_integrations: { type: "boolean", description: "Verificar integrações" }
+        }
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "manage_products",
+      description: "Gerenciar produtos (buscar, atualizar preços, etc)",
+      parameters: {
+        type: "object",
+        properties: {
+          action: { type: "string", enum: ["search", "update_prices", "toggle_availability"] },
+          filters: { type: "object" },
+          updates: { type: "object" }
+        },
+        required: ["action"]
+      }
+    }
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_support_metrics",
+      description: "Obter métricas de suporte ao cliente (Tidio)",
+      parameters: {
+        type: "object",
+        properties: {
+          period: { type: "string", enum: ["today", "week", "month"] }
+        }
       }
     }
   }
