@@ -7,27 +7,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Diagnóstico detalhado da chave OpenAI
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-// Log diagnóstico da inicialização
-console.log('=== DIAGNOSTIC INFO ===');
-console.log('Environment variables check:');
-console.log('- OPENAI_API_KEY exists:', !!openAIApiKey);
-console.log('- SUPABASE_URL exists:', !!supabaseUrl);
-console.log('- SUPABASE_SERVICE_ROLE_KEY exists:', !!supabaseServiceKey);
-
-if (openAIApiKey) {
-  console.log(`- OpenAI key starts with: ${openAIApiKey.substring(0, 7)}`);
-  console.log(`- OpenAI key ends with: ${openAIApiKey.slice(-4)}`);
-  console.log(`- OpenAI key length: ${openAIApiKey.length}`);
-} else {
-  console.error('- CRITICAL: OpenAI API key is NULL/UNDEFINED');
-  console.log('- Available env vars:', Object.keys(Deno.env.toObject()).filter(key => key.includes('OPENAI') || key.includes('API')));
-}
-console.log('========================');
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -139,37 +121,14 @@ serve(async (req) => {
       execute 
     });
 
-    // Validações de segurança com diagnóstico detalhado
-    console.log(`[${requestId}] === RUNTIME DIAGNOSTIC ===`);
-    console.log(`[${requestId}] OpenAI key check - exists:`, !!openAIApiKey);
-    
-    if (openAIApiKey) {
-      console.log(`[${requestId}] OpenAI key runtime - starts with: ${openAIApiKey.substring(0, 7)}`);
-      console.log(`[${requestId}] OpenAI key runtime - length: ${openAIApiKey.length}`);
-    } else {
-      console.error(`[${requestId}] === CRITICAL ERROR ===`);
-      console.error(`[${requestId}] OpenAI API key is STILL not available at runtime`);
-      console.error(`[${requestId}] This suggests a Supabase secrets configuration issue`);
-      
-      // Tentar diferentes variações do nome
-      const variations = ['OPENAI_API_KEY', 'OPENAI_KEY', 'OPEN_AI_API_KEY', 'OPENAI_API_TOKEN'];
-      variations.forEach(variation => {
-        const value = Deno.env.get(variation);
-        console.log(`[${requestId}] Checking ${variation}:`, !!value);
-      });
-      
-      console.error(`[${requestId}] =======================`);
-      
+    // Validações de segurança
+    if (!openAIApiKey) {
+      console.error(`[${requestId}] OpenAI API key not configured`);
       return new Response(JSON.stringify({ 
         error: 'OpenAI não configurado',
-        response: '🚨 **Chat IA Indisponível**\n\nA chave da OpenAI não está configurada corretamente no servidor.\n\n**Possíveis causas:**\n• Secret não configurado no Supabase\n• Nome incorreto da variável de ambiente\n• Cache do Edge Function\n\n**Solução:** Verifique a configuração dos secrets no painel do Supabase.',
-        diagnostic: {
-          openai_key_available: false,
-          environment_check: 'failed',
-          timestamp: new Date().toISOString()
-        }
+        response: 'Chat IA temporariamente indisponível. Verifique as configurações.' 
       }), {
-        status: 503,
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
