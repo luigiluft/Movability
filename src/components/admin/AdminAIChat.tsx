@@ -47,35 +47,26 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
-    // Multiple attempts to ensure scroll works
-    const attemptScroll = () => {
-      if (messagesEndRef.current) {
-        // Try multiple scroll methods for better compatibility
-        const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-        
-        if (scrollContainer) {
-          // Method 1: Direct scrollTop
-          scrollContainer.scrollTop = scrollContainer.scrollHeight;
-          
-          // Method 2: Smooth scroll as backup
-          setTimeout(() => {
-            scrollContainer.scrollTop = scrollContainer.scrollHeight;
-          }, 50);
-        }
-        
-        // Method 3: Element scroll into view
-        messagesEndRef.current.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'end',
-          inline: 'nearest'
-        });
-      }
-    };
-
-    // Execute immediately and with delays to handle async rendering
-    attemptScroll();
-    setTimeout(attemptScroll, 50);
-    setTimeout(attemptScroll, 150);
+    console.log('scrollToBottom called');
+    if (scrollAreaRef.current && messagesEndRef.current) {
+      console.log('Both refs found, attempting scroll');
+      
+      // Direct scroll on the container
+      const scrollContainer = scrollAreaRef.current;
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      
+      console.log('Scroll applied:', {
+        scrollTop: scrollContainer.scrollTop,
+        scrollHeight: scrollContainer.scrollHeight,
+        clientHeight: scrollContainer.clientHeight
+      });
+      
+      // Backup method
+      setTimeout(() => {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    }
   }, []);
 
   useEffect(() => {
@@ -93,24 +84,37 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
   // Monitor scroll position to show/hide scroll button
   useEffect(() => {
-    const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+    const scrollContainer = scrollAreaRef.current;
+    
+    console.log('Setting up scroll listener, container:', scrollContainer);
     
     const handleScroll = () => {
       if (scrollContainer) {
         const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
         const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+        console.log('Scroll event:', { scrollTop, scrollHeight, clientHeight, isNearBottom });
         setShowScrollButton(!isNearBottom);
         
         // Auto-enable scroll when user scrolls to bottom
         if (isNearBottom && !autoScroll) {
           setAutoScroll(true);
         }
+        
+        // Disable auto-scroll when user manually scrolls up
+        if (!isNearBottom && autoScroll) {
+          console.log('Disabling auto-scroll due to manual scroll');
+          setAutoScroll(false);
+        }
       }
     };
 
     if (scrollContainer) {
       scrollContainer.addEventListener('scroll', handleScroll);
-      return () => scrollContainer.removeEventListener('scroll', handleScroll);
+      console.log('Scroll listener added');
+      return () => {
+        scrollContainer.removeEventListener('scroll', handleScroll);
+        console.log('Scroll listener removed');
+      };
     }
   }, [autoScroll]);
 
@@ -319,8 +323,12 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
         </CardHeader>
 
         <CardContent className="flex-1 flex flex-col p-0 relative">
-          <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-            <div className="space-y-4 min-h-full flex flex-col justify-end">
+          <div className="flex-1 overflow-hidden">
+            <div 
+              className="h-full overflow-y-auto p-4 scroll-smooth"
+              ref={scrollAreaRef}
+            >
+              <div className="space-y-4 min-h-full flex flex-col justify-end">
               {messages.map((message, index) => (
                 <div
                   key={message.id}
@@ -439,7 +447,8 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
             </div>
             {/* Scroll anchor - positioned at the very bottom */}
             <div ref={messagesEndRef} className="h-1 w-full" />
-          </ScrollArea>
+          </div>
+        </div>
 
           {/* Scroll to bottom button */}
           {showScrollButton && (
