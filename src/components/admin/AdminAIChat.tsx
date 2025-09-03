@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Bot, User, X, MessageSquare, Loader2 } from 'lucide-react';
+import { Send, Bot, User, X, MessageSquare, Loader2, Zap, BarChart3, RefreshCw, Settings, HelpCircle } from 'lucide-react';
 import { ActionConfirmationModal } from './ActionConfirmationModal';
 
 interface ChatMessage {
@@ -40,34 +40,54 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [pendingAction, setPendingAction] = useState<ChatMessage['action'] | null>(null);
+  const [showQuickActions, setShowQuickActions] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToBottom = useCallback(() => {
+    if (messagesEndRef.current) {
+      const scrollContainer = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      } else {
+        messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    const timer = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timer);
+  }, [messages, scrollToBottom]);
 
-  const handleSendMessage = async () => {
-    if (!inputValue.trim() || isLoading) return;
+  const quickActions = [
+    { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify' },
+    { id: 'report', label: 'Relatórios', icon: BarChart3, prompt: 'Gerar relatório de vendas dos últimos 7 dias' },
+    { id: 'status', label: 'Status', icon: Zap, prompt: 'Verificar status do sistema e integrações' },
+    { id: 'config', label: 'Config', icon: Settings, prompt: 'Ajudar com configurações da loja' },
+    { id: 'help', label: 'Ajuda', icon: HelpCircle, prompt: 'Mostrar comandos disponíveis' },
+  ];
+
+  const handleSendMessage = async (message?: string) => {
+    const messageToSend = message || inputValue.trim();
+    if (!messageToSend || isLoading) return;
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       type: 'user',
-      content: inputValue,
+      content: messageToSend,
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
+    setShowQuickActions(false);
 
     try {
       const { data, error } = await supabase.functions.invoke('admin-ai-chat', {
         body: { 
-          message: inputValue,
+          message: messageToSend,
           conversation_history: messages.slice(-5) // Últimas 5 mensagens para contexto
         }
       });
@@ -187,11 +207,15 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     }
   };
 
+  const handleQuickAction = (prompt: string) => {
+    handleSendMessage(prompt);
+  };
+
   if (!isOpen) {
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300"
+        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 animate-pulse"
         size="icon"
       >
         <MessageSquare className="h-6 w-6" />
@@ -201,12 +225,15 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
   return (
     <>
-      <Card className="fixed bottom-6 right-6 z-50 w-96 h-[600px] flex flex-col shadow-2xl border-2">
-        <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
+      <Card className="fixed bottom-6 right-6 z-50 w-96 h-[600px] flex flex-col shadow-2xl border-2 animate-scale-in backdrop-blur-sm bg-background/95">
+        <CardHeader className="flex flex-row items-center justify-between p-4 border-b bg-gradient-to-r from-background to-accent/20">
           <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" />
+            <div className="relative">
+              <Bot className="h-5 w-5 text-primary" />
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            </div>
             <CardTitle className="text-lg">Assistente IA</CardTitle>
-            <Badge variant="secondary" className="text-xs">Admin</Badge>
+            <Badge variant="secondary" className="text-xs animate-fade-in">Admin</Badge>
           </div>
           <Button
             variant="ghost"
@@ -215,26 +242,30 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
               setIsOpen(false);
               onClose?.();
             }}
-            className="h-8 w-8"
+            className="h-8 w-8 hover:bg-accent/50 transition-colors"
           >
             <X className="h-4 w-4" />
           </Button>
         </CardHeader>
 
         <CardContent className="flex-1 flex flex-col p-0">
-          <ScrollArea className="flex-1 p-4">
+          <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
             <div className="space-y-4">
-              {messages.map((message) => (
+              {messages.map((message, index) => (
                 <div
                   key={message.id}
-                  className={`flex gap-3 ${
+                  className={`flex gap-3 animate-fade-in ${
                     message.type === 'user' ? 'justify-end' : 'justify-start'
                   }`}
+                  style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   {message.type !== 'user' && (
                     <div className="flex-shrink-0">
                       {message.type === 'ai' ? (
-                        <Bot className="h-6 w-6 text-primary" />
+                        <div className="relative">
+                          <Bot className="h-6 w-6 text-primary" />
+                          <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-primary/20 rounded-full animate-ping" />
+                        </div>
                       ) : (
                         <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center">
                           <div className="h-2 w-2 rounded-full bg-muted-foreground" />
@@ -243,21 +274,45 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                     </div>
                   )}
                   
-                  <div
-                    className={`max-w-[280px] rounded-lg p-3 ${
-                      message.type === 'user'
-                        ? 'bg-primary text-primary-foreground'
-                        : message.type === 'ai'
-                        ? 'bg-muted'
-                        : 'bg-accent text-accent-foreground text-sm'
-                    }`}
-                  >
-                    <div className="whitespace-pre-wrap text-sm">
-                      {message.content}
+                  <div className="flex flex-col max-w-[280px]">
+                    <div
+                      className={`rounded-lg p-3 transition-all duration-300 hover:scale-[1.02] ${
+                        message.type === 'user'
+                          ? 'bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-md'
+                          : message.type === 'ai'
+                          ? 'bg-gradient-to-r from-muted to-accent/20 shadow-sm'
+                          : 'bg-accent text-accent-foreground text-sm'
+                      }`}
+                    >
+                      <div className="whitespace-pre-wrap text-sm">
+                        {message.content}
+                      </div>
+                      <div className="text-xs opacity-70 mt-2">
+                        {message.timestamp.toLocaleTimeString()}
+                      </div>
                     </div>
-                    <div className="text-xs opacity-70 mt-2">
-                      {message.timestamp.toLocaleTimeString()}
-                    </div>
+
+                    {/* Action buttons for AI messages with actions */}
+                    {message.type === 'ai' && message.action && (
+                      <div className="mt-2 flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleConfirmAction(message.action)}
+                          className="h-8 text-xs hover:bg-primary/10 transition-colors"
+                        >
+                          ✅ Confirmar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {/* dismiss action */}}
+                          className="h-8 text-xs hover:bg-destructive/10 transition-colors"
+                        >
+                          ❌ Cancelar
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   {message.type === 'user' && (
@@ -269,11 +324,42 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
               ))}
               
               {isLoading && (
-                <div className="flex gap-3 justify-start">
-                  <Bot className="h-6 w-6 text-primary" />
-                  <div className="bg-muted rounded-lg p-3 flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">Processando...</span>
+                <div className="flex gap-3 justify-start animate-fade-in">
+                  <div className="relative">
+                    <Bot className="h-6 w-6 text-primary" />
+                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-primary rounded-full animate-bounce" />
+                  </div>
+                  <div className="bg-gradient-to-r from-muted to-accent/20 rounded-lg p-3 flex items-center gap-2 shadow-sm">
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <div className="w-2 h-2 bg-primary/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                    <span className="text-sm text-muted-foreground ml-1">Pensando...</span>
+                  </div>
+                </div>
+              )}
+              
+              {/* Quick Actions */}
+              {showQuickActions && messages.length <= 1 && !isLoading && (
+                <div className="mt-4 animate-fade-in">
+                  <div className="text-xs text-muted-foreground mb-2 font-medium">Ações Rápidas:</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {quickActions.map((action) => {
+                      const Icon = action.icon;
+                      return (
+                        <Button
+                          key={action.id}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleQuickAction(action.prompt)}
+                          className="h-10 text-xs flex items-center gap-2 hover:bg-primary/10 transition-all duration-200 hover:scale-[1.02]"
+                        >
+                          <Icon className="h-3 w-3" />
+                          {action.label}
+                        </Button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -281,7 +367,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
             <div ref={messagesEndRef} />
           </ScrollArea>
 
-          <div className="p-4 border-t">
+          <div className="p-4 border-t bg-gradient-to-r from-background to-accent/10">
             <div className="flex gap-2">
               <Input
                 placeholder="Digite sua mensagem..."
@@ -289,14 +375,19 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyPress={handleKeyPress}
                 disabled={isLoading}
-                className="flex-1"
+                className="flex-1 border-primary/20 focus:border-primary transition-colors"
               />
               <Button
-                onClick={handleSendMessage}
+                onClick={() => handleSendMessage()}
                 disabled={isLoading || !inputValue.trim()}
                 size="icon"
+                className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 transition-all duration-200 hover:scale-105"
               >
-                <Send className="h-4 w-4" />
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
               </Button>
             </div>
           </div>
