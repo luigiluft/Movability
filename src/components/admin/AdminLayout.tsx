@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
+import { AdminAIChat } from './AdminAIChat';
 import { SidebarProvider } from '@/components/ui/sidebar';
 
 interface AdminLayoutProps {
@@ -25,6 +26,8 @@ export const AdminLayout = ({ children, onLogout }: AdminLayoutProps) => {
           </main>
         </div>
       </div>
+      
+      <AdminAIChat />
     </SidebarProvider>
   );
 };

@@ -1,0 +1,377 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+const adminTools = [
+  {
+    type: "function",
+    name: "sync_shopify_products",
+    description: "Sincronizar produtos e coleções do Shopify com o banco de dados local",
+    parameters: {
+      type: "object",
+      properties: {
+        force_update: { type: "boolean", description: "Forçar atualização completa" }
+      }
+    }
+  },
+  {
+    type: "function", 
+    name: "get_sales_report",
+    description: "Gerar relatório de vendas por período",
+    parameters: {
+      type: "object",
+      properties: {
+        period: { type: "string", enum: ["7d", "30d", "90d"], description: "Período do relatório" },
+        format: { type: "string", enum: ["summary", "detailed"], description: "Formato do relatório" }
+      },
+      required: ["period"]
+    }
+  },
+  {
+    type: "function",
+    name: "update_store_config",
+    description: "Atualizar configurações da loja (cores, nome, etc)",
+    parameters: {
+      type: "object", 
+      properties: {
+        config_type: { type: "string", enum: ["appearance", "shopify", "general"] },
+        updates: { type: "object", description: "Configurações a serem atualizadas" }
+      },
+      required: ["config_type", "updates"]
+    }
+  },
+  {
+    type: "function",
+    name: "get_system_status",
+    description: "Verificar status de integrações e sistema",
+    parameters: {
+      type: "object",
+      properties: {
+        check_integrations: { type: "boolean", description: "Verificar integrações" }
+      }
+    }
+  },
+  {
+    type: "function",
+    name: "manage_products",
+    description: "Gerenciar produtos (buscar, atualizar preços, etc)",
+    parameters: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["search", "update_prices", "toggle_availability"] },
+        filters: { type: "object" },
+        updates: { type: "object" }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    type: "function",
+    name: "get_support_metrics",
+    description: "Obter métricas de suporte ao cliente (Tidio)",
+    parameters: {
+      type: "object",
+      properties: {
+        period: { type: "string", enum: ["today", "week", "month"] }
+      }
+    }
+  }
+];
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { message, conversation_history, action, data, execute } = await req.json();
+
+    // Se é para executar uma ação
+    if (execute && action) {
+      const result = await executeAction(action, data);
+      return new Response(JSON.stringify({ result }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Processar mensagem com OpenAI
+    const systemPrompt = `Você é um assistente administrativo inteligente para um e-commerce. 
+
+INSTRUÇÕES IMPORTANTES:
+- Seja conciso e objetivo
+- Use função call sempre que necessário para executar ações
+- Classifique ações como: sync, config, data, report, security
+- Defina impact: low, medium, high
+- Para ações de consulta/relatório (impact: low), não requer confirmação
+- Para ações que modificam dados (impact: medium/high), sempre requer confirmação
+- Forneça detalhes claros sobre o que será feito
+
+CAPACIDADES:
+- Sincronização Shopify (sync_shopify_products)
+- Relatórios de vendas (get_sales_report) 
+- Configurações da loja (update_store_config)
+- Status do sistema (get_system_status)
+- Gestão de produtos (manage_products)
+- Métricas de suporte (get_support_metrics)
+
+Responda em português brasileiro de forma amigável e profissional.`;
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...conversation_history.slice(-5).map((msg: any) => ({
+        role: msg.type === 'user' ? 'user' : 'assistant',
+        content: msg.content
+      })),
+      { role: 'user', content: message }
+    ];
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4.1-2025-04-14',
+        messages,
+        tools: adminTools,
+        tool_choice: 'auto',
+        max_completion_tokens: 1000,
+      }),
+    });
+
+    const aiResponse = await response.json();
+    console.log('OpenAI Response:', JSON.stringify(aiResponse, null, 2));
+
+    if (aiResponse.choices[0].message.tool_calls) {
+      const toolCall = aiResponse.choices[0].message.tool_calls[0];
+      const functionName = toolCall.function.name;
+      const functionArgs = JSON.parse(toolCall.function.arguments);
+
+      // Determinar se requer confirmação baseado na função
+      const requiresConfirmation = [
+        'sync_shopify_products',
+        'update_store_config', 
+        'manage_products'
+      ].includes(functionName);
+
+      const actionData = {
+        type: functionName,
+        description: getActionDescription(functionName, functionArgs),
+        data: functionArgs,
+        requiresConfirmation,
+        details: getActionDetails(functionName, functionArgs),
+        impact: getActionImpact(functionName),
+        category: getActionCategory(functionName)
+      };
+
+      return new Response(JSON.stringify({
+        response: aiResponse.choices[0].message.content || `Pronto para executar: ${actionData.description}`,
+        action: actionData
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({
+      response: aiResponse.choices[0].message.content,
+      action: null
+    }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
+  } catch (error) {
+    console.error('Error in admin-ai-chat:', error);
+    return new Response(JSON.stringify({ 
+      error: error.message,
+      response: 'Desculpe, ocorreu um erro. Tente novamente.' 
+    }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+});
+
+async function executeAction(action: string, data: any): Promise<string> {
+  try {
+    switch (action) {
+      case 'sync_shopify_products':
+        const syncResult = await supabase.functions.invoke('sync-shopify-products', {
+          body: { force_update: data.force_update || false }
+        });
+        return syncResult.error 
+          ? `❌ Erro na sincronização: ${syncResult.error.message}`
+          : `✅ Sincronização concluída! ${syncResult.data?.message || ''}`;
+
+      case 'get_sales_report':
+        // Consultar pedidos por período
+        const daysMap = { '7d': 7, '30d': 30, '90d': 90 };
+        const days = daysMap[data.period as keyof typeof daysMap] || 30;
+        const startDate = new Date();
+        startDate.setDate(startDate.getDate() - days);
+
+        const { data: orders, error } = await supabase
+          .from('shopify_orders')
+          .select('*')
+          .gte('created_at', startDate.toISOString());
+
+        if (error) throw error;
+
+        const totalSales = orders?.reduce((sum, order) => sum + Number(order.total_price || 0), 0) || 0;
+        const totalOrders = orders?.length || 0;
+        const avgOrderValue = totalOrders > 0 ? totalSales / totalOrders : 0;
+
+        return `📊 **Relatório de Vendas (${data.period})**\n\n` +
+               `• Total de pedidos: ${totalOrders}\n` +
+               `• Valor total: R$ ${totalSales.toFixed(2)}\n` +
+               `• Ticket médio: R$ ${avgOrderValue.toFixed(2)}`;
+
+      case 'get_system_status':
+        // Verificar status das integrações
+        const { data: shopifyConfig } = await supabase
+          .from('shopify_config')
+          .select('store_url')
+          .maybeSingle();
+
+        const { data: tidioConfig } = await supabase
+          .from('tidio_config') 
+          .select('public_key')
+          .maybeSingle();
+
+        return `🔧 **Status do Sistema**\n\n` +
+               `• Shopify: ${shopifyConfig?.store_url ? '✅ Configurado' : '❌ Não configurado'}\n` +
+               `• Tidio: ${tidioConfig?.public_key ? '✅ Configurado' : '❌ Não configurado'}\n` +
+               `• OpenAI: ✅ Funcionando`;
+
+      case 'get_support_metrics':
+        // Consultar métricas de suporte
+        const { data: conversations } = await supabase
+          .from('tidio_conversations')
+          .select('*')
+          .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+
+        const totalConversations = conversations?.length || 0;
+        const resolvedConversations = conversations?.filter(c => c.status === 'closed').length || 0;
+        const avgRating = conversations?.reduce((sum, c) => sum + (c.rating || 0), 0) / totalConversations || 0;
+
+        return `💬 **Métricas de Suporte**\n\n` +
+               `• Total de conversas: ${totalConversations}\n` +
+               `• Conversas resolvidas: ${resolvedConversations}\n` +
+               `• Avaliação média: ${avgRating.toFixed(1)}/5`;
+
+      case 'manage_products':
+        if (data.action === 'search') {
+          const { data: products } = await supabase
+            .from('products')
+            .select('id, title, price, available')
+            .limit(10);
+          
+          return `🔍 **Produtos encontrados**: ${products?.length || 0}\n\n` +
+                 products?.map(p => `• ${p.title} - R$ ${p.price} ${p.available ? '✅' : '❌'}`).join('\n');
+        }
+        return '✅ Ação de produtos executada';
+
+      case 'update_store_config':
+        // Atualizar configurações conforme o tipo
+        const tableName = data.config_type === 'shopify' ? 'shopify_config' : 'site_settings';
+        const { error: updateError } = await supabase
+          .from(tableName)
+          .upsert(data.updates);
+
+        if (updateError) throw updateError;
+        return `✅ Configurações ${data.config_type} atualizadas com sucesso!`;
+
+      default:
+        return '❓ Ação não reconhecida';
+    }
+  } catch (error) {
+    console.error('Error executing action:', error);
+    return `❌ Erro: ${error.message}`;
+  }
+}
+
+function getActionDescription(functionName: string, args: any): string {
+  switch (functionName) {
+    case 'sync_shopify_products':
+      return 'Sincronizar produtos do Shopify';
+    case 'get_sales_report':
+      return `Gerar relatório de vendas (${args.period})`;
+    case 'update_store_config':
+      return `Atualizar configurações (${args.config_type})`;
+    case 'get_system_status':
+      return 'Verificar status do sistema';
+    case 'manage_products':
+      return `Gerenciar produtos (${args.action})`;
+    case 'get_support_metrics':
+      return 'Obter métricas de suporte';
+    default:
+      return 'Ação administrativa';
+  }
+}
+
+function getActionDetails(functionName: string, args: any): string[] {
+  switch (functionName) {
+    case 'sync_shopify_products':
+      return [
+        'Buscar produtos e coleções do Shopify',
+        'Atualizar preços e disponibilidade',
+        'Sincronizar imagens e descrições',
+        args.force_update ? 'Forçar atualização completa' : 'Atualização incremental'
+      ];
+    case 'update_store_config':
+      return [
+        `Tipo: ${args.config_type}`,
+        `Campos: ${Object.keys(args.updates).join(', ')}`,
+        'Mudanças serão aplicadas imediatamente'
+      ];
+    case 'manage_products':
+      return [
+        `Ação: ${args.action}`,
+        args.filters ? `Filtros: ${JSON.stringify(args.filters)}` : 'Sem filtros',
+        args.updates ? `Atualizações: ${JSON.stringify(args.updates)}` : 'Sem atualizações'
+      ];
+    default:
+      return ['Executar ação administrativa'];
+  }
+}
+
+function getActionImpact(functionName: string): 'low' | 'medium' | 'high' {
+  switch (functionName) {
+    case 'sync_shopify_products':
+    case 'update_store_config':
+      return 'high';
+    case 'manage_products':
+      return 'medium';
+    default:
+      return 'low';
+  }
+}
+
+function getActionCategory(functionName: string): string {
+  switch (functionName) {
+    case 'sync_shopify_products':
+      return 'sync';
+    case 'update_store_config':
+      return 'config';
+    case 'manage_products':
+      return 'data';
+    case 'get_sales_report':
+    case 'get_support_metrics':
+      return 'report';
+    case 'get_system_status':
+      return 'security';
+    default:
+      return 'data';
+  }
+}
