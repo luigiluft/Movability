@@ -69,31 +69,48 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
         throw new Error(`Erro na chamada da função: ${error.message}`);
       }
 
-      if (data?.success) {
-        setCredentialsConfigured(true);
-        toast({
-          title: "✅ Conexão estabelecida!",
-          description: data.details || data.message || `Tidio conectado com sucesso!`,
-        });
-      } else {
-        setCredentialsConfigured(false);
-        const errorMsg = data?.error || 'Erro desconhecido na conexão';
-        const details = data?.details || '';
-        
-        console.error('❌ Falha no teste Tidio:', data);
-        
-        // Enhanced error message based on specific error types
-        let finalMessage = errorMsg;
-        if (details) {
-          finalMessage += `\n\n${details}`;
+        if (data?.success) {
+          setCredentialsConfigured(true);
+          toast({
+            title: "✅ Conexão estabelecida!",
+            description: data.details || data.message || `Tidio conectado com sucesso!`,
+          });
+        } else {
+          setCredentialsConfigured(false);
+          const errorMsg = data?.error || 'Erro desconhecido na conexão';
+          const details = data?.details || '';
+          
+          console.error('❌ Falha no teste Tidio:', data);
+          
+          // Detectar se é limitação de plano ou erro real
+          const isPlanLimitation = errorMsg.includes('plano') || 
+                                  errorMsg.includes('PLAN_LIMITATION') || 
+                                  errorMsg.includes('não disponível') ||
+                                  errorMsg.includes('Plus/Premium') ||
+                                  data?.diagnostic?.plan_restriction;
+          
+          if (isPlanLimitation) {
+            // Para limitação de plano, não é erro técnico
+            toast({
+              title: "ℹ️ Limitação de Plano",
+              description: "OpenAPI do Tidio não disponível no plano atual. Widget básico ainda funciona normalmente.",
+              variant: "default",
+            });
+            return; // Não lançar erro para limitação de plano
+          } else {
+            // Enhanced error message based on specific error types
+            let finalMessage = errorMsg;
+            if (details) {
+              finalMessage += `\n\n${details}`;
+            }
+            
+            if (data?.diagnostic) {
+              console.log('🔍 Diagnóstico:', data.diagnostic);
+            }
+            
+            throw new Error(finalMessage);
+          }
         }
-        
-        if (data?.diagnostic) {
-          console.log('🔍 Diagnóstico:', data.diagnostic);
-        }
-        
-        throw new Error(finalMessage);
-      }
     } catch (error: any) {
       setCredentialsConfigured(false);
       console.error('💥 Erro completo ao testar conexão Tidio:', error);
@@ -107,7 +124,13 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
         errorMessage = 'Formato de credenciais inválido. Certifique-se de usar credenciais OpenAPI (Client ID: ci_..., Client Secret: cs_...).';
       } else if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
         if (errorMessage.includes('plano') || errorMessage.includes('PLAN_LIMITATION') || errorMessage.includes('não disponível') || errorMessage.includes('OpenAPI não disponível')) {
-          errorMessage = 'OpenAPI não disponível no seu plano Tidio (necessário Plus/Premium)';
+          // Limitação de plano - não é erro técnico
+          toast({
+            title: "ℹ️ Limitação de Plano",
+            description: "OpenAPI do Tidio não disponível no plano atual. Widget básico funciona normalmente.",
+            variant: "default",
+          });
+          return;
         } else {
           errorMessage = 'Credenciais OpenAPI incorretas. Verifique se o Client ID e Client Secret estão corretos.';
         }
@@ -116,7 +139,7 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
       }
       
       toast({
-        title: "❌ Falha na conexão",
+        title: "❌ Erro na conexão",
         description: errorMessage,
         variant: "destructive",
       });
@@ -234,8 +257,8 @@ export function TidioConfig({ config, onConfigUpdate }: TidioConfigProps) {
           <Badge variant={formData.sync_enabled ? "default" : "secondary"}>
             Sync: {formData.sync_enabled ? "Ativo" : "Inativo"}
           </Badge>
-          <Badge variant={credentialsConfigured ? "default" : "destructive"}>
-            API: {credentialsConfigured ? "Configurada" : "Não configurada"}
+          <Badge variant={credentialsConfigured ? "default" : "secondary"}>
+            API: {credentialsConfigured ? "Configurada" : "Limitado por plano"}
           </Badge>
         </div>
 

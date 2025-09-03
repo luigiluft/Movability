@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 
 interface Integration {
   name: string;
-  status: 'connected' | 'error' | 'unknown';
+  status: 'connected' | 'error' | 'unknown' | 'plan_limited';
   lastTest?: string;
   configField?: string;
   testFunction?: string;
@@ -68,16 +68,24 @@ const IntegrationStatusCard = () => {
           // Add specific guidance based on error type
           if (errorMsg.includes('não configuradas') || errorMsg.includes('ausentes')) {
             finalMessage = 'Credenciais OpenAPI não configuradas. Configure TIDIO_CLIENT_ID e TIDIO_CLIENT_SECRET nos secrets do Supabase.';
+            toast.error(`❌ Tidio: ${finalMessage}`);
+            updateIntegrationStatus(index, 'error');
           } else if (errorMsg.includes('inválido') || errorMsg.includes('formato')) {
             finalMessage = 'Formato de credenciais inválido. Use credenciais OpenAPI (ci_... e cs_...).';
+            toast.error(`❌ Tidio: ${finalMessage}`);
+            updateIntegrationStatus(index, 'error');
           } else if (errorMsg.includes('plano') || errorMsg.includes('PLAN_LIMITATION') || errorMsg.includes('não disponível')) {
-            finalMessage = 'OpenAPI não disponível no plano atual do Tidio. Necessário upgrade para Plus/Premium.';
+            finalMessage = 'OpenAPI não disponível no plano atual. Widget básico funciona normalmente.';
+            toast.success(`ℹ️ Tidio: ${finalMessage}`);
+            updateIntegrationStatus(index, 'plan_limited');
           } else if (errorMsg.includes('401') || errorMsg.includes('incorretas')) {
             finalMessage = 'Credenciais OpenAPI incorretas. Verifique Client ID e Client Secret.';
+            toast.error(`❌ Tidio: ${finalMessage}`);
+            updateIntegrationStatus(index, 'error');
+          } else {
+            toast.error(`❌ Tidio: ${finalMessage}`);
+            updateIntegrationStatus(index, 'error');
           }
-          
-          toast.error(`❌ Tidio: ${finalMessage}`);
-          updateIntegrationStatus(index, 'error');
         }
       } else {
         // For other integrations, just check if config exists
@@ -123,7 +131,7 @@ const IntegrationStatusCard = () => {
     }
   };
 
-  const updateIntegrationStatus = (index: number, status: 'connected' | 'error' | 'unknown') => {
+  const updateIntegrationStatus = (index: number, status: 'connected' | 'error' | 'unknown' | 'plan_limited') => {
     setIntegrations(prev => 
       prev.map((integration, i) => 
         i === index 
@@ -139,6 +147,8 @@ const IntegrationStatusCard = () => {
         return <Badge variant="outline" className="text-green-600 border-green-300"><CheckCircle className="w-3 h-3 mr-1" />Conectado</Badge>;
       case 'error':
         return <Badge variant="outline" className="text-red-600 border-red-300"><AlertCircle className="w-3 h-3 mr-1" />Erro</Badge>;
+      case 'plan_limited':
+        return <Badge variant="outline" className="text-amber-600 border-amber-300">ℹ️ Limitado por plano</Badge>;
       default:
         return <Badge variant="outline">Não Testado</Badge>;
     }
@@ -164,9 +174,14 @@ const IntegrationStatusCard = () => {
                       Último teste: {integration.lastTest}
                     </p>
                   )}
-                  {integration.name === 'Tidio Chat' && integration.status === 'error' && (
+                  {integration.name === 'Tidio Chat' && integration.status === 'plan_limited' && (
                     <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                      OpenAPI pode não estar disponível no seu plano Tidio (necessário Plus/Premium)
+                      Widget básico funciona. OpenAPI requer Plus/Premium para recursos avançados.
+                    </p>
+                  )}
+                  {integration.name === 'Tidio Chat' && integration.status === 'error' && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                      Erro na configuração. Verifique as credenciais nos secrets do Supabase.
                     </p>
                   )}
                 </div>

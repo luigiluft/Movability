@@ -22,7 +22,7 @@ interface SupportStats {
 export function CustomerSupportManagement() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'error'>('unknown');
+  const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'error' | 'plan_limited'>('unknown');
   const [stats, setStats] = useState<SupportStats>({
     totalConversations: 0,
     activeConversations: 0,
@@ -139,15 +139,20 @@ export function CustomerSupportManagement() {
         
         // Detectar limitação de plano
         if (errorMsg.includes('plano') || errorMsg.includes('não disponível') || data?.diagnostic?.plan_restriction) {
-          toastDescription = 'OpenAPI não disponível no seu plano Tidio. Necessário upgrade para Plus/Premium para integração completa.';
+          toastDescription = 'OpenAPI não disponível no plano atual. Widget básico funciona normalmente.';
+          toast({
+            title: 'ℹ️ Limitação de Plano',
+            description: toastDescription,
+          });
+          setConnectionStatus('plan_limited');
+        } else {
+          toast({
+            title: 'Erro na conexão',
+            description: toastDescription,
+            variant: 'destructive',
+          });
+          setConnectionStatus('error');
         }
-        
-        toast({
-          title: 'Erro na conexão',
-          description: toastDescription,
-          variant: 'destructive',
-        });
-        setConnectionStatus('error');
       }
     } catch (error) {
       console.error('Connection test error:', error);
@@ -238,6 +243,7 @@ export function CustomerSupportManagement() {
       <Card className={`border-l-4 ${
         connectionStatus === 'connected' ? 'border-l-green-500 bg-green-50/50' : 
         connectionStatus === 'error' ? 'border-l-red-500 bg-red-50/50' : 
+        connectionStatus === 'plan_limited' ? 'border-l-amber-500 bg-amber-50/50' :
         'border-l-gray-300'
       }`}>
         <CardHeader className="pb-3">
@@ -260,6 +266,14 @@ export function CustomerSupportManagement() {
                   <AlertCircle className="h-4 w-4 text-red-600" />
                   <Badge variant="outline" className="bg-red-100 text-red-700 border-red-300">
                     Erro de Conexão
+                  </Badge>
+                </>
+              )}
+              {connectionStatus === 'plan_limited' && (
+                <>
+                  <AlertCircle className="h-4 w-4 text-amber-600" />
+                  <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-300">
+                    Limitado por Plano
                   </Badge>
                 </>
               )}
