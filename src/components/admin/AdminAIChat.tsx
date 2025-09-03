@@ -41,6 +41,8 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [pendingAction, setPendingAction] = useState<ChatMessage['action'] | null>(null);
   const [showQuickActions, setShowQuickActions] = useState(true);
+  const [isConfirmationMode, setIsConfirmationMode] = useState(false);
+  const [pendingQuery, setPendingQuery] = useState<string>('');
   const [autoScroll, setAutoScroll] = useState(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -119,12 +121,61 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   }, [autoScroll]);
 
   const quickActions = [
-    { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify' },
-    { id: 'report', label: 'Relatórios', icon: BarChart3, prompt: 'Gerar relatório de vendas dos últimos 7 dias' },
-    { id: 'status', label: 'Status', icon: Zap, prompt: 'Verificar status do sistema e integrações' },
-    { id: 'config', label: 'Config', icon: Settings, prompt: 'Ajudar com configurações da loja' },
-    { id: 'help', label: 'Ajuda', icon: HelpCircle, prompt: 'Mostrar comandos disponíveis' },
+    { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify', isAction: true },
+    { id: 'report', label: 'Relatórios', icon: BarChart3, prompt: 'Gerar relatório de vendas dos últimos 7 dias', isAction: false },
+    { id: 'status', label: 'Status', icon: Zap, prompt: 'Verificar status do sistema e integrações', isAction: false },
+    { id: 'config', label: 'Config', icon: Settings, prompt: 'Ajustar configurações da loja', isAction: true },
+    { id: 'help', label: 'Ajuda', icon: HelpCircle, prompt: 'Mostrar comandos disponíveis', isAction: false },
   ];
+
+  const isActionPrompt = (prompt: string): boolean => {
+    const actionKeywords = ['sincronizar', 'configurar', 'alterar', 'atualizar', 'executar', 'criar', 'deletar', 'remover'];
+    return actionKeywords.some(keyword => prompt.toLowerCase().includes(keyword));
+  };
+
+  const processMessage = async (messageToSend: string, isAction: boolean) => {
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-ai-chat', {
+        body: { 
+          message: messageToSend,
+          conversation_history: messages.slice(-5),
+          is_action: isAction
+        }
+      });
+
+      if (error) throw error;
+
+      const aiMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'ai',
+        content: data.response,
+        timestamp: new Date(),
+        action: data.action
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
+
+      if (data.action?.requiresConfirmation) {
+        setPendingAction(data.action);
+      } else if (data.action) {
+        await executeAction(data.action);
+      }
+
+    } catch (error) {
+      console.error('Erro no processMessage:', error);
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'system',
+        content: 'Erro ao processar mensagem. Tente novamente.',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSendMessage = async (message?: string) => {
     const messageToSend = message || inputValue.trim();
@@ -140,13 +191,30 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
-    setShowQuickActions(false);
+
+    // Verificar se é uma ação que precisa de confirmação
+    if (isActionPrompt(messageToSend) && !isConfirmationMode) {
+      setIsLoading(false);
+      setIsConfirmationMode(true);
+      setPendingQuery(messageToSend);
+      
+      const confirmationMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        type: 'ai',
+        content: `🤔 **Confirmação necessária**\n\nEntendi que você quer: "${messageToSend}"\n\nIsso parece ser uma **AÇÃO** que vai fazer alterações no sistema. Confirma que é isso mesmo? Ou é apenas uma **CONSULTA** para ver informações?\n\n• ✅ **Ação**: Vai executar/alterar algo no sistema\n• 📊 **Consulta**: Só quer ver informações/dados`,
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, confirmationMessage]);
+      return;
+    }
 
     try {
       const { data, error } = await supabase.functions.invoke('admin-ai-chat', {
         body: { 
           message: messageToSend,
-          conversation_history: messages.slice(-5) // Últimas 5 mensagens para contexto
+          conversation_history: messages.slice(-5), // Últimas 5 mensagens para contexto
+          is_action: false // Por padrão é consulta
         }
       });
 
@@ -280,8 +348,66 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     }
   };
 
-  const handleQuickAction = (prompt: string) => {
-    handleSendMessage(prompt);
+  const handleQuickAction = (prompt: string, isAction?: boolean) => {
+    if (isAction) {
+      // Para ações diretas, mostrar confirmação
+      setIsConfirmationMode(true);
+      setPendingQuery(prompt);
+      
+      const confirmationMessage: ChatMessage = {
+        id: Date.now().toString(),
+        type: 'ai',
+        content: `🤔 **Ação Solicitada**\n\n"${prompt}"\n\nEssa ação vai fazer alterações no sistema. Confirma que deseja prosseguir?\n\n• ✅ **Executar**: Fazer a alteração\n• 📊 **Só Consultar**: Ver informações apenas`,
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, confirmationMessage]);
+    } else {
+      // Para consultas, executar diretamente
+      handleSendMessage(prompt);
+    }
+  };
+
+  const handleConfirmExecution = async () => {
+    if (!pendingQuery) return;
+    
+    setIsConfirmationMode(false);
+    const query = pendingQuery;
+    setPendingQuery('');
+    
+    // Adicionar mensagem do usuário confirmando
+    const confirmMessage: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'user', 
+      content: `✅ Confirmo: ${query}`,
+      timestamp: new Date()
+    };
+    
+    setMessages(prev => [...prev, confirmMessage]);
+    
+    // Executar a ação
+    await processMessage(query, true);
+  };
+
+  const handleConsultOnly = async () => {
+    if (!pendingQuery) return;
+    
+    setIsConfirmationMode(false);
+    const query = pendingQuery;
+    setPendingQuery('');
+    
+    // Adicionar mensagem do usuário indicando consulta
+    const consultMessage: ChatMessage = {
+      id: Date.now().toString(),
+      type: 'user',
+      content: `📊 Consulta: ${query}`,
+      timestamp: new Date()
+    };
+    
+    setMessages(prev => [...prev, consultMessage]);
+    
+    // Processar como consulta
+    await processMessage(query, false);
   };
 
   const handleScrollToBottom = () => {
@@ -435,8 +561,8 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                 </div>
               )}
               
-              {/* Quick Actions */}
-              {showQuickActions && messages.length <= 1 && !isLoading && (
+              {/* Quick Actions - sempre visível */}
+              {!isLoading && (
                 <div className="mt-4 animate-fade-in">
                   <div className="text-xs text-muted-foreground mb-2 font-medium">Ações Rápidas:</div>
                   <div className="grid grid-cols-2 gap-2">
@@ -447,15 +573,41 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                           key={action.id}
                           variant="outline"
                           size="sm"
-                          onClick={() => handleQuickAction(action.prompt)}
-                          className="h-10 text-xs flex items-center gap-2 hover:bg-primary/10 transition-all duration-200 hover:scale-[1.02]"
+                          onClick={() => handleQuickAction(action.prompt, action.isAction)}
+                          className={`h-10 text-xs flex items-center gap-2 transition-all duration-200 hover:scale-[1.02] ${
+                            action.isAction 
+                              ? 'hover:bg-orange-100 border-orange-200 text-orange-700' 
+                              : 'hover:bg-primary/10'
+                          }`}
                         >
                           <Icon className="h-3 w-3" />
                           {action.label}
+                          {action.isAction && <span className="ml-1 text-xs">⚠️</span>}
                         </Button>
                       );
                     })}
                   </div>
+
+                  {/* Botões de Confirmação */}
+                  {isConfirmationMode && (
+                    <div className="mt-3 flex gap-2 p-2 bg-accent/20 rounded-lg border">
+                      <Button
+                        size="sm"
+                        onClick={handleConfirmExecution}
+                        className="flex-1 bg-orange-500 hover:bg-orange-600 text-white"
+                      >
+                        ✅ Executar Ação
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={handleConsultOnly}
+                        className="flex-1"
+                      >
+                        📊 Só Consultar
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
