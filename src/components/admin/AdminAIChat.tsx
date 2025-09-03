@@ -33,7 +33,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     {
       id: '1',
       type: 'ai',
-      content: 'Olá! Sou seu assistente administrativo. Posso ajudar você com:\n\n• Sincronização do Shopify\n• Relatórios e métricas\n• Gestão de produtos\n• Configurações da loja\n• Suporte e análises\n\nO que você gostaria de fazer?',
+      content: '👋 **Assistente IA Administrativo**\n\nOlá! Estou aqui para ajudar com:\n\n🔄 **Sincronização do Shopify**\n📊 **Relatórios e métricas**\n🛍️ **Gestão de produtos**\n⚙️ **Configurações da loja**\n📞 **Suporte e análises**\n\n**Use os botões rápidos abaixo ou digite sua pergunta!**\n\n*Se houver problemas com a IA, os botões de ação rápida sempre funcionarão.*',
       timestamp: new Date()
     }
   ]);
@@ -45,6 +45,8 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   const [pendingQuery, setPendingQuery] = useState<string>('');
   const [autoScroll, setAutoScroll] = useState(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
+  const [aiAvailable, setAiAvailable] = useState(true);
+  const [lastError, setLastError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -121,11 +123,11 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
   }, [autoScroll]);
 
   const quickActions = [
-    { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify', isAction: true },
-    { id: 'report', label: 'Relatórios', icon: BarChart3, prompt: 'Gerar relatório de vendas dos últimos 7 dias', isAction: false },
-    { id: 'status', label: 'Status', icon: Zap, prompt: 'Verificar status do sistema e integrações', isAction: false },
-    { id: 'config', label: 'Config', icon: Settings, prompt: 'Ajustar configurações da loja', isAction: true },
-    { id: 'help', label: 'Ajuda', icon: HelpCircle, prompt: 'Mostrar comandos disponíveis', isAction: false },
+    { id: 'sync', label: 'Sincronizar', icon: RefreshCw, prompt: 'Sincronizar produtos do Shopify', isAction: true, direct: true },
+    { id: 'report', label: 'Relatórios', icon: BarChart3, prompt: 'Gerar relatório de vendas dos últimos 7 dias', isAction: false, direct: false },
+    { id: 'status', label: 'Status', icon: Zap, prompt: 'Verificar status do sistema e integrações', isAction: false, direct: false },
+    { id: 'config', label: 'Config', icon: Settings, prompt: 'Ajustar configurações da loja', isAction: true, direct: false },
+    { id: 'help', label: 'Ajuda', icon: HelpCircle, prompt: 'Mostrar comandos disponíveis', isAction: false, direct: false },
   ];
 
   const isActionPrompt = (prompt: string): boolean => {
@@ -240,16 +242,33 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
 
     } catch (error) {
       console.error('Erro no chat IA:', error);
+      
+      // Detectar se é erro de configuração da OpenAI
+      let errorContent = 'Erro ao processar mensagem. Tente novamente.';
+      let isConfigurationError = false;
+      
+      if (error instanceof Error) {
+        const errorMsg = error.message.toLowerCase();
+        if (errorMsg.includes('openai') || errorMsg.includes('api key') || errorMsg.includes('503')) {
+          setAiAvailable(false);
+          setLastError(error.message);
+          isConfigurationError = true;
+          errorContent = '🚨 **IA Temporariamente Indisponível**\n\nO chat IA está com problemas de configuração.\n\n**Você ainda pode usar:**\n• Botões de ação rápida abaixo\n• Acesso direto às funções administrativas\n\nTente novamente em alguns minutos ou contate o suporte técnico.';
+        }
+      }
+      
       toast({
-        title: "Erro",
-        description: "Não foi possível processar sua mensagem. Tente novamente.",
+        title: isConfigurationError ? "IA Indisponível" : "Erro",
+        description: isConfigurationError ? 
+          "Chat IA temporariamente indisponível. Use os botões de ação rápida." :
+          "Não foi possível processar sua mensagem. Tente novamente.",
         variant: "destructive"
       });
 
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'system',
-        content: 'Erro ao processar mensagem. Tente novamente.',
+        content: errorContent,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
@@ -348,7 +367,49 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
     }
   };
 
-  const handleQuickAction = (prompt: string, isAction?: boolean) => {
+  const handleQuickAction = async (actionId: string, prompt: string, isAction?: boolean, isDirect?: boolean) => {
+    // Para ações diretas (como sync), executar imediatamente sem IA
+    if (isDirect && isAction) {
+      try {
+        const action = {
+          type: actionId === 'sync' ? 'sync_shopify_products' : actionId,
+          description: prompt,
+          data: actionId === 'sync' ? { force_update: false } : {},
+          requiresConfirmation: true
+        };
+        
+        setPendingAction(action);
+      } catch (error) {
+        console.error('Erro na ação direta:', error);
+        toast({
+          title: "Erro",
+          description: "Erro ao preparar a ação. Tente novamente.",
+          variant: "destructive"
+        });
+      }
+      return;
+    }
+    
+    // Se a IA não está disponível, tentar executar diretamente
+    if (!aiAvailable && isAction) {
+      const directAction = {
+        type: actionId === 'sync' ? 'sync_shopify_products' : 
+              actionId === 'report' ? 'get_sales_report' :
+              actionId === 'status' ? 'get_system_status' : actionId,
+        description: prompt,
+        data: actionId === 'sync' ? { force_update: false } :
+              actionId === 'report' ? { period: '7d' } : {},
+        requiresConfirmation: isAction
+      };
+      
+      if (isAction) {
+        setPendingAction(directAction);
+      } else {
+        await executeAction(directAction);
+      }
+      return;
+    }
+    
     if (isAction) {
       // Para ações diretas, mostrar confirmação
       setIsConfirmationMode(true);
@@ -573,7 +634,7 @@ export const AdminAIChat = ({ onClose }: AdminAIChatProps) => {
                           key={action.id}
                           variant="outline"
                           size="sm"
-                          onClick={() => handleQuickAction(action.prompt, action.isAction)}
+                          onClick={() => handleQuickAction(action.id, action.prompt, action.isAction, action.direct)}
                           className={`h-10 text-xs flex items-center gap-2 transition-all duration-200 hover:scale-[1.02] ${
                             action.isAction 
                               ? 'hover:bg-orange-100 border-orange-200 text-orange-700' 
