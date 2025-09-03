@@ -183,10 +183,9 @@ serve(async (req) => {
 
       if (response.status === 401) {
         // Detectar se é limitação de plano ou credenciais inválidas
-        const responseBody = await response.text();
-        console.log(`[${traceId}] 📋 Response body for 401:`, responseBody);
+        console.log(`[${traceId}] 📋 Response body for 401:`, errorText);
         
-        const isUnauthorizedHeaders = responseBody.includes('authorization headers are missing');
+        const isUnauthorizedHeaders = errorText.includes('authorization headers are missing');
         const isPlanLimitation = isUnauthorizedHeaders; // Tidio retorna este erro quando plano não suporta OpenAPI
         
         if (isPlanLimitation) {
